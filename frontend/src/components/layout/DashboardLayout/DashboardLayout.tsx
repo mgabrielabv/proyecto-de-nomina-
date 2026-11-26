@@ -2,7 +2,7 @@ import { Suspense, useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useLocation, useNavigationType, useOutlet } from 'react-router-dom';
 import { layoutVariants, pageVariants } from '../../../animations/variants';
-import { PAGE_TITLES, SIDEBAR_WIDTH } from '../../../constants';
+import { PAGE_TITLES, SIDEBAR_COLLAPSED_WIDTH, SIDEBAR_WIDTH } from '../../../constants';
 import { useIsMobile, useLowEndDevice } from '../../../hooks';
 import { useUiStore } from '../../../store';
 import { ErrorBoundary, RouteFallback } from '../../errors';
@@ -60,7 +60,7 @@ export function DashboardLayout({ title, description }: DashboardLayoutProps) {
       style={{
         ['--topbar-h' as string]: '5rem',
         ['--table-sticky-top' as string]: '5rem',
-        ['--sidebar-w' as string]: `${sidebarCollapsed ? 0 : SIDEBAR_WIDTH}px`,
+        ['--sidebar-w' as string]: `${sidebarCollapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH}px`,
       }}
     >
       <div className="page-gradient pointer-events-none fixed inset-0" aria-hidden />

@@ -8,13 +8,15 @@ import { useSessionStore } from '../../../../store';
 import type { ProfileRef, SessionUser } from '../../../../types';
 import { cn, getRoleHomePath, profileToRole } from '../../../../utils';
 import { Avatar } from '../../../ui/Avatar';
+import { Tooltip } from '../../../ui/Tooltip';
 
 export interface ProfileMenuProps {
   user: SessionUser;
+  compact?: boolean;
 }
 
 // Footer modular del sidebar: identidad, cambio de perfil y acciones de cuenta.
-export function ProfileMenu({ user }: ProfileMenuProps) {
+export function ProfileMenu({ user, compact = false }: ProfileMenuProps) {
   const reduce = useReducedMotion();
   const navigate = useNavigate();
   const setActiveProfile = useSessionStore((state) => state.setActiveProfile);
@@ -37,31 +39,47 @@ export function ProfileMenu({ user }: ProfileMenuProps) {
     navigate('/login', { replace: true });
   };
 
+  const trigger = (
+    <button
+      type="button"
+      onClick={() => setOpen((current) => !current)}
+      aria-expanded={open}
+      aria-haspopup="menu"
+      aria-label={compact ? 'Perfil y sesión' : undefined}
+      className={cn(
+        'flex w-full items-center rounded-xl border border-transparent text-left transition-colors duration-200 hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
+        compact ? 'justify-center px-0 py-2' : 'px-2.5 py-2.5',
+        open && 'bg-surface-soft',
+      )}
+    >
+      <Avatar name={user.name} size="sm" />
+      {!compact && (
+        <>
+          <div className="ml-3 min-w-0 flex-1 overflow-hidden whitespace-nowrap text-left">
+            <p className="truncate text-sm font-semibold text-text">{user.name}</p>
+            <p className="truncate text-xs text-text-muted">{user.activeProfile.nombre}</p>
+          </div>
+          <ChevronRight
+            className={cn(
+              'h-4 w-4 shrink-0 text-text-muted transition-transform duration-200 ease-sidebar',
+              open && 'rotate-90',
+            )}
+            aria-hidden
+          />
+        </>
+      )}
+    </button>
+  );
+
   return (
-    <div ref={menuRef} className="relative border-t border-border p-3">
-      <button
-        type="button"
-        onClick={() => setOpen((current) => !current)}
-        aria-expanded={open}
-        aria-haspopup="menu"
-        className={cn(
-          'flex w-full items-center rounded-xl border border-transparent px-2.5 py-2.5 text-left transition-colors duration-200 hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
-          open && 'bg-surface-soft',
-        )}
-      >
-        <Avatar name={user.name} size="sm" />
-        <div className="ml-3 min-w-0 flex-1 overflow-hidden whitespace-nowrap text-left">
-          <p className="truncate text-sm font-semibold text-text">{user.name}</p>
-          <p className="truncate text-xs text-text-muted">{user.activeProfile.nombre}</p>
-        </div>
-        <ChevronRight
-          className={cn(
-            'h-4 w-4 shrink-0 text-text-muted transition-transform duration-200 ease-sidebar',
-            open && 'rotate-90',
-          )}
-          aria-hidden
-        />
-      </button>
+    <div ref={menuRef} className={cn('relative border-t border-border', compact ? 'p-2' : 'p-3')}>
+      {compact ? (
+        <Tooltip content="Perfil y sesión" side="right" delay={150}>
+          {trigger}
+        </Tooltip>
+      ) : (
+        trigger
+      )}
 
       <AnimatePresence>
         {open && (
@@ -71,7 +89,10 @@ export function ProfileMenu({ user }: ProfileMenuProps) {
             initial={reduce ? false : 'hidden'}
             animate="show"
             exit={reduce ? undefined : 'exit'}
-            className="absolute bottom-[calc(100%+6px)] left-3 right-3 z-50 overflow-hidden rounded-xl border border-border bg-surface p-1.5 shadow-card"
+            className={cn(
+              'absolute bottom-[calc(100%+6px)] z-50 overflow-hidden rounded-xl border border-border bg-surface p-1.5 shadow-card',
+              compact ? 'left-2 w-60' : 'left-3 right-3',
+            )}
           >
             {canSwitch && (
               <>

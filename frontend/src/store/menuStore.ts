@@ -18,7 +18,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { SecurityService, type MenuOption } from '../features/payroll/services';
-import type { NavItem, NavSection } from '../constants';
+import type { NavGroupId, NavItem, NavSection } from '../constants';
 
 export interface DynamicNavOption extends MenuOption {
   path: string;
@@ -62,6 +62,31 @@ const MENU_LABEL_MAP: Record<string, string> = {
   MisRecibos: 'Mis recibos',
   Personas: 'Personas',
   Despidos: 'Despidos',
+};
+
+// Clasificación funcional de las opciones que tienen pantalla. El backend
+// decide qué opciones llegan; este mapa solo decide dónde se muestran.
+const MENU_GROUP_MAP: Record<string, NavGroupId> = {
+  Periodos: 'operacion',
+  Horas: 'operacion',
+  HorasExtras: 'operacion',
+  Novedades: 'operacion',
+  Prestamos: 'finanzas',
+  Conceptos: 'finanzas',
+  Cargos: 'finanzas',
+  Afiliaciones: 'finanzas',
+  PreNomina: 'finanzas',
+  MisRecibos: 'finanzas',
+  Personas: 'personal',
+  Despidos: 'personal',
+  registrar: 'personal',
+  'Registrar personas': 'personal',
+  Registro: 'personal',
+  Reportes: 'reportes',
+  Usuarios: 'accesos',
+  Perfiles: 'accesos',
+  Permisos: 'permisos',
+  Opciones: 'otros',
 };
 
 // Etiqueta visible por subsistema; el resto se muestra tal cual.
@@ -128,10 +153,11 @@ export const useMenuStore = create<MenuState>((set) => ({
       const rawOptions = await SecurityService.getMenuOptions(perfilId);
       const options = Array.isArray(rawOptions) ? [...rawOptions] : [];
 
-      // Agrupar por subsistema conservando el orden de llegada: el backend ya
-      // devuelve las opciones filtradas por el perfil activo y ordenadas por
-      // subsistema y orden. Las opciones sin ruta conocida se omiten (existen
-      // en la BD pero no tienen pantalla en el frontend).
+      // Mantener los paneles por subsistema (Nómina, Seguridad) y clasificar
+      // cada opción en su grupo funcional, conservando el orden de llegada:
+      // el backend ya devuelve las opciones filtradas por el perfil activo.
+      // Las opciones sin ruta conocida se omiten (existen en la BD pero no
+      // tienen pantalla en el frontend).
       const groups = new Map<string, NavItem[]>();
       const ignoradas: string[] = [];
 
@@ -147,6 +173,7 @@ export const useMenuStore = create<MenuState>((set) => ({
           label: MENU_LABEL_MAP[opt.nombre] ?? opt.nombre,
           path: config.path,
           icon: config.icon,
+          group: MENU_GROUP_MAP[opt.nombre] ?? 'otros',
         });
         groups.set(subsistema, items);
       });
