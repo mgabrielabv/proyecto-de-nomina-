@@ -132,6 +132,23 @@ describe('validateRegister (contraseña)', () => {
   });
 });
 
+describe('validateRegister (correo)', () => {
+  const base = { name: 'Juan Perez', password: 'Abcdef12', confirmPassword: 'Abcdef12' };
+  const emailOfLength = (length: number) => `${'a'.repeat(length - 8)}@mail.es`;
+
+  it('acepta un correo de 120 caracteres', () => {
+    expect(emailOfLength(120)).toHaveLength(120);
+    const errs = validateRegister({ ...base, email: emailOfLength(120) });
+    expect(errs.email).toBeUndefined();
+  });
+
+  it('rechaza un correo de 121 caracteres con el mensaje del límite', () => {
+    expect(emailOfLength(121)).toHaveLength(121);
+    const errs = validateRegister({ ...base, email: emailOfLength(121) });
+    expect(errs.email).toBe(AUTH_ERROR_MESSAGES.emailTooLong);
+  });
+});
+
 describe('validateLogin (contraseña)', () => {
   const base = { username: 'usuario' };
 

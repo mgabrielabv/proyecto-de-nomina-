@@ -591,7 +591,7 @@ export function PersonasPage() {
               value={descripcion}
               onChange={setDescripcion}
               maxLength={LIMITS.dismissalDescription.max}
-              showCounter
+              showCounter="focus"
               hint="Detalle del motivo o del acta. Máximo 250 caracteres."
             />
           </form>

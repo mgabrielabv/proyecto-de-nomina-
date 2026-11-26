@@ -30,7 +30,7 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   error?: string | null;
   success?: boolean;
   trailing?: ReactNode;
-  showCounter?: boolean | 'auto';
+  showCounter?: boolean | 'auto' | 'focus';
   hint?: string;
 }
 
@@ -147,8 +147,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(pro
   const ratio = counterMax ? currentCount / counterMax : 0;
   const showCounterEffective =
     counterMax != null &&
-    (showCounter === true ||
-      (showCounter === 'auto' && (focused || ratio >= 0.8 || Boolean(error))));
+    (showCounter === 'focus'
+      ? focused
+      : showCounter === true || (showCounter === 'auto' && (focused || ratio >= 0.8 || Boolean(error))));
   const counterTone = ratio >= 1 ? 'text-error' : ratio >= 0.9 ? 'text-warning' : 'text-text-muted';
 
   useEffect(() => {

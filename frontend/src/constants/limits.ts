@@ -1,6 +1,6 @@
 export const LIMITS = {
   username: { min: 3, max: 50 },
-  email: { max: 254 },
+  email: { max: 120 },
   personName: { min: 2, max: 80 },
   idNumber: { max: 20 }, // cédula/documento
   phone: { max: 20 },

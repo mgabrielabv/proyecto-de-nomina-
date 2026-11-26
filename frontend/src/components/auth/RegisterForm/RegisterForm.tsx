@@ -56,6 +56,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
           error={getError('email')}
           success={values.email.trim().length > 0 && !getError('email')}
           maxLength={LIMITS.email.max}
+          showCounter="focus"
         />
         <PasswordInput
           ref={registerFieldRef('password') as any}

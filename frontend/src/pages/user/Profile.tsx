@@ -11,7 +11,7 @@ import { useOrgStore, useSessionStore, useToastStore } from '../../store';
 import { updateProfile } from '../../features/profile/services';
 import { useMockLoad } from '../../hooks';
 import { SkeletonForm } from '../../components/ui/Skeleton';
-import { CONTRACT_TYPE_LABEL, ROLE_LABEL, TOAST_MESSAGES } from '../../constants';
+import { CONTRACT_TYPE_LABEL, LIMITS, ROLE_LABEL, TOAST_MESSAGES } from '../../constants';
 import type { ContractType } from '../../types';
 
 interface ProfileForm {
@@ -118,9 +118,13 @@ export function UserProfile() {
                 name="profile-email"
                 label="Correo electrónico"
                 type="email"
+                inputMode="email"
+                autoComplete="email"
                 value={state.email}
                 disabled={!edit}
                 onChange={(value) => setState((current) => ({ ...current, email: value }))}
+                maxLength={LIMITS.email.max}
+                showCounter="focus"
               />
               <Input
                 name="profile-job"

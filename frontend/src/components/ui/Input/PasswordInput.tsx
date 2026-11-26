@@ -12,7 +12,7 @@ export type PasswordInputProps = Pick<
   /** Límite duro de caracteres del input (seguridad). Por defecto 128. */
   maxLength?: number;
   /** Muestra contador (auto por defecto, cuenta bytes para contraseña). */
-  showCounter?: boolean | 'auto';
+  showCounter?: boolean | 'auto' | 'focus';
 };
 
 export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(function PasswordInput(props, ref) {

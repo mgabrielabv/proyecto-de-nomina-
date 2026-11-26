@@ -22,7 +22,7 @@ import {
   type RegistrationPayload,
   type Sex,
 } from '../../features/registration/services';
-import { FORM_MESSAGES } from '../../constants';
+import { AUTH_ERROR_MESSAGES, FORM_MESSAGES, LIMITS } from '../../constants';
 
 const STEPS = [
   { label: 'Datos personales', description: 'Identificación y contacto' },
@@ -200,7 +200,8 @@ export function AdminRegistration() {
       if (!values.cedula.trim()) next.cedula = FORM_MESSAGES.required;
       if (!values.primer_nombre.trim()) next.primer_nombre = FORM_MESSAGES.required;
       if (!values.primer_apellido.trim()) next.primer_apellido = FORM_MESSAGES.required;
-      if (values.email.trim() && !EMAIL_RE.test(values.email.trim())) next.email = FORM_MESSAGES.invalidEmail;
+      if (values.email.trim().length > LIMITS.email.max) next.email = AUTH_ERROR_MESSAGES.emailTooLong;
+      else if (values.email.trim() && !EMAIL_RE.test(values.email.trim())) next.email = FORM_MESSAGES.invalidEmail;
     }
     if (targetStep === 1) {
       if (!values.username.trim()) next.username = FORM_MESSAGES.required;
@@ -397,7 +398,18 @@ export function AdminRegistration() {
                         onChange={(value) => set({ estado_civil: value as FormValues['estado_civil'] })}
                       />
                       <Input name="phone" label="Teléfono" value={values.nro_tlf} onChange={(value) => set({ nro_tlf: value })} />
-                      <Input name="email" label="Correo electrónico" type="email" value={values.email} error={errors.email} onChange={(value) => set({ email: value })} />
+                      <Input
+                        name="email"
+                        label="Correo electrónico"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        value={values.email}
+                        error={errors.email}
+                        onChange={(value) => set({ email: value })}
+                        maxLength={LIMITS.email.max}
+                        showCounter="focus"
+                      />
                     </div>
                     <Input name="address" label="Dirección" value={values.direccion} onChange={(value) => set({ direccion: value })} />
                   </>

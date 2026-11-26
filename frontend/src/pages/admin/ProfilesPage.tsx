@@ -421,10 +421,8 @@ export function ProfilesPage() {
             value={descripcion}
             onChange={(val) => setDescripcion(val.slice(0, DESCRIPCION_MAX))}
             maxLength={DESCRIPCION_MAX}
+            showCounter="focus"
           />
-          <p className="-mt-2 text-right text-[11px] text-text-muted">
-            {descripcion.length}/{DESCRIPCION_MAX} caracteres
-          </p>
 
           {modal === 'crear' && (
             <>

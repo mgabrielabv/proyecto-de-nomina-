@@ -14,13 +14,13 @@ export interface TextareaProps
   onBlurField?: () => void;
   error?: string | null;
   hint?: string;
-  showCounter?: boolean | 'auto';
+  showCounter?: boolean | 'auto' | 'focus';
 }
 
 let lastPasteToastAt = 0;
 
 export function Textarea(props: TextareaProps) {
-  const { name, label, value, onChange, onBlurField, error, hint, showCounter = 'auto', maxLength, rows = 3, ...rest } = props;
+  const { name, label, value, onChange, onBlurField, error, hint, showCounter = 'focus', maxLength, rows = 3, ...rest } = props;
   const reduce = useReducedMotion();
   const controls = useAnimationControls();
   const [focused, setFocused] = useState(false);
@@ -52,7 +52,10 @@ export function Textarea(props: TextareaProps) {
   const counterMax = typeof maxLength === 'number' ? maxLength : undefined;
   const ratio = counterMax ? currentCount / counterMax : 0;
   const showCounterEffective =
-    counterMax != null && (showCounter === true || (showCounter === 'auto' && (focused || ratio >= 0.8 || Boolean(error))));
+    counterMax != null &&
+    (showCounter === 'focus'
+      ? focused
+      : showCounter === true || (showCounter === 'auto' && (focused || ratio >= 0.8 || Boolean(error))));
   const counterTone = ratio >= 1 ? 'text-error' : ratio >= 0.9 ? 'text-warning' : 'text-text-muted';
 
   useEffect(() => {

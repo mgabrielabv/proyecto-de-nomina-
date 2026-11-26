@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { AlertCircle } from 'lucide-react';
 import { useState } from 'react';
 import { fadeUpItem, staggerContainer } from '../../../animations/variants';
+import { LIMITS } from '../../../constants';
 import { useLoginForm } from '../../../features/auth/hooks';
 import type { SessionUser } from '../../../types';
 import { Button } from '../../ui/Button';
@@ -44,7 +45,8 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           onBlurField={() => handleBlur('username')}
           error={getError('username')}
           success={values.username.length > 0 && !getError('username')}
-          maxLength={254}
+          maxLength={LIMITS.username.max}
+          inputMode="text"
         />
         <PasswordInput
           ref={registerFieldRef('password') as any}
