@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { hoverLiftVariants } from '../../../animations/variants';
+import { useLowEndDevice } from '../../../hooks';
 import { cn } from '../../../utils';
 
 export type CardPadding = 'none' | 'sm' | 'md' | 'lg';
@@ -19,10 +20,12 @@ const paddingClasses: Record<CardPadding, string> = {
   lg: 'p-7 sm:p-8',
 };
 
-export function Card({ children, className, padding = 'md', hover = false }: CardProps) {
+export function Card({ children, className, padding = 'md', hover = true }: CardProps) {
   const reduce = useReducedMotion();
+  const lowEnd = useLowEndDevice();
+  const elevated = hover && !reduce && !lowEnd;
 
-  if (hover && !reduce) {
+  if (elevated) {
     return (
       <motion.article
         variants={hoverLiftVariants}

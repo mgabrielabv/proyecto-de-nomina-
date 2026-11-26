@@ -19,3 +19,4 @@ export { getGreeting, getInitials, getRoleHomePath, hasAnyProfile, hasProfile, p
 export * from './sanitize';
 export * from './money';
 export * from './download';
+export * from './emailQueue';

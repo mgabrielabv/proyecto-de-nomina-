@@ -188,6 +188,7 @@ export interface ResultadoDespido {
   usuarioDesactivado: boolean;
   sesionesCerradas: number;
   tokensRevocados: number;
+  correoEncolado?: boolean;
 }
 
 // 1. Cargo
@@ -715,7 +716,7 @@ export const PeriodService = {
     referenciaPago: string | null = null,
     cuentaBancariaId: string | null = null,
   ) =>
-    execute<{ periodo: PeriodoNomina; recibosPagados: number }>(
+    execute<{ periodo: PeriodoNomina; recibosPagados: number; encolados?: number; omitidos?: number }>(
       'Payroll',
       'Period',
       'pagar',

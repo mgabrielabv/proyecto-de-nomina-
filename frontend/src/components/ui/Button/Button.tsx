@@ -7,6 +7,7 @@ import {
   shimmerVariants,
   successCheckVariants,
 } from '../../../animations/variants';
+import { useLowEndDevice } from '../../../hooks';
 import { cn } from '../../../utils';
 import { Spinner } from './Spinner';
 
@@ -40,8 +41,10 @@ export function Button(props: ButtonProps) {
     ...restProps
   } = props;
   const reduce = useReducedMotion();
+  const lowEnd = useLowEndDevice();
+  const skipMotion = reduce || lowEnd;
   const isBusy = state === 'loading';
-  const interactive = state === 'idle' && !disabled && !reduce;
+  const interactive = state === 'idle' && !disabled && !skipMotion;
   const innerRef = useRef<HTMLSpanElement | null>(null);
   const [minWidth, setMinWidth] = useState<number | undefined>(undefined);
 
@@ -116,7 +119,7 @@ export function Button(props: ButtonProps) {
           </motion.span>
         )}
       </AnimatePresence>
-      {shimmer && state === 'idle' && !reduce && (
+      {shimmer && state === 'idle' && !skipMotion && (
         <motion.span
           aria-hidden
           variants={shimmerVariants}

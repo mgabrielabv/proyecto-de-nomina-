@@ -16,6 +16,7 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { ResponsiveTable, type TableColumn } from '../../components/ui/Table';
 import { Modal } from '../../components/ui/Modal';
+import { AnimatedNumber } from '../../components/ui/AnimatedNumber/AnimatedNumber';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { useNavigate } from 'react-router-dom';
@@ -38,6 +39,7 @@ import {
   formatDateTime,
   toISODate,
   descargarPdfBase64,
+  mensajeCorreosEnCola,
 } from '../../utils';
 import {
   FRECUENCIA_LABEL,
@@ -240,6 +242,8 @@ export function PeriodsPage() {
         null,
       );
       pushToast(`Periodo pagado con éxito (${res.recibosPagados} recibos actualizados)`, 'success');
+      const cola = mensajeCorreosEnCola(res.encolados, res.omitidos);
+      if (cola) pushToast(cola, 'info');
       setPayOpen(false);
       await loadPeriods();
       await handleVerDetalle({ ...selectedPeriod, estado: 'PAGADO' });
@@ -762,32 +766,37 @@ export function PeriodsPage() {
             </Button>
           }
         >
-          <div className="grid grid-cols-2 gap-4">
-            <div className="rounded-xl border border-border bg-surface-soft p-4">
+          <motion.div
+            variants={staggerContainer(0.05)}
+            initial="hidden"
+            animate="show"
+            className="grid grid-cols-2 gap-4"
+          >
+            <motion.div variants={fadeUpItem} className="rounded-xl border border-border bg-surface-soft p-4">
               <span className="text-xs text-text-muted uppercase">Recibos generados</span>
               <p className="mt-1 text-2xl font-bold text-text">
-                {processSummary.recibosCount}
+                <AnimatedNumber value={processSummary.recibosCount} />
               </p>
-            </div>
-            <div className="rounded-xl border border-border bg-surface-soft p-4">
+            </motion.div>
+            <motion.div variants={fadeUpItem} className="rounded-xl border border-border bg-surface-soft p-4">
               <span className="text-xs text-text-muted uppercase">Total asignaciones</span>
               <p className="mt-1 text-2xl font-bold text-success">
-                +{formatMoney(processSummary.totalAsignaciones)}
+                +<AnimatedNumber value={processSummary.totalAsignaciones} format={(v) => formatMoney(v)} />
               </p>
-            </div>
-            <div className="rounded-xl border border-border bg-surface-soft p-4">
+            </motion.div>
+            <motion.div variants={fadeUpItem} className="rounded-xl border border-border bg-surface-soft p-4">
               <span className="text-xs text-text-muted uppercase">Total deducciones</span>
               <p className="mt-1 text-2xl font-bold text-error">
-                −{formatMoney(processSummary.totalDeducciones)}
+                −<AnimatedNumber value={processSummary.totalDeducciones} format={(v) => formatMoney(v)} />
               </p>
-            </div>
-            <div className="rounded-xl border border-border bg-surface-soft p-4">
+            </motion.div>
+            <motion.div variants={fadeUpItem} className="rounded-xl border border-border bg-surface-soft p-4">
               <span className="text-xs text-text-muted uppercase">Neto a pagar</span>
               <p className="mt-1 text-2xl font-bold text-accent">
-                {formatMoney(processSummary.montoTotal)}
+                <AnimatedNumber value={processSummary.montoTotal} format={(v) => formatMoney(v)} />
               </p>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </Modal>
       )}
     </div>

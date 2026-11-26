@@ -1,4 +1,7 @@
+import { motion } from 'framer-motion';
 import { Download } from 'lucide-react';
+import { fadeUpItem, staggerContainer } from '../../../animations/variants';
+import { AnimatedNumber } from '../../../components/ui/AnimatedNumber/AnimatedNumber';
 import { Badge } from '../../../components/ui/Badge';
 import { ResponsiveTable, type TableColumn } from '../../../components/ui/Table';
 import {
@@ -138,45 +141,52 @@ export function ReporteFinalPeriodo({
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-border bg-surface-soft p-3">
+          <motion.div
+            variants={staggerContainer(0.05)}
+            initial="hidden"
+            animate="show"
+            className="grid grid-cols-2 gap-3 sm:grid-cols-3"
+          >
+            <motion.div variants={fadeUpItem} className="rounded-xl border border-border bg-surface-soft p-3">
               <span className="text-xs text-text-muted uppercase">Personas</span>
-              <p className="mt-1 text-xl font-bold text-text">{resumen.totales.personas}</p>
-            </div>
-            <div className="rounded-xl border border-border bg-surface-soft p-3">
+              <p className="mt-1 text-xl font-bold text-text">
+                <AnimatedNumber value={resumen.totales.personas} />
+              </p>
+            </motion.div>
+            <motion.div variants={fadeUpItem} className="rounded-xl border border-border bg-surface-soft p-3">
               <span className="text-xs text-text-muted uppercase">Asignaciones</span>
               <p className="mt-1 text-xl font-bold text-success">
-                +{formatMoney(resumen.totales.total_asignaciones)}
+                +<AnimatedNumber value={resumen.totales.total_asignaciones} format={(v) => formatMoney(v)} />
               </p>
-            </div>
-            <div className="rounded-xl border border-border bg-surface-soft p-3">
+            </motion.div>
+            <motion.div variants={fadeUpItem} className="rounded-xl border border-border bg-surface-soft p-3">
               <span className="text-xs text-text-muted uppercase">Deducciones</span>
               <p className="mt-1 text-xl font-bold text-error">
-                −{formatMoney(resumen.totales.total_deducciones)}
+                −<AnimatedNumber value={resumen.totales.total_deducciones} format={(v) => formatMoney(v)} />
               </p>
-            </div>
-            <div className="rounded-xl border border-border bg-surface-soft p-3">
+            </motion.div>
+            <motion.div variants={fadeUpItem} className="rounded-xl border border-border bg-surface-soft p-3">
               <span className="text-xs text-text-muted uppercase">Neto a pagar</span>
               <p className="mt-1 text-xl font-bold text-accent">
-                {formatMoney(resumen.totales.total_neto)}
+                <AnimatedNumber value={resumen.totales.total_neto} format={(v) => formatMoney(v)} />
               </p>
-            </div>
-            <div className="rounded-xl border border-border bg-surface-soft p-3">
+            </motion.div>
+            <motion.div variants={fadeUpItem} className="rounded-xl border border-border bg-surface-soft p-3">
               <span className="text-xs text-text-muted uppercase">Aporte patronal</span>
               <p className="mt-1 text-xl font-bold text-text-secondary">
-                {formatMoney(resumen.totales.total_aporte_patronal)}
+                <AnimatedNumber value={resumen.totales.total_aporte_patronal} format={(v) => formatMoney(v)} />
               </p>
               <p className="mt-0.5 text-[11px] leading-tight text-text-muted">
                 Costo del patrono, no se descuenta al empleado.
               </p>
-            </div>
-            <div className="rounded-xl border border-border bg-surface-soft p-3">
+            </motion.div>
+            <motion.div variants={fadeUpItem} className="rounded-xl border border-border bg-surface-soft p-3">
               <span className="text-xs text-text-muted uppercase">Costo total</span>
               <p className="mt-1 text-xl font-bold text-text">
-                {formatMoney(resumen.totales.costo_total)}
+                <AnimatedNumber value={resumen.totales.costo_total} format={(v) => formatMoney(v)} />
               </p>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
           {resumen.por_concepto.length > 0 && (
             <div className="reporte-tabla-scroll overflow-hidden rounded-xl border border-border/60 bg-surface-soft">

@@ -19,7 +19,7 @@ import {
   type ResultadoDespido,
   type MotivoDespido,
 } from '../../features/payroll/services';
-import { formatFechaLocal, hasAnyProfile, toISODate } from '../../utils';
+import { formatFechaLocal, hasAnyProfile, toISODate, mensajeCorreoEnCola } from '../../utils';
 import { FRECUENCIA_LABEL, LIMITS } from '../../constants';
 
 // Registro de personas: pantalla de RRHH y Superusuario. Administrador
@@ -159,6 +159,8 @@ export function PersonasPage() {
       );
       setResultado(res);
       pushToast('Despido registrado. El contrato quedó cerrado.', 'success');
+      const cola = mensajeCorreoEnCola(res.correoEncolado);
+      if (cola) pushToast(cola, 'info');
       await loadPersonas(estado);
     } catch (err: any) {
       setDespidoError(err?.message ?? 'No se pudo registrar el despido');

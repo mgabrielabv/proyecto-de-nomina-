@@ -60,7 +60,7 @@ export function AdminDashboard() {
         {loading ? (
           <SkeletonStatGrid count={4} />
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <motion.div variants={fadeUpItem} className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard label="Total de empleados" value={metrics?.headcount ?? 0} icon={Users} />
             <StatCard
               label="Nómina neta del mes"
@@ -80,7 +80,7 @@ export function AdminDashboard() {
               icon={CalendarCheck}
               tone="success"
             />
-          </div>
+          </motion.div>
         )}
 
         {loading ? (

@@ -60,7 +60,7 @@ function SkeletonRows({ columns, rows = 6 }: { columns: number; rows?: number })
               >
                 <span
                   className={cn(
-                    'block h-4 animate-pulse rounded-md bg-surface-soft',
+                    'block h-4 rounded-md bg-surface-soft opacity-70',
                     widths[(rowIndex + colIndex) % widths.length],
                   )}
                 />
@@ -258,7 +258,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
             {Array.from({ length: 3 }, (_, index) => (
               <li key={index} className="space-y-2.5 p-5">
                 {Array.from({ length: 3 }, (_, inner) => (
-                  <span key={inner} className="block h-4 animate-pulse rounded-md bg-surface-soft" />
+                  <span key={inner} className="block h-4 rounded-md bg-surface-soft opacity-70" />
                 ))}
               </li>
             ))}

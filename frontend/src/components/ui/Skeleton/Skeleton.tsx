@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import type { ReactNode } from 'react';
-import { skeletonGroupVariants, skeletonPulseVariants } from '../../../animations/variants';
-import { usePageVisibility } from '../../../hooks';
+import { skeletonGroupVariants } from '../../../animations/variants';
+import { useLowEndDevice, usePageVisibility } from '../../../hooks';
 import { cn } from '../../../utils';
 
 export interface SkeletonProps {
@@ -10,17 +10,20 @@ export interface SkeletonProps {
 
 export function Skeleton({ className }: SkeletonProps) {
   const reduce = useReducedMotion();
+  const lowEnd = useLowEndDevice();
   const visible = usePageVisibility();
-  const animatePulse = !reduce && visible;
+  const shimmer = !reduce && !lowEnd && visible;
+
   return (
     <motion.span
       aria-hidden
-      variants={animatePulse ? skeletonPulseVariants : undefined}
-      initial={animatePulse ? 'hidden' : undefined}
-      animate={animatePulse ? 'show' : undefined}
-      className={cn('block rounded-lg bg-surface-soft', className)}
-      style={!animatePulse ? { opacity: 0.7 } : undefined}
-    />
+      className={cn('relative block overflow-hidden rounded-lg bg-surface-soft', className)}
+      style={!shimmer ? { opacity: 0.7 } : undefined}
+    >
+      {shimmer && (
+        <span aria-hidden className="skeleton-shimmer absolute inset-0" />
+      )}
+    </motion.span>
   );
 }
 

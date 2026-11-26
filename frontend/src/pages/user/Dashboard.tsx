@@ -42,7 +42,7 @@ export function UserDashboard() {
         {loading ? (
           <SkeletonStatGrid count={4} />
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <motion.div variants={fadeUpItem} className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard label="Días de vacaciones disponibles" value={24} icon={Gift} hint="Año en curso" tone="success" />
             <StatCard label="Próximo pago" value={3200} icon={Wallet} formatter={formatCurrency} hint="Quincena en curso" />
             <StatCard label="Horas del mes" value={144} icon={Clock} formatter={formatNumber} hint="Últimas 4 semanas" />
@@ -52,7 +52,7 @@ export function UserDashboard() {
               icon={FileText}
               tone={pendingCount > 0 ? 'warning' : 'neutral'}
             />
-          </div>
+          </motion.div>
         )}
 
         {loading ? (

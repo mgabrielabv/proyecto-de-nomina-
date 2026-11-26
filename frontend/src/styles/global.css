@@ -151,11 +151,32 @@
     mix-blend-mode: normal;
   }
 
+/* Brillo de skeletons: únicamente transform, pausable con data-paused. */
+@keyframes skeleton-shimmer {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(110%);
+  }
+}
+
 @layer components {
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, transparent, var(--skeleton-shimmer), transparent);
+    animation: skeleton-shimmer 1.4s var(--ease-in-out) infinite;
+    will-change: transform;
+  }
+
   .glass-card {
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
+    /* Dos capas: superficie translúcida y borde degradado recortado al borde.
+       No añade pseudo-elementos ni cambia el layout de las tarjetas existentes. */
+    border: 1px solid transparent;
     border-radius: var(--radius-card);
+    background-color: transparent;
+    background-image: linear-gradient(var(--color-card), var(--color-card)), var(--card-border-gradient);
+    background-origin: padding-box, border-box;
+    background-clip: padding-box, border-box;
     box-shadow: var(--shadow-card);
     backdrop-filter: blur(24px) saturate(140%);
     -webkit-backdrop-filter: blur(24px) saturate(140%);

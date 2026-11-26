@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
 import { countUpVariants, fadeUpItem } from '../../../animations/variants';
-import { useAnimatedCounter } from '../../../hooks';
+import { useAnimatedCounter, useLowEndDevice } from '../../../hooks';
 import { cn, formatNumber } from '../../../utils';
 import { Skeleton } from '../Skeleton';
 
@@ -36,13 +36,15 @@ export function StatCard({
   className,
 }: StatCardProps) {
   const reduce = useReducedMotion();
+  const lowEnd = useLowEndDevice();
+  const skipMotion = reduce || lowEnd;
   const animated = useAnimatedCounter(loading ? 0 : value);
-  const displayed = loading ? 0 : reduce ? value : animated;
+  const displayed = loading ? 0 : skipMotion ? value : animated;
 
   return (
     <motion.article
       variants={fadeUpItem}
-      whileHover={reduce ? undefined : { y: -3 }}
+      whileHover={skipMotion ? undefined : { y: -3 }}
       transition={{ type: 'spring', stiffness: 380, damping: 26 }}
       className={cn('glass-card p-5', className)}
     >
@@ -58,7 +60,7 @@ export function StatCard({
         ) : (
           <motion.p
             variants={countUpVariants}
-            initial={reduce ? false : 'hidden'}
+            initial={skipMotion ? false : 'hidden'}
             animate="show"
             className="text-2xl font-semibold tabular-nums tracking-tight text-text sm:text-[28px]"
           >
