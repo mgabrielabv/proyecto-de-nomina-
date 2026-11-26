@@ -7,11 +7,13 @@ const EXECUTE_PATH = `${AUTH_BASE}/execute`;
 
 export class ApiError extends Error {
   readonly status: number;
+  readonly retryAfter?: number;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, retryAfter?: number) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -57,6 +59,18 @@ const errorMessageOf = (body: unknown): string | null => {
   return null;
 };
 
+// Retry-After puede venir en segundos o como fecha HTTP. Se normaliza a
+// segundos para que el front pueda mostrar un mensaje útil en el 429.
+const retryAfterOf = (headers: Headers): number | undefined => {
+  const raw = headers.get('retry-after');
+  if (!raw) return undefined;
+  const seconds = Number(raw);
+  if (Number.isFinite(seconds)) return Math.max(0, Math.ceil(seconds));
+  const timestamp = Date.parse(raw);
+  if (Number.isNaN(timestamp)) return undefined;
+  return Math.max(0, Math.ceil((timestamp - Date.now()) / 1000));
+};
+
 async function requestJson<T>(
   url: string,
   init: RequestInit,
@@ -94,6 +108,7 @@ async function requestJson<T>(
     throw new ApiError(
       message ?? 'No se pudo completar la operación. Inténtalo de nuevo.',
       response.status,
+      retryAfterOf(response.headers),
     );
   }
 
@@ -129,6 +144,7 @@ export async function execute<T>(
   className: string,
   method: string,
   params: unknown[] = [],
+  options: RequestOptions = {},
 ): Promise<T> {
   const isLogin = subsystem === 'Session' && className === 'Session' && method === 'login';
   const isPasswordChange =
@@ -143,6 +159,9 @@ export async function execute<T>(
       credentials: 'include',
       body: JSON.stringify({ subsystem, class: className, method, params }),
     },
-    { authRetry: shouldHandleSession, report401: shouldHandleSession },
+    {
+      authRetry: options.authRetry ?? shouldHandleSession,
+      report401: options.report401 ?? shouldHandleSession,
+    },
   );
 }

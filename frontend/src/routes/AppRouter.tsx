@@ -1,8 +1,9 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ROUTES } from '../constants';
 import { ProtectedRoute, RoleRoute } from '../components/guards';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { LoginPage } from '../pages/LoginPage';
+import { RecoveryPage } from '../pages/RecoveryPage';
 import { NotFoundPage } from '../pages/system';
 import {
   UserAttendance,
@@ -46,7 +47,9 @@ import {
 function AppRoutes() {
   return (
     <Routes>
+      <Route path="/" element={<Navigate to={ROUTES.dashboard} replace />} />
       <Route path={ROUTES.login} element={<LoginPage />} />
+      <Route path={ROUTES.recovery} element={<RecoveryPage />} />
       <Route element={<ProtectedRoute />}>
         {/* Rutas compartidas / personales (accesibles para Empleado y demás roles) */}
         <Route element={<DashboardLayout title="Mi Espacio" />}>

@@ -59,7 +59,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
           showCounter="focus"
         />
         <PasswordInput
-          ref={registerFieldRef('password') as any}
+          ref={registerFieldRef('password')}
           name="password"
           label="Contraseña"
           autoComplete="new-password"
@@ -71,7 +71,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
         />
         <PasswordStrength password={values.password} />
         <PasswordInput
-          ref={registerFieldRef('confirmPassword') as any}
+          ref={registerFieldRef('confirmPassword')}
           name="confirmPassword"
           label="Confirma tu contraseña"
           autoComplete="new-password"

@@ -1,5 +1,6 @@
 export const ROUTES = {
   login: '/login',
+  recovery: '/restablecer',
   dashboard: '/dashboard',
   profile: '/profile',
   payslips: '/payroll',
@@ -39,6 +40,7 @@ export const PROTECTED_BASE = ROUTES.dashboard;
 export const ADMIN_BASE = ROUTES.adminHome;
 
 export const PAGE_TITLES: Record<string, string> = {
+  [ROUTES.recovery]: 'Restablecer contraseña',
   [ROUTES.dashboard]: 'Inicio',
   [ROUTES.profile]: 'Mi perfil',
   [ROUTES.payslips]: 'Mis recibos de nómina',

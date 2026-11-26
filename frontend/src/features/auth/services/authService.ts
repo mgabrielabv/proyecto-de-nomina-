@@ -15,7 +15,7 @@ interface BackendSession {
   debeCambiarClave: boolean;
 }
 
-const AUTH_FAILED_STATUSES = new Set([401, 403, 423]);
+const AUTH_FAILED_STATUSES = new Set([401, 403]);
 
 // Mapea la sesión del backend al usuario del frontend. El perfil activo es el
 // de mayor prioridad (Superusuario primero); el rol se deriva de su nombre.
@@ -45,6 +45,18 @@ export async function signIn(payload: LoginCredentials): Promise<AuthResult> {
     return { ok: true, user: toSessionUser(sesion) };
   } catch (error) {
     if (error instanceof ApiError) {
+      if (error.status === 423) {
+        return { ok: false, error: AUTH_ERROR_MESSAGES.accountLocked };
+      }
+      if (error.status === 429) {
+        return {
+          ok: false,
+          error:
+            error.retryAfter != null
+              ? AUTH_ERROR_MESSAGES.tooManyAttemptsRetry(error.retryAfter)
+              : error.message || AUTH_ERROR_MESSAGES.tooManyAttempts,
+        };
+      }
       const message = AUTH_FAILED_STATUSES.has(error.status)
         ? AUTH_ERROR_MESSAGES.credentialsInvalid
         : error.message || AUTH_ERROR_MESSAGES.credentialsInvalid;
@@ -55,7 +67,12 @@ export async function signIn(payload: LoginCredentials): Promise<AuthResult> {
 }
 
 export async function getSession(): Promise<SessionUser | null> {
-  const sesion = await execute<BackendSession | null>('Session', 'Session', 'getSession', []);
+  // El bootstrap de la app no debe emitir `onyx:unauthorized`: una visita
+  // anónima a /login simplemente no tiene sesión y no debe cerrar otras
+  // pestañas ni borrar una sesión que se acaba de crear.
+  const sesion = await execute<BackendSession | null>('Session', 'Session', 'getSession', [], {
+    report401: false,
+  });
   return sesion ? toSessionUser(sesion) : null;
 }
 

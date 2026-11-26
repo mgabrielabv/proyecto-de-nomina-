@@ -33,6 +33,17 @@ export const TOAST_MESSAGES = {
   confirmSent: 'Confirmación enviada.',
 } as const;
 
+export const RECOVERY_MESSAGES = {
+  requestTitle: 'Restablece tu contraseña',
+  requestDescription: 'Te enviaremos un enlace de un solo uso para crear una contraseña nueva.',
+  sent: 'Si la cuenta existe, enviamos un correo con las instrucciones.',
+  invalidLink: 'El enlace no es válido o ya venció.',
+  invalidHint: 'Puedes pedir uno nuevo desde la pantalla de inicio de sesión.',
+  resetTitle: 'Elige una contraseña nueva',
+  resetDescription: 'Debe tener al menos 8 caracteres, una letra y un número.',
+  passwordUpdated: 'Tu contraseña fue actualizada. Ya puedes iniciar sesión.',
+} as const;
+
 export const CONFIRM_MESSAGES = {
   deleteEmployee: 'Esta acción elimina de forma permanente al empleado y sus datos.',
   rejectRequest: 'La solicitud quedará marcada como rechazada.',

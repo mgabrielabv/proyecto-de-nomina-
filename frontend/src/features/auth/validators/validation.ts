@@ -121,7 +121,7 @@ export function validateLoginPassword(value: string): string | undefined {
   return undefined;
 }
 
-function validateEmail(value: string): string | undefined {
+export function validateEmail(value: string): string | undefined {
   if (value.trim().length === 0) return AUTH_ERROR_MESSAGES.requiredEmail;
   if (!isValidEmail(value)) return AUTH_ERROR_MESSAGES.invalidEmail;
   if (value.trim().length > LIMITS.email.max) return AUTH_ERROR_MESSAGES.emailTooLong;

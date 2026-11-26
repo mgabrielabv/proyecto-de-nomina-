@@ -6,3 +6,8 @@ export const errorMessageVariants: Variants = {
   show: { height: 'auto', opacity: 1, marginTop: 6, transition: { duration: DURATION.fast, ease: EASE.out } },
   exit: { height: 0, opacity: 0, marginTop: 0, transition: { duration: DURATION.fast, ease: EASE.in } },
 };
+
+export const formShakeVariants: Variants = {
+  rest: { x: 0 },
+  shake: { x: [0, -4, 4, -2, 0], transition: { duration: 0.32, ease: EASE.inOut } },
+};

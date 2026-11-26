@@ -13,9 +13,10 @@ export interface UseFormResult<T extends object> {
   setField: (field: keyof T, value: string) => void;
   clearField: (field: keyof T) => void;
   handleBlur: (field: keyof T) => void;
+  getValues: () => T;
   submitAndValidate: () => boolean;
   reset: () => void;
-  registerFieldRef: (field: keyof T) => (el: HTMLElement | null) => void;
+  registerFieldRef: (field: keyof T) => (el: HTMLInputElement | null) => void;
 }
 
 export function useForm<T extends object>(config: UseFormConfig<T>): UseFormResult<T> {
@@ -23,9 +24,17 @@ export function useForm<T extends object>(config: UseFormConfig<T>): UseFormResu
   const [touched, setTouched] = useState<Partial<Record<keyof T, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
   const [debouncedValues, setDebouncedValues] = useState<T>(config.initialValues);
-  const fieldRefs = useRef<Partial<Record<keyof T, HTMLElement | null>>>({});
+  const fieldRefs = useRef<Partial<Record<keyof T, HTMLInputElement | null>>>({});
   const timers = useRef<Partial<Record<keyof T, number>>>({});
   const mountedRef = useRef(true);
+  const valuesRef = useRef(values);
+  const validateRef = useRef(config.validate);
+  const initialValuesRef = useRef(config.initialValues);
+
+  // Referencias sincronizadas en cada render: las acciones del form deben ser
+  // estables aunque el objeto `config` se cree de nuevo en cada render.
+  valuesRef.current = values;
+  validateRef.current = config.validate;
 
   useEffect(() => {
     mountedRef.current = true;
@@ -38,8 +47,8 @@ export function useForm<T extends object>(config: UseFormConfig<T>): UseFormResu
     };
   }, []);
 
-  const errorsNow = config.validate(values);
-  const errorsDebounced = config.validate(debouncedValues);
+  const errorsNow = validateRef.current(values);
+  const errorsDebounced = validateRef.current(debouncedValues);
 
   const getError = useCallback(
     (field: keyof T): string | undefined => {
@@ -93,19 +102,21 @@ export function useForm<T extends object>(config: UseFormConfig<T>): UseFormResu
   );
 
   const registerFieldRef = useCallback(
-    (field: keyof T) => (el: HTMLElement | null) => {
+    (field: keyof T) => (el: HTMLInputElement | null) => {
       fieldRefs.current[field] = el;
     },
     [],
   );
 
+  const getValues = useCallback(() => valuesRef.current, []);
+
   const submitAndValidate = useCallback(() => {
     setSubmitted(true);
-    setDebouncedValues(values);
-    const errs = config.validate(values);
-    const keys = Object.keys(values as object) as (keyof T)[];
+    const current = valuesRef.current;
+    setDebouncedValues(current);
+    const errs = validateRef.current(current);
+    const keys = Object.keys(current as object) as (keyof T)[];
     const firstInvalid = keys.find((k) => Boolean((errs as any)[k]));
-    const ok = !firstInvalid;
     if (firstInvalid) {
       const el = fieldRefs.current[firstInvalid];
       if (el) {
@@ -115,19 +126,30 @@ export function useForm<T extends object>(config: UseFormConfig<T>): UseFormResu
           } catch {
             // ignore
           }
-          if (typeof (el as any).focus === 'function') (el as any).focus({ preventScroll: true });
+          el.focus({ preventScroll: true });
         }, 0);
       }
     }
-    return ok;
-  }, [config, values]);
+    return !firstInvalid;
+  }, []);
 
   const reset = useCallback(() => {
-    setValues(config.initialValues);
-    setDebouncedValues(config.initialValues);
+    setValues(initialValuesRef.current);
+    setDebouncedValues(initialValuesRef.current);
     setTouched({});
     setSubmitted(false);
-  }, [config.initialValues]);
+  }, []);
 
-  return { values, touched, getError, setField, clearField, handleBlur, submitAndValidate, reset, registerFieldRef };
+  return {
+    values,
+    touched,
+    getError,
+    setField,
+    clearField,
+    handleBlur,
+    getValues,
+    submitAndValidate,
+    reset,
+    registerFieldRef,
+  };
 }

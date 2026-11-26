@@ -10,6 +10,7 @@ export {
   hasSymbol,
   isValidEmail,
   isWhitespaceOnly,
+  validateEmail,
   validateLogin,
   validateLoginPassword,
   validatePassword,

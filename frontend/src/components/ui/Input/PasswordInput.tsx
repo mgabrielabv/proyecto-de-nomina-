@@ -7,7 +7,19 @@ import { Input, type InputProps } from './Input';
 
 export type PasswordInputProps = Pick<
   InputProps,
-  'name' | 'label' | 'value' | 'error' | 'success' | 'onChange' | 'onBlurField' | 'autoComplete' | 'required' | 'hint'
+  | 'name'
+  | 'label'
+  | 'value'
+  | 'error'
+  | 'success'
+  | 'onChange'
+  | 'onBlurField'
+  | 'autoComplete'
+  | 'autoCapitalize'
+  | 'inputMode'
+  | 'spellCheck'
+  | 'required'
+  | 'hint'
 > & {
   /** Límite duro de caracteres del input (seguridad). Por defecto 128. */
   maxLength?: number;

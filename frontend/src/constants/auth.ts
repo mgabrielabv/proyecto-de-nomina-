@@ -20,6 +20,10 @@ export const AUTH_ERROR_MESSAGES = {
   requiredConfirmPassword: 'Confirma tu contraseña.',
   passwordMismatch: 'Las contraseñas no coinciden.',
   credentialsInvalid: 'El usuario o la contraseña no son válidos.',
+  accountLocked: 'Tu cuenta está bloqueada temporalmente por intentos fallidos. Vuelve a intentarlo más tarde.',
+  tooManyAttempts: 'Demasiados intentos fallidos. Inténtalo de nuevo en unos minutos.',
+  tooManyAttemptsRetry: (segundos: number) =>
+    `Demasiados intentos fallidos. Vuelve a intentar en ${segundos} ${segundos === 1 ? 'segundo' : 'segundos'}.`,
   networkError: 'No se pudo conectar con el servidor. Inténtalo de nuevo.',
 } as const;
 
