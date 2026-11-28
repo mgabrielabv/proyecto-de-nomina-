@@ -26,6 +26,7 @@ import {
   type ConceptoCatalogo,
 } from '../../features/payroll/services';
 import { formatMoney, formatFechaLocal, toISODate } from '../../utils';
+import { pickDefaultPeriod } from '../../utils/periods';
 import {
   NOVEDAD_ESTADO_LABEL,
   NOVEDAD_ESTADO_TONE,
@@ -73,9 +74,8 @@ export function NovedadesPage() {
         setPeriods(periodosList ?? []);
         setPersonas(personasList ?? []);
         setConcepts(conceptosList ?? []);
-        if (periodosList && periodosList.length > 0) {
-          setSelectedPeriodId(periodosList[0].id);
-        }
+        const periodoInicial = pickDefaultPeriod(periodosList);
+        if (periodoInicial) setSelectedPeriodId(periodoInicial.id);
         if (personasList && personasList.length > 0) {
           setSelectedPersonaId(personasList[0].id);
         }
@@ -328,8 +328,8 @@ export function NovedadesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Novedades de Nómina"
-        description="Gestión de bonos, deducciones y novedades puntuales del periodo."
+        title="Novedades de nómina"
+        description="Gestión de bonos, deducciones y novedades puntuales del período."
         actions={
           <Button onClick={() => setCreateOpen(true)}>
             <Plus className="mr-1.5 h-4 w-4" />
@@ -350,17 +350,17 @@ export function NovedadesPage() {
         >
           <div className="flex items-center gap-2">
             <Filter className="h-4 w-4 text-text-muted" />
-            <span className="text-sm font-medium text-text">Periodo a consultar:</span>
+            <span className="text-sm font-medium text-text">Período a consultar:</span>
           </div>
 
           <div className="w-full max-w-md">
             <Select
               name="selectedPeriod"
-              label="Periodo a consultar"
+              label="Período a consultar"
               value={selectedPeriodId}
               onChange={(val) => setSelectedPeriodId(val)}
               options={periodOptions}
-              placeholder="Seleccionar periodo"
+              placeholder="Seleccionar período"
             />
           </div>
         </motion.div>
@@ -371,12 +371,12 @@ export function NovedadesPage() {
             columns={columns}
             rows={novedades}
             rowKey={(r) => r.id}
-            caption="Novedades registradas en el periodo"
+            caption="Novedades registradas en el período"
             loading={loading || novedadesLoading}
             emptyMessage={
               periods.length === 0
-                ? 'No hay periodos creados.'
-                : 'No hay novedades registradas para este periodo.'
+                ? 'No hay períodos creados.'
+                : 'No hay novedades registradas para este período.'
             }
           />
         </motion.div>
@@ -386,8 +386,8 @@ export function NovedadesPage() {
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Registrar novedad en periodo"
-        description="Solo se pueden registrar novedades en periodos con estado Borrador."
+        title="Registrar novedad en período"
+        description="Solo se pueden registrar novedades en períodos con estado Borrador."
         size="md"
         footer={
           <>

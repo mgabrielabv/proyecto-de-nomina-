@@ -18,6 +18,7 @@ import {
   type PersonaItem,
 } from '../../features/payroll/services';
 import { formatFechaLocal, formatDateTime, hasAnyProfile, toISODate } from '../../utils';
+import { pickDefaultPeriod } from '../../utils/periods';
 import { FRECUENCIA_LABEL, PERIODO_ESTADO_LABEL } from '../../constants';
 
 // Pantalla de Superusuario y RRHH. Administrador comparte el rol 'superuser'
@@ -64,9 +65,8 @@ export function OvertimePage() {
         if (!active) return;
         setPeriods(periodosList ?? []);
         setPersonas(personasList ?? []);
-        if (periodosList && periodosList.length > 0) {
-          setSelectedPeriodId(periodosList[0].id);
-        }
+        const periodoInicial = pickDefaultPeriod(periodosList);
+        if (periodoInicial) setSelectedPeriodId(periodoInicial.id);
         if (personasList && personasList.length > 0) {
           setSelectedPersonaId(personasList[0].id);
         }
@@ -91,7 +91,7 @@ export function OvertimePage() {
       const data = await HoursService.listarExtrasPorPeriodo(periodoId);
       setRecords(Array.isArray(data) ? data : []);
     } catch (err: any) {
-      pushToast(err?.message ?? 'Error al cargar las horas extras del periodo', 'error');
+      pushToast(err?.message ?? 'Error al cargar las horas extras del período', 'error');
     } finally {
       setRecordsLoading(false);
     }
@@ -296,17 +296,17 @@ export function OvertimePage() {
         >
           <div className="flex flex-wrap items-center gap-3">
             <Filter className="h-4 w-4 text-text-muted" />
-            <span className="text-sm font-medium text-text">Periodo a consultar:</span>
+            <span className="text-sm font-medium text-text">Período a consultar:</span>
           </div>
 
           <div className="w-full max-w-md">
             <Select
               name="selectedPeriod"
-              label="Periodo a consultar"
+              label="Período a consultar"
               value={selectedPeriodId}
               onChange={(val) => setSelectedPeriodId(val)}
               options={periodOptions}
-              placeholder="Seleccionar periodo"
+              placeholder="Seleccionar período"
             />
           </div>
         </motion.div>
@@ -316,12 +316,12 @@ export function OvertimePage() {
             columns={columns}
             rows={records}
             rowKey={(r) => r.id}
-            caption="Registros de horas extras del periodo"
+            caption="Registros de horas extras del período"
             loading={loading || recordsLoading}
             emptyMessage={
               periods.length === 0
-                ? 'No hay periodos creados. Crea un periodo primero.'
-                : 'No se encontraron horas extras para este periodo.'
+                ? 'No hay períodos creados. Crea un período primero.'
+                : 'No se encontraron horas extras para este período.'
             }
           />
         </motion.div>
@@ -332,7 +332,7 @@ export function OvertimePage() {
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         title="Registrar horas extras"
-        description="Las horas se suman a las que ya tenga el empleado ese día. Si el día pertenece a un periodo procesado o pagado, el registro será rechazado."
+        description="Las horas se suman a las que ya tenga el empleado ese día. Si el día pertenece a un período procesado o pagado, el registro será rechazado."
         size="md"
         footer={
           <>
@@ -401,7 +401,7 @@ export function OvertimePage() {
         open={Boolean(quitarRegistro)}
         onClose={() => setQuitarRegistro(null)}
         title="¿Quitar las horas extra?"
-        description="Solo se quitan las horas extra del registro seleccionado. No se pueden modificar días de periodos procesados o pagados."
+        description="Solo se quitan las horas extra del registro seleccionado. No se pueden modificar días de períodos procesados o pagados."
         size="sm"
         footer={
           <>

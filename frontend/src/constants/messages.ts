@@ -48,13 +48,13 @@ export const CONFIRM_MESSAGES = {
   deleteEmployee: 'Esta acción elimina de forma permanente al empleado y sus datos.',
   rejectRequest: 'La solicitud quedará marcada como rechazada.',
   confirmPreNomina:
-    'Se escribirán los recibos de pago definitivos, se aplicarán las novedades y cuotas del borrador y el periodo pasará a PROCESADO.',
+    'Se escribirán los recibos de pago definitivos, se aplicarán las novedades y cuotas del borrador y el período pasará a PROCESADO.',
 } as const;
 
 export const EMPTY_MESSAGES = {
   employees: 'No hay empleados que coincidan con los filtros.',
   requests: 'No hay solicitudes en esta bandeja.',
-  receipts: 'No tienes recibos en este periodo.',
+  receipts: 'No tienes recibos en este período.',
   notifications: 'No tienes notificaciones pendientes.',
   announcements: 'No hay anuncios recientes.',
   attendance: 'Sin registros para este mes.',

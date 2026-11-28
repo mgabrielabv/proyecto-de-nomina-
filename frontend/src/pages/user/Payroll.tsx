@@ -52,7 +52,7 @@ export function UserPayroll() {
   const columns: TableColumn<PayrollReceipt>[] = [
     {
       key: 'period',
-      header: 'Periodo',
+      header: 'Período',
       render: (row) => <span className="font-medium capitalize text-text">{row.periodLabel}</span>,
       sortValue: (row) => row.periodKey,
     },
@@ -119,10 +119,10 @@ export function UserPayroll() {
           <div className="w-full max-w-xs">
             <Select
               name="user-period"
-              label="Periodo"
+              label="Período"
               value={selectedKey ?? ''}
               options={periodOptions}
-              placeholder="Selecciona un periodo"
+              placeholder="Selecciona un período"
               onChange={(value) => {
                 if (employees.length > 0) void selectPeriod(periodType, value, employees);
               }}
@@ -139,6 +139,7 @@ export function UserPayroll() {
             loading={loading}
             onRowClick={setSelected}
             emptyMessage={EMPTY_MESSAGES.receipts}
+            emptyVariant="recibos"
           />
         </motion.div>
       </motion.div>
@@ -149,7 +150,7 @@ export function UserPayroll() {
             <div className="rounded-xl border border-border bg-surface-soft/70 p-4">
               <p className="text-sm font-semibold capitalize text-text">{selected.periodLabel}</p>
               <p className="mt-1 text-xs text-text-muted">
-                {selected.periodType === 'mensual' ? 'Periodo mensual' : 'Periodo quincenal'}
+                {selected.periodType === 'mensual' ? 'Período mensual' : 'Período quincenal'}
               </p>
             </div>
 

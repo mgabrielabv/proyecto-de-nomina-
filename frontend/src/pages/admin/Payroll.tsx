@@ -153,7 +153,7 @@ export function AdminPayroll() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Nómina" description="Periodo, desglose, totales y generación." />
+      <PageHeader title="Nómina" description="Período, desglose, totales y generación." />
 
       <motion.div variants={staggerContainer(0.05)} initial="hidden" animate="show" className="space-y-5">
         <motion.div variants={fadeUpItem} className="flex flex-wrap items-center justify-between gap-4">
@@ -169,10 +169,10 @@ export function AdminPayroll() {
           <div className="w-full max-w-xs">
             <Select
               name="period"
-              label="Periodo"
+              label="Período"
               value={selectedKey ?? ''}
               options={periodOptions}
-              placeholder="Selecciona un periodo"
+              placeholder="Selecciona un período"
               onChange={(value) => {
                 if (employees.length > 0) void selectPeriod(periodType, value, employees);
               }}
@@ -190,7 +190,7 @@ export function AdminPayroll() {
           <p className="text-sm text-text-secondary">
             {selectedKeys.length > 0
               ? `${selectedKeys.length} seleccionados`
-              : `${receipts.length} recibos en el periodo`}
+              : `${receipts.length} recibos en el período`}
           </p>
           <div className="flex flex-wrap gap-2.5">
             <button
@@ -246,12 +246,13 @@ export function AdminPayroll() {
             columns={columns}
             rows={receipts}
             rowKey={(row) => row.id}
-            caption="Recibos del periodo seleccionado"
+            caption="Recibos del período seleccionado"
             loading={loading}
             selectedKeys={selectedKeys}
             onToggleRow={toggleRow}
             onToggleAll={toggleAll}
-            emptyMessage="No hay recibos en este periodo."
+            emptyMessage="No hay recibos en este período."
+            emptyVariant="recibos"
           />
         </motion.div>
       </motion.div>

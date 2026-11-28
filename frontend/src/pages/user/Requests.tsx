@@ -53,7 +53,7 @@ export function UserRequests() {
       },
       {
         key: 'range',
-        header: 'Periodo',
+        header: 'Período',
         render: (row) => (
           <span className="tabular-nums text-text-secondary">
             {formatDateShort(row.startDate)} – {formatDateShort(row.endDate)}

@@ -18,6 +18,7 @@ import {
   type PersonaItem,
 } from '../../features/payroll/services';
 import { formatFechaLocal, formatDateTime, toISODate } from '../../utils';
+import { pickDefaultPeriod } from '../../utils/periods';
 import { FRECUENCIA_LABEL, PERIODO_ESTADO_LABEL } from '../../constants';
 
 
@@ -57,9 +58,8 @@ export function HoursPage() {
         if (!active) return;
         setPeriods(periodosList ?? []);
         setPersonas(personasList ?? []);
-        if (periodosList && periodosList.length > 0) {
-          setSelectedPeriodId(periodosList[0].id);
-        }
+        const periodoInicial = pickDefaultPeriod(periodosList);
+        if (periodoInicial) setSelectedPeriodId(periodoInicial.id);
         if (personasList && personasList.length > 0) {
           setSelectedPersonaId(personasList[0].id);
         }
@@ -85,7 +85,7 @@ export function HoursPage() {
       const data = await HoursService.listarPorPeriodo(periodoId);
       setRecords(Array.isArray(data) ? data : []);
     } catch (err: any) {
-      pushToast(err?.message ?? 'Error al cargar horas del periodo', 'error');
+      pushToast(err?.message ?? 'Error al cargar horas del período', 'error');
     } finally {
       setRecordsLoading(false);
     }
@@ -256,7 +256,7 @@ export function HoursPage() {
     <div className="space-y-6">
       <PageHeader
         title="Registro de Horas Trabajadas"
-        description="Gestión y control de horas normales y extra de los trabajadores por periodo."
+        description="Gestión y control de horas normales y extra de los trabajadores por período."
         actions={
           <Button onClick={() => setCreateOpen(true)}>
             <Plus className="mr-1.5 h-4 w-4" />
@@ -277,17 +277,17 @@ export function HoursPage() {
         >
           <div className="flex flex-wrap items-center gap-3">
             <Filter className="h-4 w-4 text-text-muted" />
-            <span className="text-sm font-medium text-text">Periodo a consultar:</span>
+            <span className="text-sm font-medium text-text">Período a consultar:</span>
           </div>
 
           <div className="w-full max-w-md">
             <Select
               name="selectedPeriod"
-              label="Periodo a consultar"
+              label="Período a consultar"
               value={selectedPeriodId}
               onChange={(val) => setSelectedPeriodId(val)}
               options={periodOptions}
-              placeholder="Seleccionar periodo"
+              placeholder="Seleccionar período"
             />
           </div>
         </motion.div>
@@ -298,12 +298,12 @@ export function HoursPage() {
             columns={columns}
             rows={records}
             rowKey={(r) => r.id}
-            caption="Registros de horas del periodo"
+            caption="Registros de horas del período"
             loading={loading || recordsLoading}
             emptyMessage={
               periods.length === 0
-                ? 'No hay periodos creados. Crea un periodo primero.'
-                : 'No se encontraron registros de horas para este periodo.'
+                ? 'No hay períodos creados. Crea un período primero.'
+                : 'No se encontraron registros de horas para este período.'
             }
           />
         </motion.div>
@@ -314,7 +314,7 @@ export function HoursPage() {
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         title="Registrar horas de empleado"
-        description="Ingresa las horas trabajadas en una fecha específica. Si la fecha corresponde a un periodo procesado, el registro será rechazado."
+        description="Ingresa las horas trabajadas en una fecha específica. Si la fecha corresponde a un período procesado, el registro será rechazado."
         size="md"
         footer={
           <>
@@ -395,7 +395,7 @@ export function HoursPage() {
         open={Boolean(deleteId)}
         onClose={() => setDeleteId(null)}
         title="¿Eliminar registro de horas?"
-        description="Esta acción eliminará el registro de horas seleccionado. Solo es posible si la fecha no pertenece a un periodo ya procesado."
+        description="Esta acción eliminará el registro de horas seleccionado. Solo es posible si la fecha no pertenece a un período ya procesado."
         size="sm"
         footer={
           <>

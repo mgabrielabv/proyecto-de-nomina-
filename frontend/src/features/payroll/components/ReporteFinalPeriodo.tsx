@@ -232,12 +232,12 @@ export function ReporteFinalPeriodo({
 
       {cargando ? (
         <div className="flex h-36 items-center justify-center text-text-muted">
-          Cargando recibos del periodo...
+          Cargando recibos del período...
         </div>
       ) : recibos.length === 0 ? (
         <div className="rounded-xl border border-border/60 bg-surface-soft p-6 text-center text-sm text-text-secondary">
           {periodo?.estado === 'BORRADOR'
-            ? 'El periodo está en BORRADOR. Procesa la nómina para generar los recibos.'
+            ? 'El período está en BORRADOR. Procesa la nómina para generar los recibos.'
             : 'No se encontraron recibos generados.'}
         </div>
       ) : (
@@ -246,7 +246,7 @@ export function ReporteFinalPeriodo({
             columns={receiptColumns}
             rows={recibos}
             rowKey={(r) => r.id}
-            caption="Recibos generados en este periodo"
+            caption="Recibos generados en este período"
           />
         </div>
       )}

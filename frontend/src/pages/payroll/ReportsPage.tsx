@@ -394,6 +394,7 @@ export function ReportsPage() {
             loading={cargando}
             emptyTitle="Sin reportes"
             emptyMessage="Todavía no hay períodos emitidos con recibos."
+            emptyVariant="periodo"
           />
         </div>
       </section>
@@ -409,6 +410,7 @@ export function ReportsPage() {
             loading={cargando}
             emptyTitle="Sin recibos"
             emptyMessage="Procesa un período para generar los recibos y sus reportes."
+            emptyVariant="recibos"
           />
         </div>
       </section>

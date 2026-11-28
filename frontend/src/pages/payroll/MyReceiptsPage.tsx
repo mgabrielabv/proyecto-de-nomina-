@@ -84,7 +84,7 @@ export function MyReceiptsPage() {
     {
       key: 'periodo',
       priority: 1,
-      header: 'Periodo de pago',
+      header: 'Período de pago',
       render: (row) => (
         <div>
           <p className="font-semibold text-text">
@@ -214,6 +214,7 @@ export function MyReceiptsPage() {
             caption="Recibos de nómina emitidos"
             loading={loading}
             emptyMessage="No tienes recibos de nómina emitidos en este momento."
+            emptyVariant="recibos"
             onRowClick={(r) => void handleVerDesglose(r)}
           />
         </motion.div>
@@ -226,7 +227,7 @@ export function MyReceiptsPage() {
         title="Desglose del Recibo de Pago"
         description={
           selectedReceipt
-            ? `Periodo: ${formatFechaLocal(selectedReceipt.fecha_inicio)} al ${formatFechaLocal(selectedReceipt.fecha_fin)}`
+            ? `Período: ${formatFechaLocal(selectedReceipt.fecha_inicio)} al ${formatFechaLocal(selectedReceipt.fecha_fin)}`
             : undefined
         }
         size="lg"
@@ -350,7 +351,7 @@ export function MyReceiptsPage() {
                     {deducciones.length === 0 ? (
                       <tr>
                         <td colSpan={3} className="p-3 text-center text-text-muted">
-                          Sin deducciones en este periodo
+                          Sin deducciones en este período
                         </td>
                       </tr>
                     ) : (

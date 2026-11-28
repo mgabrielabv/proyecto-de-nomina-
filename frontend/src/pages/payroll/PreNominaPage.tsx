@@ -124,7 +124,7 @@ export function PreNominaPage() {
       const data = await PeriodService.listar();
       setPeriods(Array.isArray(data) ? data : []);
     } catch (err: any) {
-      setPeriodsError(err?.message ?? 'Error al cargar periodos');
+      setPeriodsError(err?.message ?? 'Error al cargar períodos');
     } finally {
       setPeriodsLoading(false);
     }
@@ -168,7 +168,7 @@ export function PreNominaPage() {
       // 404: el borrador ya no existe (lo eliminó o confirmó otra pestaña).
       // Recargar la lista es la única salida útil.
       if (err?.status === 404) {
-        setError('Ese borrador ya no existe. Se actualizó la lista de periodos.');
+        setError('Ese borrador ya no existe. Se actualizó la lista de períodos.');
         await loadPeriods();
       } else {
         setError(err?.message ?? 'Error al abrir la pre-nómina');
@@ -193,7 +193,7 @@ export function PreNominaPage() {
       if (err?.status === 409 || err?.status === 404) {
         setError(
           err?.message ??
-            'El período cambió de estado. Se actualizó la lista de periodos.',
+            'El período cambió de estado. Se actualizó la lista de períodos.',
         );
         await loadPeriods();
       } else {
@@ -674,7 +674,7 @@ export function PreNominaPage() {
         <div className="grid gap-4 sm:grid-cols-2 items-start">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
-              Periodo
+              Período
             </p>
             <p className="text-sm font-medium text-text">{periodo.descripcion || '—'}</p>
             <p className="text-xs text-text-secondary">
@@ -718,7 +718,7 @@ export function PreNominaPage() {
     if (periodsLoading) {
       return (
         <div className="flex h-64 items-center justify-center text-text-muted">
-          <Loader2 className="h-6 w-6 animate-spin" /> Cargando periodos...
+          <Loader2 className="h-6 w-6 animate-spin" /> Cargando períodos...
         </div>
       );
     }
@@ -730,7 +730,7 @@ export function PreNominaPage() {
       );
     }
     if (periods.length === 0) {
-      return <div className="rounded-xl border border-border/60 bg-surface-soft p-8 text-center text-sm text-text-secondary">No hay periodos registrados.</div>;
+      return <div className="rounded-xl border border-border/60 bg-surface-soft p-8 text-center text-sm text-text-secondary">No hay períodos registrados.</div>;
     }
 
     return (
@@ -833,7 +833,7 @@ export function PreNominaPage() {
               }}
               className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text disabled:opacity-50"
             >
-              Volver a periodos
+              Volver a períodos
             </button>
             <button
               type="button"
@@ -882,8 +882,8 @@ export function PreNominaPage() {
         title={mode === 'editor' ? 'Editor de pre-nómina' : 'Pre-nómina'}
         description={
           mode === 'editor'
-            ? 'Borrador editable de la nómina del periodo. Solo las líneas con ícono de candado abierto se pueden editar.'
-            : 'Lista de periodos con su estado de borrador. Genera, abre, edita y confirma la pre-nómina.'
+            ? 'Borrador editable de la nómina del período. Solo las líneas con ícono de candado abierto se pueden editar.'
+            : 'Lista de períodos con su estado de borrador. Genera, abre, edita y confirma la pre-nómina.'
         }
       />
 
@@ -891,7 +891,7 @@ export function PreNominaPage() {
         {mode === 'periodos' ? (
           <>
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-text">Periodos de nómina</h2>
+              <h2 className="text-lg font-semibold text-text">Períodos de nómina</h2>
               {periods.length > 0 && (
                 <button
                   type="button"
@@ -924,7 +924,7 @@ export function PreNominaPage() {
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         title="¿Eliminar borrador?"
-        description="Esta acción elimina la pre-nómina en borrador y el periodo queda como estaba. No afecta novedades ni cuotas."
+        description="Esta acción elimina la pre-nómina en borrador y el período queda como estaba. No afecta novedades ni cuotas."
         size="sm"
         footer={
           <>

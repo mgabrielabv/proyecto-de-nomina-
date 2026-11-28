@@ -63,7 +63,7 @@ export function PeriodsPage() {
     periodoId: string;
   } | null>(null);
 
-  // Modal Crear Periodo
+  // Modal Crear Período
   const [createOpen, setCreateOpen] = useState(false);
   const [frecuencia, setFrecuencia] = useState<'SEMANAL' | 'QUINCENAL' | 'MENSUAL'>('QUINCENAL');
   const [fechaInicio, setFechaInicio] = useState('');
@@ -71,7 +71,7 @@ export function PeriodsPage() {
   const [descripcion, setDescripcion] = useState('');
   const [createError, setCreateError] = useState<string | null>(null);
 
-  // Modal Ver Detalle de Periodo
+  // Modal Ver Detalle de Período
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodoNomina | null>(null);
   const [periodReceipts, setPeriodReceipts] = useState<ReciboItem[]>([]);
   const [resumen, setResumen] = useState<ResumenNomina | null>(null);
@@ -81,14 +81,14 @@ export function PeriodsPage() {
   const [reporteOpen, setReporteOpen] = useState(false);
   const [pdfBusyId, setPdfBusyId] = useState<string | null>(null);
 
-  // Modal Pagar Periodo
+  // Modal Pagar Período
   const [payOpen, setPayOpen] = useState(false);
   const [fechaPago, setFechaPago] = useState(toISODate(new Date()));
   const [metodoPago, setMetodoPago] = useState<'TRANSFERENCIA' | 'PAGO_MOVIL' | 'EFECTIVO' | 'CHEQUE'>('TRANSFERENCIA');
   const [referenciaPago, setReferenciaPago] = useState('');
   const [payError, setPayError] = useState<string | null>(null);
 
-  // Modal Anular Periodo
+  // Modal Anular Período
   const [anularOpen, setAnularOpen] = useState(false);
 
   // Modal Resumen tras Procesar
@@ -107,7 +107,7 @@ export function PeriodsPage() {
       const data = await PeriodService.listarConTotales();
       setPeriods(Array.isArray(data) ? data : []);
     } catch (err: any) {
-      pushToast(err?.message ?? 'Error al cargar periodos', 'error');
+      pushToast(err?.message ?? 'Error al cargar períodos', 'error');
     } finally {
       setLoading(false);
     }
@@ -127,14 +127,14 @@ export function PeriodsPage() {
     setActionBusy(true);
     try {
       await PeriodService.crear(frecuencia, fechaInicio, fechaFin, descripcion || null);
-      pushToast('Periodo creado exitosamente', 'success');
+      pushToast('Período creado exitosamente', 'success');
       setCreateOpen(false);
       setFechaInicio('');
       setFechaFin('');
       setDescripcion('');
       await loadPeriods();
     } catch (err: any) {
-      setCreateError(err?.message ?? 'Error al crear periodo');
+      setCreateError(err?.message ?? 'Error al crear período');
     } finally {
       setActionBusy(false);
     }
@@ -155,7 +155,7 @@ export function PeriodsPage() {
       setPeriodReceipts(res.recibos ?? []);
       setResumen(resumenData ?? null);
     } catch (err: any) {
-      pushToast(err?.message ?? 'Error al cargar detalle del periodo', 'error');
+      pushToast(err?.message ?? 'Error al cargar detalle del período', 'error');
     } finally {
       setDetailLoading(false);
       setResumenLoading(false);
@@ -215,7 +215,7 @@ export function PeriodsPage() {
       // Refrescar detalle
       await handleVerDetalle({ ...periodo, estado: 'PROCESADO' });
     } catch (err: any) {
-      const msg = err?.message ?? 'Error al procesar periodo';
+      const msg = err?.message ?? 'Error al procesar período';
       if (err.status === 409 && msg.includes('pre-nómina sin confirmar')) {
         setProcesar409({ preNominaId: periodo.preNominaId!, periodoId: periodo.id });
       } else {
@@ -246,7 +246,7 @@ export function PeriodsPage() {
         // use la cuenta principal activa. Ver Anexo D del prompt.
         null,
       );
-      pushToast(`Periodo pagado con éxito (${res.recibosPagados} recibos actualizados)`, 'success');
+      pushToast(`Período pagado con éxito (${res.recibosPagados} recibos actualizados)`, 'success');
       const cola = mensajeCorreosEnCola(res.encolados, res.omitidos);
       if (cola) pushToast(cola, 'info');
       setPayOpen(false);
@@ -264,12 +264,12 @@ export function PeriodsPage() {
     setActionBusy(true);
     try {
       const res = await PeriodService.anular(selectedPeriod.id);
-      pushToast(`Periodo anulado. ${res.recibosEliminados} recibos eliminados.`, 'success');
+      pushToast(`Período anulado. ${res.recibosEliminados} recibos eliminados.`, 'success');
       setAnularOpen(false);
       await loadPeriods();
       await handleVerDetalle({ ...selectedPeriod, estado: 'BORRADOR' });
     } catch (err: any) {
-      pushToast(err?.message ?? 'Error al anular periodo', 'error');
+      pushToast(err?.message ?? 'Error al anular período', 'error');
     } finally {
       setActionBusy(false);
     }
@@ -448,11 +448,11 @@ export function PeriodsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Períodos de nómina"
-        description="Creación, procesamiento, pago y anulación de periodos de nómina."
+        description="Creación, procesamiento, pago y anulación de períodos de nómina."
         actions={
           <Button onClick={() => setCreateOpen(true)}>
             <Plus className="mr-1.5 h-4 w-4" />
-            Nuevo periodo
+            Nuevo período
           </Button>
         }
       />
@@ -460,7 +460,7 @@ export function PeriodsPage() {
       {procesar409 && (
         <div className="rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
           <p>
-            Este periodo tiene una pre-nómina sin confirmar. Confírmala o elimínala antes de procesar.
+            Este período tiene una pre-nómina sin confirmar. Confírmala o elimínala antes de procesar.
           </p>
           <div className="mt-2 flex gap-2">
             <button
@@ -497,9 +497,16 @@ export function PeriodsPage() {
             columns={columns}
             rows={periods}
             rowKey={(r) => r.id}
-            caption="Historial de periodos de nómina"
+            caption="Historial de períodos de nómina"
             loading={loading}
-            emptyMessage="No hay periodos registrados."
+            emptyMessage="No hay períodos registrados."
+            emptyVariant="periodo"
+            emptyAction={
+              <Button onClick={() => setCreateOpen(true)}>
+                <Plus className="mr-1.5 h-4 w-4" />
+                Crear período
+              </Button>
+            }
             onRowClick={(r) => void handleVerDetalle(r)}
           />
         </motion.div>
@@ -509,8 +516,8 @@ export function PeriodsPage() {
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Crear nuevo periodo de nómina"
-        description="Configura las fechas y frecuencia del periodo. El estado inicial será BORRADOR."
+        title="Crear nuevo período de nómina"
+        description="Configura las fechas y frecuencia del período. El estado inicial será BORRADOR."
         size="md"
         footer={
           <>
@@ -523,7 +530,7 @@ export function PeriodsPage() {
               Cancelar
             </button>
             <Button state={actionBusy ? 'loading' : 'idle'} onClick={handleCreate}>
-              Crear periodo
+              Crear período
             </Button>
           </>
         }
@@ -581,8 +588,8 @@ export function PeriodsPage() {
       <Modal
         open={detailOpen}
         onClose={() => setDetailOpen(false)}
-        title={`Periodo: ${selectedPeriod?.frecuencia ?? ''} (${formatFechaLocal(selectedPeriod?.fecha_inicio)} — ${formatFechaLocal(selectedPeriod?.fecha_fin)})`}
-        description={selectedPeriod?.descripcion || 'Detalle del periodo y recibos generados.'}
+        title={`Período: ${selectedPeriod?.frecuencia ?? ''} (${formatFechaLocal(selectedPeriod?.fecha_inicio)} — ${formatFechaLocal(selectedPeriod?.fecha_fin)})`}
+        description={selectedPeriod?.descripcion || 'Detalle del período y recibos generados.'}
         size="lg"
         footer={
           <div className="flex w-full flex-wrap items-center justify-between gap-3">
@@ -628,7 +635,7 @@ export function PeriodsPage() {
                     onClick={() => setPayOpen(true)}
                   >
                     <CreditCard className="mr-1.5 h-4 w-4" />
-                    Pagar periodo
+                    Pagar período
                   </Button>
                 </>
               )}
@@ -700,7 +707,7 @@ export function PeriodsPage() {
       <Modal
         open={payOpen}
         onClose={() => setPayOpen(false)}
-        title="Registrar pago del periodo"
+        title="Registrar pago del período"
         description="Marca todos los recibos procesados como pagados registrando el método y fecha de pago."
         size="sm"
         footer={
@@ -763,7 +770,7 @@ export function PeriodsPage() {
       <Modal
         open={anularOpen}
         onClose={() => setAnularOpen(false)}
-        title="¿Anular periodo a borrador?"
+        title="¿Anular período a borrador?"
         description="Esta acción eliminará todos los recibos calculados y revertirá cuotas de préstamos y novedades a su estado previo para que puedan recalcularse. Esta acción no se puede deshacer."
         size="sm"
         footer={
@@ -780,13 +787,13 @@ export function PeriodsPage() {
               state={actionBusy ? 'loading' : 'idle'}
               onClick={handleAnular}
             >
-              Sí, anular periodo
+              Sí, anular período
             </Button>
           </>
         }
       >
         <p className="text-sm text-text-secondary">
-          El periodo volverá al estado <strong>BORRADOR</strong>.
+          El período volverá al estado <strong>BORRADOR</strong>.
         </p>
       </Modal>
 
@@ -796,7 +803,7 @@ export function PeriodsPage() {
           open={Boolean(processSummary)}
           onClose={() => setProcessSummary(null)}
           title="Resumen del Procesamiento de Nómina"
-          description="Se ha completado el cálculo de recibos del periodo."
+          description="Se ha completado el cálculo de recibos del período."
           size="md"
           footer={
             <Button onClick={() => setProcessSummary(null)}>

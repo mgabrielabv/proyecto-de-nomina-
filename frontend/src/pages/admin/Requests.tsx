@@ -90,7 +90,7 @@ export function AdminRequests() {
     },
     {
       key: 'range',
-      header: 'Periodo',
+      header: 'Período',
       render: (row) => (
         <span className="tabular-nums text-text-secondary">
           {formatDateShort(row.startDate)} – {formatDateShort(row.endDate)}
@@ -201,7 +201,7 @@ export function AdminRequests() {
 
             <dl className="space-y-3 text-sm">
               <div className="flex items-start justify-between gap-4">
-                <dt className="text-text-muted">Periodo</dt>
+                <dt className="text-text-muted">Período</dt>
                 <dd className="text-right text-text">
                   {formatDateShort(selected.startDate)} – {formatDateShort(selected.endDate)}
                 </dd>

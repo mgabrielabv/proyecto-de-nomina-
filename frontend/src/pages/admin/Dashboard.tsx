@@ -92,7 +92,7 @@ export function AdminDashboard() {
           <motion.div variants={fadeUpItem} className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <LineChartCard
               title="Costo de nómina por mes"
-              description="Últimos periodos mensuales"
+              description="Últimos períodos mensuales"
               data={costSeries}
               xKey="month"
               series={[{ key: 'costo', label: 'Costo' }]}

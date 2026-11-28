@@ -4,7 +4,7 @@ import { isValidElement, useRef, type KeyboardEvent, type ReactNode } from 'reac
 import { tableContainerVariants, tableRowVariants } from '../../../animations/variants';
 import { useMediaQuery, useScrollShadows } from '../../../hooks';
 import { cn } from '../../../utils';
-import { EmptyState } from '../EmptyState';
+import { EmptyState, type EmptyVariant } from '../EmptyState';
 
 export type SortDirection = 'asc' | 'desc';
 
@@ -43,6 +43,7 @@ export interface ResponsiveTableProps<T> {
   emptyMessage?: string;
   emptyTitle?: string;
   emptyAction?: ReactNode;
+  emptyVariant?: EmptyVariant;
   maxHeight?: string;
   density?: 'comfortable' | 'compact';
 }
@@ -124,6 +125,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
     emptyMessage = 'Sin resultados.',
     emptyTitle = 'Sin resultados',
     emptyAction,
+    emptyVariant = 'tabla',
     maxHeight = 'calc(100dvh - var(--topbar-h) - 13rem)',
     density = 'compact',
   } = props;
@@ -251,7 +253,12 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
             ) : rows.length === 0 ? (
               <tr>
                 <td colSpan={totalColumns} className="rounded-b-[var(--radius-card)] bg-surface p-0">
-                  <EmptyState title={emptyTitle} description={emptyMessage} action={emptyAction} />
+                  <EmptyState
+                    title={emptyTitle}
+                    description={emptyMessage}
+                    action={emptyAction}
+                    variant={emptyVariant}
+                  />
                 </td>
               </tr>
             ) : (
