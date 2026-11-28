@@ -158,6 +158,7 @@ export function HoursPage() {
   const columns: TableColumn<RegistroHorasPeriodo>[] = [
     {
       key: 'persona',
+      priority: 1,
       header: 'Empleado',
       render: (row) => (
         <div>
@@ -171,6 +172,7 @@ export function HoursPage() {
     },
     {
       key: 'fecha',
+      priority: 1,
       header: 'Fecha trabajada',
       render: (row) => (
         <span className="tabular-nums text-text">{formatFechaLocal(row.fecha)}</span>
@@ -179,6 +181,7 @@ export function HoursPage() {
     },
     {
       key: 'horas_normales',
+      priority: 1,
       header: 'Horas normales',
       align: 'right',
       render: (row) => <span className="tabular-nums text-text">{row.horas_normales} h</span>,
@@ -186,6 +189,7 @@ export function HoursPage() {
     },
     {
       key: 'horas_extra',
+      priority: 2,
       header: 'Horas extra',
       align: 'right',
       render: (row) => (
@@ -195,6 +199,7 @@ export function HoursPage() {
     },
     {
       key: 'total_horas',
+      priority: 2,
       header: 'Total horas',
       align: 'right',
       render: (row) => {
@@ -204,6 +209,7 @@ export function HoursPage() {
     },
     {
       key: 'observacion',
+      priority: 3,
       header: 'Observación',
       render: (row) => (
         <span className="text-xs text-text-secondary">{row.observacion || '—'}</span>
@@ -211,6 +217,7 @@ export function HoursPage() {
     },
     {
       key: 'created_at',
+      priority: 3,
       header: 'Registrado',
       render: (row) => (
         <span className="text-xs text-text-muted">{formatDateTime(row.created_at)}</span>
@@ -218,6 +225,7 @@ export function HoursPage() {
     },
     {
       key: 'acciones',
+      priority: 3,
       header: 'Acciones',
       align: 'right',
       render: (row) => (

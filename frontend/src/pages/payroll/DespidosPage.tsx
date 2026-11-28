@@ -55,6 +55,7 @@ export function DespidosPage() {
   const columns: TableColumn<DespidoHistorico>[] = [
     {
       key: 'fecha',
+      priority: 1,
       header: 'Fecha',
       render: (row) => (
         <span className="tabular-nums text-text">{formatFechaLocal(row.fecha_despido)}</span>
@@ -63,6 +64,7 @@ export function DespidosPage() {
     },
     {
       key: 'persona',
+      priority: 1,
       header: 'Persona',
       render: (row) => (
         <div>
@@ -76,17 +78,20 @@ export function DespidosPage() {
     },
     {
       key: 'cargo',
+      priority: 1,
       header: 'Cargo',
       render: (row) => <span className="text-text-secondary">{row.cargo || '—'}</span>,
     },
     {
       key: 'motivo',
+      priority: 2,
       header: 'Motivo',
       render: (row) => <span className="text-text">{motivoLabel(row.motivo)}</span>,
       sortValue: (row) => row.motivo,
     },
     {
       key: 'contrato',
+      priority: 2,
       header: 'Contrato',
       hideOnMobile: true,
       render: (row) => (
@@ -97,6 +102,7 @@ export function DespidosPage() {
     },
     {
       key: 'descripcion',
+      priority: 3,
       header: 'Descripción',
       hideOnMobile: true,
       render: (row) => (
@@ -105,6 +111,7 @@ export function DespidosPage() {
     },
     {
       key: 'registrado_por',
+      priority: 3,
       header: 'Registrado por',
       hideOnMobile: true,
       render: (row) => (

@@ -232,6 +232,7 @@ export function ReportsPage() {
   const reciboColumns: TableColumn<ReciboItem>[] = [
     {
       key: 'empleado',
+      priority: 1,
       header: 'Empleado',
       render: (row) => (
         <div>
@@ -242,6 +243,7 @@ export function ReportsPage() {
     },
     {
       key: 'periodo',
+      priority: 1,
       header: 'Período',
       render: (row) => (
         <span className="text-xs text-text-secondary">{etiquetaPeriodo(periodoPorId.get(row.periodo_nomina_id))}</span>
@@ -249,6 +251,7 @@ export function ReportsPage() {
     },
     {
       key: 'estado',
+      priority: 1,
       header: 'Estado',
       render: (row) => {
         const estado = row.estado as ReciboEstado;
@@ -261,24 +264,28 @@ export function ReportsPage() {
     },
     {
       key: 'asignaciones',
+      priority: 2,
       header: 'Asignaciones',
       align: 'right',
       render: (row) => <span className="num text-success">+{formatMoney(row.total_asignaciones)}</span>,
     },
     {
       key: 'deducciones',
+      priority: 2,
       header: 'Deducciones',
       align: 'right',
       render: (row) => <span className="num text-error">−{formatMoney(row.total_deducciones)}</span>,
     },
     {
       key: 'neto',
+      priority: 3,
       header: 'Neto',
       align: 'right',
       render: (row) => <span className="num font-semibold text-text">{formatMoney(row.monto_total)}</span>,
     },
     {
       key: 'pdf',
+      priority: 3,
       header: 'PDF',
       align: 'right',
       render: (row) => (

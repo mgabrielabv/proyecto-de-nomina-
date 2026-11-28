@@ -220,6 +220,11 @@
 
   .sidebar-scroll { }
 
+  /* Ancla de las sombras laterales del scroll horizontal de tablas. */
+  .table-scroll {
+    position: relative;
+  }
+
   /* Superficie sin backdrop-filter para tablas y listas largas: evita el
      rectángulo claro que aparecía sobre el degradado fijo de la página. */
   .glass-card--flat {
@@ -227,6 +232,32 @@
     border-radius: var(--radius-card);
     background-color: var(--color-surface);
     box-shadow: var(--shadow-card);
+  }
+
+  /* Sombras de borde cuando la tabla tiene scroll horizontal. */
+  .glass-card--flat[data-shadow-right='true']::after,
+  .glass-card--flat[data-shadow-left='true']::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 20px;
+    z-index: 40;
+    pointer-events: none;
+  }
+  .glass-card--flat[data-shadow-left='true']::before {
+    left: 0;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.08), transparent);
+  }
+  .glass-card--flat[data-shadow-right='true']::after {
+    right: 0;
+    background: linear-gradient(to left, rgba(0, 0, 0, 0.08), transparent);
+  }
+  html.dark .glass-card--flat[data-shadow-left='true']::before {
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.22), transparent);
+  }
+  html.dark .glass-card--flat[data-shadow-right='true']::after {
+    background: linear-gradient(to left, rgba(0, 0, 0, 0.22), transparent);
   }
 }
 

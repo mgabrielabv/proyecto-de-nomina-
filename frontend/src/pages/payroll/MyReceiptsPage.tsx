@@ -83,6 +83,7 @@ export function MyReceiptsPage() {
   const columns: TableColumn<ReciboItem>[] = [
     {
       key: 'periodo',
+      priority: 1,
       header: 'Periodo de pago',
       render: (row) => (
         <div>
@@ -98,6 +99,7 @@ export function MyReceiptsPage() {
     },
     {
       key: 'fecha_emision',
+      priority: 1,
       header: 'Emisión',
       render: (row) => (
         <span className="tabular-nums text-text">{formatFechaLocal(row.fecha_emision)}</span>
@@ -106,6 +108,7 @@ export function MyReceiptsPage() {
     },
     {
       key: 'asignaciones',
+      priority: 1,
       header: 'Asignaciones',
       align: 'right',
       render: (row) => (
@@ -117,6 +120,7 @@ export function MyReceiptsPage() {
     },
     {
       key: 'deducciones',
+      priority: 2,
       header: 'Deducciones',
       align: 'right',
       render: (row) => (
@@ -128,6 +132,7 @@ export function MyReceiptsPage() {
     },
     {
       key: 'total',
+      priority: 2,
       header: 'Neto a cobrar',
       align: 'right',
       render: (row) => (
@@ -139,6 +144,7 @@ export function MyReceiptsPage() {
     },
     {
       key: 'estado',
+      priority: 3,
       header: 'Estado',
       render: (row) => (
         <Badge tone={RECIBO_ESTADO_TONE[row.estado] ?? 'neutral'}>
@@ -149,6 +155,7 @@ export function MyReceiptsPage() {
     },
     {
       key: 'acciones',
+      priority: 3,
       header: 'Acciones',
       align: 'right',
       render: (row) => (

@@ -172,6 +172,7 @@ export function PersonasPage() {
   const columns: TableColumn<PersonaRegistro>[] = [
     {
       key: 'persona',
+      priority: 1,
       header: 'Persona',
       render: (row) => (
         <div>
@@ -185,6 +186,7 @@ export function PersonasPage() {
     },
     {
       key: 'cargo',
+      priority: 1,
       header: 'Cargo',
       render: (row) => (
         <span className="text-text-secondary">{row.cargo || '—'}</span>
@@ -192,6 +194,7 @@ export function PersonasPage() {
     },
     {
       key: 'contrato',
+      priority: 1,
       header: 'Contrato',
       render: (row) => (
         <div className="space-y-1">
@@ -209,6 +212,7 @@ export function PersonasPage() {
     },
     {
       key: 'usuario',
+      priority: 2,
       header: 'Usuario',
       hideOnMobile: true,
       render: (row) => (
@@ -224,6 +228,7 @@ export function PersonasPage() {
     },
     {
       key: 'estado',
+      priority: 2,
       header: 'Estado',
       render: (row) => (
         <Badge tone={row.estado === 'ACTIVO' ? 'success' : 'neutral'}>{row.estado}</Badge>
@@ -232,6 +237,7 @@ export function PersonasPage() {
     },
     {
       key: 'despido',
+      priority: 3,
       header: 'Último despido',
       hideOnMobile: true,
       render: (row) =>
@@ -248,6 +254,7 @@ export function PersonasPage() {
     },
     {
       key: 'acciones',
+      priority: 3,
       header: 'Acciones',
       align: 'right',
       render: (row) => {

@@ -15,6 +15,7 @@ import { PageHeader } from '../../components/ui/PageHeader';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { ResponsiveTable, type TableColumn } from '../../components/ui/Table';
+import { ActionMenu, type ActionMenuItem } from '../../components/ui/ActionMenu';
 import { Modal } from '../../components/ui/Modal';
 import { AnimatedNumber } from '../../components/ui/AnimatedNumber/AnimatedNumber';
 import { Input } from '../../components/ui/Input';
@@ -36,11 +37,11 @@ import {
   deCentavos,
   formatMoney,
   formatFechaLocal,
-  formatDateTime,
   toISODate,
   descargarPdfBase64,
   mensajeCorreosEnCola,
 } from '../../utils';
+import { formatFechaCorta } from '../../utils/dates';
 import {
   FRECUENCIA_LABEL,
   PERIODO_ESTADO_LABEL,
@@ -185,11 +186,10 @@ export function PeriodsPage() {
     window.print();
   };
 
-  const handleProcesar = async () => {
-    if (!selectedPeriod) return;
+  const procesarPeriodo = async (periodo: PeriodoNomina) => {
     setActionBusy(true);
     try {
-      const res = await PeriodService.procesar(selectedPeriod.id);
+      const res = await PeriodService.procesar(periodo.id);
       pushToast('Nómina procesada exitosamente', 'success');
 
       // Calcular resumen. El dinero llega como texto decimal: se suma en
@@ -213,17 +213,22 @@ export function PeriodsPage() {
 
       await loadPeriods();
       // Refrescar detalle
-      await handleVerDetalle({ ...selectedPeriod, estado: 'PROCESADO' });
+      await handleVerDetalle({ ...periodo, estado: 'PROCESADO' });
     } catch (err: any) {
       const msg = err?.message ?? 'Error al procesar periodo';
       if (err.status === 409 && msg.includes('pre-nómina sin confirmar')) {
-        setProcesar409({ preNominaId: selectedPeriod!.preNominaId!, periodoId: selectedPeriod.id });
+        setProcesar409({ preNominaId: periodo.preNominaId!, periodoId: periodo.id });
       } else {
         pushToast(msg, 'error');
       }
     } finally {
       setActionBusy(false);
     }
+  };
+
+  const handleProcesar = async () => {
+    if (!selectedPeriod) return;
+    await procesarPeriodo(selectedPeriod);
   };
 
   const handlePagar = async (e: React.FormEvent) => {
@@ -272,28 +277,36 @@ export function PeriodsPage() {
 
   const columns: TableColumn<PeriodoConTotales>[] = [
     {
+      key: 'periodo',
+      header: 'Período',
+      priority: 1,
+      sticky: 'left',
+      width: 'w-[190px]',
+      nowrap: true,
+      truncate: 'max-w-[190px]',
+      render: (row) => (
+        <span className="font-semibold tabular-nums text-text">
+          {formatFechaCorta(row.fecha_inicio, false)} — {formatFechaCorta(row.fecha_fin, false)}
+        </span>
+      ),
+      sortValue: (row) => row.fecha_inicio,
+    },
+    {
       key: 'frecuencia',
       header: 'Frecuencia',
+      priority: 2,
       render: (row) => (
-        <span className="font-semibold text-text">
+        <span className="text-text-secondary">
           {FRECUENCIA_LABEL[row.frecuencia] ?? row.frecuencia}
         </span>
       ),
       sortValue: (row) => row.frecuencia,
     },
     {
-      key: 'fechas',
-      header: 'Rango de fechas',
-      render: (row) => (
-        <span className="tabular-nums text-text">
-          {formatFechaLocal(row.fecha_inicio)} — {formatFechaLocal(row.fecha_fin)}
-        </span>
-      ),
-      sortValue: (row) => row.fecha_inicio,
-    },
-    {
       key: 'descripcion',
       header: 'Descripción',
+      priority: 3,
+      truncate: 'max-w-[28ch]',
       render: (row) => (
         <span className="text-text-secondary">{row.descripcion || '—'}</span>
       ),
@@ -301,6 +314,7 @@ export function PeriodsPage() {
     {
       key: 'personas',
       header: 'Personas',
+      priority: 2,
       align: 'right',
       hideOnMobile: true,
       render: (row) => (
@@ -311,6 +325,7 @@ export function PeriodsPage() {
     {
       key: 'total_asignaciones',
       header: 'Asignaciones',
+      priority: 2,
       align: 'right',
       hideOnMobile: true,
       render: (row) => (
@@ -321,6 +336,7 @@ export function PeriodsPage() {
     {
       key: 'total_deducciones',
       header: 'Deducciones',
+      priority: 2,
       align: 'right',
       hideOnMobile: true,
       render: (row) => (
@@ -331,6 +347,7 @@ export function PeriodsPage() {
     {
       key: 'total_neto',
       header: 'Neto',
+      priority: 1,
       align: 'right',
       render: (row) => (
         <span className="num font-semibold text-text">{formatMoney(row.total_neto)}</span>
@@ -340,6 +357,7 @@ export function PeriodsPage() {
     {
       key: 'costo_total',
       header: 'Costo total',
+      priority: 3,
       align: 'right',
       hideOnMobile: true,
       render: (row) => (
@@ -350,6 +368,11 @@ export function PeriodsPage() {
     {
       key: 'estado',
       header: 'Estado',
+      priority: 1,
+      sticky: 'right',
+      stickyOffset: 'right-[104px]',
+      width: 'w-[104px]',
+      truncate: 'max-w-[104px]',
       render: (row) => {
         const estado = row.estado as PeriodoEstado;
         return (
@@ -366,43 +389,58 @@ export function PeriodsPage() {
     {
       key: 'fecha_proceso',
       header: 'Procesado',
-      render: (row) => {
-        if (!row.fecha_proceso) {
-          return (
-            <span className="text-sm text-text-muted" aria-label="Sin procesar">
-              —
-            </span>
-          );
-        }
-        const full = formatDateTime(row.fecha_proceso);
-        const [datePart, timePart] = full.split(',').map((s) => s.trim());
-        return (
-          <span className="flex flex-col leading-tight">
-            <span className="num text-sm text-text-secondary">{datePart || full}</span>
-            {timePart ? <span className="num text-xs text-text-muted">{timePart}</span> : null}
-          </span>
-        );
-      },
+      priority: 3,
+      nowrap: true,
+      render: (row) => (
+        <span className="num text-text-secondary">{formatFechaCorta(row.fecha_proceso)}</span>
+      ),
     },
     {
       key: 'acciones',
       header: 'Acciones',
+      priority: 1,
+      sticky: 'right',
+      width: 'w-[104px]',
       align: 'right',
-      render: (row) => (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            void handleVerDetalle(row);
-          }}
-          aria-label={`Ver detalle del período ${row.descripcion || row.id}`}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-transparent px-3 text-sm font-medium text-text-secondary transition-colors duration-150 hover:border-border-strong hover:bg-spot hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:h-9"
-        >
-          <Eye className="h-4 w-4" aria-hidden />
-          <span className="hidden sm:inline">Ver detalle</span>
-          <span className="sm:hidden">Detalle</span>
-        </button>
-      ),
+      render: (row) => {
+        const estado = row.estado as PeriodoEstado;
+        const items: ActionMenuItem[] = [
+          {
+            label: 'Ver detalle',
+            icon: Eye,
+            onSelect: () => void handleVerDetalle(row),
+          },
+        ];
+        if (estado === 'BORRADOR') {
+          items.push({
+            label: 'Procesar nómina',
+            icon: Play,
+            onSelect: () => void procesarPeriodo(row),
+          });
+        }
+        if (estado === 'PROCESADO') {
+          items.push({
+            label: 'Registrar pago',
+            icon: CreditCard,
+            onSelect: () => {
+              setSelectedPeriod(row);
+              setPayOpen(true);
+            },
+          });
+        }
+        if (estado !== 'PAGADO') {
+          items.push({
+            label: 'Anular período',
+            icon: RotateCcw,
+            danger: true,
+            onSelect: () => {
+              setSelectedPeriod(row);
+              setAnularOpen(true);
+            },
+          });
+        }
+        return <ActionMenu items={items} label={`Acciones del período ${row.descripcion || row.id}`} />;
+      },
     },
   ];
 

@@ -174,18 +174,21 @@ export function ConceptsPage() {
   const catalogoColumns: TableColumn<ConceptoCatalogo>[] = [
     {
       key: 'codigo',
+      priority: 1,
       header: 'Código',
       render: (row) => <span className="font-mono font-semibold text-text">{row.codigo}</span>,
       sortValue: (row) => row.codigo,
     },
     {
       key: 'nombre_concepto',
+      priority: 1,
       header: 'Nombre del concepto',
       render: (row) => <span className="font-medium text-text">{row.nombre_concepto}</span>,
       sortValue: (row) => row.nombre_concepto,
     },
     {
       key: 'tipo_concepto',
+      priority: 1,
       header: 'Tipo',
       render: (row) => (
         <Badge tone={TIPO_CONCEPTO_TONE[row.tipo_concepto] ?? 'neutral'}>
@@ -197,17 +200,20 @@ export function ConceptsPage() {
 
     {
       key: 'categoria',
+      priority: 2,
       header: 'Categoría',
       render: (row) => <span className="text-text-secondary">{row.categoria}</span>,
       sortValue: (row) => row.categoria,
     },
     {
       key: 'unidad',
+      priority: 2,
       header: 'Unidad',
       render: (row) => <span className="text-text-muted">{row.unidad}</span>,
     },
     {
       key: 'afecta_base_ley',
+      priority: 3,
       header: 'Afecta base de ley',
       align: 'center',
       render: (row) =>
@@ -219,6 +225,7 @@ export function ConceptsPage() {
     },
     {
       key: 'activo',
+      priority: 3,
       header: 'Estado',
       render: (row) => (
         <Badge tone={row.activo ? 'success' : 'neutral'}>

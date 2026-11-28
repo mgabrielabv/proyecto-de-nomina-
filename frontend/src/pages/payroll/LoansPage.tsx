@@ -246,6 +246,7 @@ export function LoansPage() {
   const columns: TableColumn<PrestamoItem>[] = [
     {
       key: 'fecha_otorgamiento',
+      priority: 1,
       header: 'Fecha de otorgamiento',
       render: (row) => (
         <span className="tabular-nums text-text">{formatFechaLocal(row.fecha_otorgamiento)}</span>
@@ -254,6 +255,7 @@ export function LoansPage() {
     },
     {
       key: 'monto_total',
+      priority: 1,
       header: 'Monto total',
       align: 'right',
       render: (row) => (
@@ -263,6 +265,7 @@ export function LoansPage() {
     },
     {
       key: 'nro_cuotas',
+      priority: 1,
       header: 'Cuotas',
       align: 'center',
       render: (row) => <span className="tabular-nums text-text">{row.nro_cuotas}</span>,
@@ -270,6 +273,7 @@ export function LoansPage() {
     },
     {
       key: 'cuota_periodica',
+      priority: 2,
       header: 'Cuota periódica',
       align: 'right',
       render: (row) => (
@@ -278,6 +282,7 @@ export function LoansPage() {
     },
     {
       key: 'tasa_interes',
+      priority: 2,
       header: 'Tasa interés',
       align: 'right',
       render: (row) => (
@@ -288,6 +293,7 @@ export function LoansPage() {
     },
     {
       key: 'estado',
+      priority: 3,
       header: 'Estado',
       render: (row) => (
         <Badge
@@ -302,6 +308,7 @@ export function LoansPage() {
     },
     {
       key: 'acciones',
+      priority: 3,
       header: 'Acciones',
       align: 'right',
       render: (row) => {

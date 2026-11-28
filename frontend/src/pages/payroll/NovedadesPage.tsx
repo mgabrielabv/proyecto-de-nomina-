@@ -192,6 +192,7 @@ export function NovedadesPage() {
   const columns: TableColumn<NovedadDetalle>[] = [
     {
       key: 'empleado',
+      priority: 1,
       header: 'Empleado',
       render: (row) => (
         <div>
@@ -205,6 +206,7 @@ export function NovedadesPage() {
     },
     {
       key: 'concepto',
+      priority: 1,
       header: 'Concepto',
       render: (row) => (
         <div>
@@ -218,6 +220,7 @@ export function NovedadesPage() {
     },
     {
       key: 'fecha',
+      priority: 1,
       header: 'Fecha',
       render: (row) => (
         <span className="tabular-nums text-text">{formatFechaLocal(row.fecha)}</span>
@@ -226,6 +229,7 @@ export function NovedadesPage() {
     },
     {
       key: 'valor',
+      priority: 2,
       header: 'Cantidad / Monto',
       align: 'right',
       render: (row) => {
@@ -251,6 +255,7 @@ export function NovedadesPage() {
     },
     {
       key: 'estado',
+      priority: 2,
       header: 'Estado',
       render: (row) => (
         <Badge tone={NOVEDAD_ESTADO_TONE[row.estado] ?? 'neutral'}>
@@ -262,6 +267,7 @@ export function NovedadesPage() {
 
     {
       key: 'observacion',
+      priority: 3,
       header: 'Observación',
       render: (row) => (
         <span className="text-xs text-text-secondary">{row.observacion || '—'}</span>
@@ -269,6 +275,7 @@ export function NovedadesPage() {
     },
     {
       key: 'acciones',
+      priority: 3,
       header: 'Acciones',
       align: 'right',
       render: (row) => {

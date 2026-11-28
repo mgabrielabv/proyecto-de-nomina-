@@ -168,6 +168,7 @@ export function OvertimePage() {
   const columns: TableColumn<RegistroHorasPeriodo>[] = [
     {
       key: 'persona',
+      priority: 1,
       header: 'Empleado',
       render: (row) => (
         <div>
@@ -181,6 +182,7 @@ export function OvertimePage() {
     },
     {
       key: 'fecha',
+      priority: 1,
       header: 'Fecha',
       render: (row) => (
         <span className="tabular-nums text-text">{formatFechaLocal(row.fecha)}</span>
@@ -189,6 +191,7 @@ export function OvertimePage() {
     },
     {
       key: 'horas_normales',
+      priority: 1,
       header: 'Horas normales',
       align: 'right',
       render: (row) => (
@@ -198,6 +201,7 @@ export function OvertimePage() {
     },
     {
       key: 'horas_extra',
+      priority: 2,
       header: 'Horas extra',
       align: 'right',
       render: (row) => (
@@ -207,6 +211,7 @@ export function OvertimePage() {
     },
     {
       key: 'observacion',
+      priority: 2,
       header: 'Observación',
       render: (row) => (
         <span className="text-xs text-text-secondary">{row.observacion || '—'}</span>
@@ -214,6 +219,7 @@ export function OvertimePage() {
     },
     {
       key: 'created_at',
+      priority: 3,
       header: 'Registrado',
       render: (row) => (
         <span className="text-xs text-text-muted">{formatDateTime(row.created_at)}</span>
@@ -221,6 +227,7 @@ export function OvertimePage() {
     },
     {
       key: 'acciones',
+      priority: 3,
       header: 'Acciones',
       align: 'right',
       render: (row) => (

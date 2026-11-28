@@ -218,6 +218,7 @@ export function UsersPage() {
   const columns: TableColumn<PersonaItem>[] = [
     {
       key: 'persona',
+      priority: 1,
       header: 'Persona',
       render: (row) => (
         <div>
@@ -232,6 +233,7 @@ export function UsersPage() {
     },
     {
       key: 'username',
+      priority: 1,
       header: 'Usuario',
       render: (row) => (
         <span className="font-mono text-xs font-medium text-text">{row.username || '—'}</span>
@@ -240,12 +242,14 @@ export function UsersPage() {
     },
     {
       key: 'cargo',
+      priority: 1,
       header: 'Cargo',
       render: (row) => <span className="text-text-secondary">{row.cargo || '—'}</span>,
       sortValue: (row) => row.cargo ?? '',
     },
     {
       key: 'contrato',
+      priority: 2,
       header: 'Contrato',
       render: (row) =>
         row.contrato_id ? (
@@ -267,6 +271,7 @@ export function UsersPage() {
     },
     {
       key: 'usuario_activo',
+      priority: 2,
       header: 'Usuario activo',
       render: (row) =>
         row.usuario_activo == null ? (
@@ -280,6 +285,7 @@ export function UsersPage() {
     },
     {
       key: 'perfiles',
+      priority: 3,
       header: 'Perfiles actuales',
       render: (row) => {
         if (!puedeListarPerfiles) return <span className="text-xs text-text-muted">—</span>;
@@ -299,6 +305,7 @@ export function UsersPage() {
     },
     {
       key: 'acciones',
+      priority: 3,
       header: 'Acciones',
       align: 'right',
       render: (row) => {
