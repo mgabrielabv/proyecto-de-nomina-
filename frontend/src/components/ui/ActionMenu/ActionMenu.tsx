@@ -53,7 +53,7 @@ export function ActionMenu({ items, label = 'Acciones', align = 'right' }: Actio
           role="menu"
           aria-label={label}
           className={cn(
-            'absolute z-30 mt-1 min-w-44 overflow-hidden rounded-xl border border-border bg-surface-raised p-1 shadow-lg',
+            'menu-surface absolute z-30 mt-1 min-w-44 overflow-hidden rounded-xl border border-border bg-surface-raised p-1 shadow-lg',
             align === 'right' ? 'right-0' : 'left-0',
           )}
         >

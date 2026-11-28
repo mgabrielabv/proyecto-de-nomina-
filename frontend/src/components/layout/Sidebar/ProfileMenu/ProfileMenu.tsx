@@ -132,7 +132,7 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
             animate={reduce || lowEnd ? undefined : 'show'}
             exit={reduce || lowEnd ? undefined : 'exit'}
             style={menuStyle}
-            className="z-[60] overflow-y-auto rounded-xl border border-border bg-surface-raised p-1.5 shadow-popover"
+            className="menu-surface z-[60] overflow-y-auto rounded-xl border border-border bg-surface-raised p-1.5 shadow-popover"
           >
             <div className="px-2.5 py-1.5">
               <p className="truncate text-sm font-semibold text-text">{user.name}</p>
