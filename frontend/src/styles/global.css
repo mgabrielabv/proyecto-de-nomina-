@@ -8,43 +8,40 @@
   ::after {
     border-color: var(--color-border);
     scrollbar-width: thin;
-    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    scrollbar-color: var(--scroll-thumb) transparent;
   }
 
   html {
-    scroll-behavior: smooth;
-    /* Reservar el hueco permite que la página no se desplace al aparecer o
-       desaparecer la barra (por ejemplo, al abrir un diálogo). */
+    scrollbar-width: thin; /* Firefox */
+    scrollbar-color: var(--scroll-thumb) transparent; /* Firefox */
+    /* Reserva el hueco sin pintar la pista: no hay franja gris en el borde. */
     scrollbar-gutter: stable;
+    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
 
-  /* Scrollbar global: 8px, riel transparente y pulgar redondeado con un
-     borde del color del fondo para que parezca integrado. En reposo queda
-     apagado; al pasar el cursor o arrastrar se vuelve más visible. */
   ::-webkit-scrollbar {
-    width: var(--scrollbar-size);
-    height: var(--scrollbar-size);
+    width: 10px;
+    height: 10px;
   }
 
   ::-webkit-scrollbar-track {
-    background-color: var(--scrollbar-track);
+    background: transparent;
   }
 
   ::-webkit-scrollbar-thumb {
-    background-color: var(--scrollbar-thumb);
-    background-clip: padding-box;
-    border: 2px solid var(--scrollbar-thumb-border);
+    background-color: var(--scroll-thumb);
+    border: 3px solid transparent; /* pastilla visible de 4 px */
+    background-clip: content-box;
     border-radius: 9999px;
   }
 
-  ::-webkit-scrollbar-thumb:hover,
-  ::-webkit-scrollbar-thumb:active {
-    background-color: var(--scrollbar-thumb-hover);
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scroll-thumb-hover);
   }
 
   ::-webkit-scrollbar-corner {
-    background-color: transparent;
+    background: transparent;
   }
 
   body {
@@ -210,10 +207,8 @@
     opacity: 0.5;
   }
 
-  /* Clases conservadas por compatibilidad: la barra ya se define en global. */
-  .scroll-thin {
-    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-  }
+  /* Aliases vacíos: la scrollbar global ya está definida en @layer base. */
+  .scroll-thin { }
 
   .num {
     font-variant-numeric: tabular-nums;
@@ -223,8 +218,15 @@
     text-wrap: balance;
   }
 
-  .sidebar-scroll {
-    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  .sidebar-scroll { }
+
+  /* Superficie sin backdrop-filter para tablas y listas largas: evita el
+     rectángulo claro que aparecía sobre el degradado fijo de la página. */
+  .glass-card--flat {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
   }
 }
 

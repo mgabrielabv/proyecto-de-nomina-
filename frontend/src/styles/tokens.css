@@ -23,19 +23,17 @@
   --color-warning-soft: #F8F1DE;
   --color-focus: rgba(28, 25, 23, 0.16);
   --color-spot: rgba(28, 25, 23, 0.05);
-  /* Scrollbar: pulgar en reposo apagado, realce al pasar el cursor o arrastrar. */
-  --scrollbar-size: 8px;
-  --scrollbar-track: transparent;
-  --scrollbar-thumb: var(--color-border-strong);
-  --scrollbar-thumb-hover: var(--color-text-muted);
-  --scrollbar-thumb-border: var(--color-bg);
+  /* Scrollbar: pastilla fina sobre pista transparente. */
+  --scroll-thumb: rgba(28, 25, 23, 0.22);
+  --scroll-thumb-hover: rgba(28, 25, 23, 0.4);
   --orb-a: rgba(182, 178, 174, 0.5);
   --orb-b: rgba(217, 214, 211, 0.55);
   --orb-c: rgba(190, 186, 182, 0.38);
   --radius-input: 12px;
-  --radius-card: 20px;
+  --radius-card: 16px;
   --radius-button: 12px;
-  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.05), 0 20px 50px -28px rgba(28, 25, 23, 0.18);
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.06);
+  --shadow-popover: 0 1px 2px rgba(28, 25, 23, 0.08), 0 20px 50px -28px rgba(28, 25, 23, 0.24);
   --shadow-input-focus: 0 10px 30px -16px rgba(28, 25, 23, 0.28);
   /* Borde de tarjeta: degradado discreto que no cambia el contraste del texto. */
   --card-border-gradient: linear-gradient(
@@ -87,15 +85,13 @@ html.dark {
   --color-focus: rgba(250, 250, 249, 0.16);
   --color-spot: rgba(250, 250, 249, 0.06);
   /* Mismo grosor, contraste adaptado al fondo oscuro. */
-  --scrollbar-size: 8px;
-  --scrollbar-track: transparent;
-  --scrollbar-thumb: var(--color-border-strong);
-  --scrollbar-thumb-hover: var(--color-text-muted);
-  --scrollbar-thumb-border: var(--color-bg);
+  --scroll-thumb: rgba(250, 250, 249, 0.16);
+  --scroll-thumb-hover: rgba(250, 250, 249, 0.32);
   --orb-a: rgba(63, 63, 70, 0.4);
   --orb-b: rgba(39, 39, 42, 0.5);
   --orb-c: rgba(24, 24, 26, 0.7);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 30px 60px -32px rgba(0, 0, 0, 0.7);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-popover: 0 1px 2px rgba(0, 0, 0, 0.45), 0 30px 60px -32px rgba(0, 0, 0, 0.7);
   --shadow-input-focus: 0 10px 32px -16px rgba(0, 0, 0, 0.6);
   --card-border-gradient: linear-gradient(
     135deg,

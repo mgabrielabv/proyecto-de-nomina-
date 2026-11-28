@@ -20,7 +20,7 @@ export function ChartTooltip({ active, payload, label, formatter = formatNumber,
   if (!active || !payload || payload.length === 0) return null;
 
   return (
-    <div className="rounded-xl border border-border-strong bg-surface px-3.5 py-2.5 shadow-card">
+    <div className="rounded-xl border border-border-strong bg-surface px-3.5 py-2.5 shadow-popover">
       {label !== undefined && (
         <p className="mb-1.5 text-xs font-semibold tracking-tight text-text">
           {labelFormatter ? labelFormatter(label) : label}

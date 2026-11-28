@@ -113,7 +113,7 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
             animate={reduce || lowEnd ? undefined : 'show'}
             exit={reduce || lowEnd ? undefined : 'exit'}
             className={cn(
-              'absolute z-50 overflow-hidden rounded-xl border border-border bg-surface-raised p-1.5 shadow-card',
+              'absolute z-50 overflow-hidden rounded-xl border border-border bg-surface-raised p-1.5 shadow-popover',
               rail ? 'bottom-0 left-full ml-3 w-64' : 'bottom-[calc(100%+6px)] left-3 right-3',
             )}
           >

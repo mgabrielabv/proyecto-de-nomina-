@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bell, Menu, PanelLeft, Search } from 'lucide-react';
 import { dropdownVariants } from '../../../animations/variants';
-import { PageHeader } from '../../ui/PageHeader';
+import { Breadcrumbs } from '../../ui/Breadcrumbs';
 import { ThemeToggle } from '../../ui/ThemeToggle';
 import { Tooltip } from '../../ui/Tooltip';
 import { Avatar } from '../../ui/Avatar';
@@ -12,13 +12,12 @@ import { NotificationPanel } from '../NotificationPanel';
 
 export interface TopbarProps {
   title: string;
-  description?: string;
   panelCollapsed?: boolean;
   onToggleSidebar?: () => void;
   onOpenDrawer: () => void;
 }
 
-export function Topbar({ title, description, panelCollapsed = false, onToggleSidebar, onOpenDrawer }: TopbarProps) {
+export function Topbar({ title, panelCollapsed = false, onToggleSidebar, onOpenDrawer }: TopbarProps) {
   const user = useSessionStore((state) => state.user);
   const notifications = useUiStore((state) => state.notifications);
   const setCommandOpen = useUiStore((state) => state.setCommandOpen);
@@ -33,26 +32,26 @@ export function Topbar({ title, description, panelCollapsed = false, onToggleSid
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
   return (
-    <header className="sticky top-0 z-30 flex h-20 items-center gap-2 border-b border-border bg-surface/90 px-4 backdrop-blur-xl sm:gap-3 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-border bg-surface px-4 sm:gap-3 sm:px-6">
       <Tooltip content="Abrir menú">
         <button
           type="button"
           onClick={onOpenDrawer}
           aria-label="Abrir menú de navegación"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-text-secondary transition-colors duration-200 hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface lg:hidden"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-text-secondary transition-colors duration-150 hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface lg:hidden"
         >
           <Menu className="h-5 w-5" aria-hidden />
         </button>
       </Tooltip>
 
       {onToggleSidebar && (
-        <Tooltip content={panelCollapsed ? 'Desplegar barra lateral' : 'Plegar barra lateral'}>
+        <Tooltip content={panelCollapsed ? 'Desplegar panel' : 'Plegar panel'}>
           <button
             type="button"
             onClick={onToggleSidebar}
-            aria-label={panelCollapsed ? 'Desplegar barra lateral' : 'Plegar barra lateral'}
+            aria-label={panelCollapsed ? 'Desplegar panel' : 'Plegar panel'}
             aria-expanded={!panelCollapsed}
-            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-text-secondary transition-colors duration-200 hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface lg:flex"
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-text-secondary transition-colors duration-150 hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface lg:flex"
           >
             <PanelLeft className="h-[18px] w-[18px]" aria-hidden />
           </button>
@@ -60,13 +59,7 @@ export function Topbar({ title, description, panelCollapsed = false, onToggleSid
       )}
 
       <div className="min-w-0 flex-1">
-        <div className="hidden min-w-0 lg:block">
-          <PageHeader title={title} description={description} />
-        </div>
-        <div className="min-w-0 lg:hidden">
-          <h1 className="truncate text-base font-semibold tracking-tight text-text">{title}</h1>
-          {description && <p className="truncate text-xs text-text-muted">{description}</p>}
-        </div>
+        <Breadcrumbs fallbackTitle={title} />
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -99,7 +92,7 @@ export function Topbar({ title, description, panelCollapsed = false, onToggleSid
               aria-label="Notificaciones"
               aria-expanded={bellOpen}
               aria-haspopup="true"
-              className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary transition-colors duration-200 hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary transition-colors duration-150 hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
             >
               <Bell className="h-[18px] w-[18px]" aria-hidden />
               {unreadCount > 0 && (
@@ -124,11 +117,13 @@ export function Topbar({ title, description, panelCollapsed = false, onToggleSid
           </AnimatePresence>
         </div>
 
-        <Tooltip content="Perfil">
+        {/* En móvil el avatar abre el drawer, que incluye el menú de perfil. */}
+        <Tooltip content="Menú de navegación">
           <button
             type="button"
-            aria-label="Perfil"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            onClick={onOpenDrawer}
+            aria-label="Abrir menú de perfil"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface lg:hidden"
           >
             <Avatar name={user.name} size="sm" />
           </button>

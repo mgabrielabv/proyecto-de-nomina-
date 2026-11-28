@@ -17,10 +17,9 @@ import { Topbar } from '../Topbar';
 
 export interface DashboardLayoutProps {
   title: string;
-  description?: string;
 }
 
-export function DashboardLayout({ title, description }: DashboardLayoutProps) {
+export function DashboardLayout({ title }: DashboardLayoutProps) {
   const location = useLocation();
   const navType = useNavigationType();
   const outlet = useOutlet();
@@ -64,8 +63,8 @@ export function DashboardLayout({ title, description }: DashboardLayoutProps) {
     <div
       className="min-h-dvh bg-bg font-sans text-text"
       style={{
-        ['--topbar-h' as string]: '5rem',
-        ['--table-sticky-top' as string]: '5rem',
+        ['--topbar-h' as string]: '4rem',
+        ['--table-sticky-top' as string]: '4rem',
         ['--sidebar-w' as string]: `${SIDEBAR_RAIL_WIDTH + (panelCollapsed ? 0 : SIDEBAR_PANEL_WIDTH)}px`,
       }}
     >
@@ -80,29 +79,30 @@ export function DashboardLayout({ title, description }: DashboardLayoutProps) {
         <div className="flex min-h-dvh min-w-0 flex-1 flex-col transition-[padding-left] duration-300 ease-sidebar lg:pl-[var(--sidebar-w,64px)]">
           <Topbar
             title={routeTitle}
-            description={description}
             panelCollapsed={panelCollapsed}
             onToggleSidebar={toggleSidebar}
             onOpenDrawer={() => setDrawerOpen(true)}
           />
-          <main className="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-8">
-            <ErrorBoundary resetKey={location.pathname}>
-              <Suspense fallback={<RouteFallback />}>
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={location.pathname}
-                    data-route={location.pathname}
-                    variants={pageVariant}
-                    initial={reduce ? false : 'hidden'}
-                    animate="show"
-                    exit={reduce ? undefined : 'exit'}
-                    className="min-h-[50vh] min-w-0"
-                  >
-                    {outlet}
-                  </motion.div>
-                </AnimatePresence>
-              </Suspense>
-            </ErrorBoundary>
+          <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            <div className="mx-auto w-full max-w-[1440px]">
+              <ErrorBoundary resetKey={location.pathname}>
+                <Suspense fallback={<RouteFallback />}>
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={location.pathname}
+                      data-route={location.pathname}
+                      variants={pageVariant}
+                      initial={reduce ? false : 'hidden'}
+                      animate="show"
+                      exit={reduce ? undefined : 'exit'}
+                      className="min-h-[50vh] min-w-0 space-y-6"
+                    >
+                      {outlet}
+                    </motion.div>
+                  </AnimatePresence>
+                </Suspense>
+              </ErrorBoundary>
+            </div>
           </main>
         </div>
       </motion.div>

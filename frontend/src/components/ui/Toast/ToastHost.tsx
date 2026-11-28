@@ -101,7 +101,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: str
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) resume();
       }}
       className={cn(
-        'pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-xl border px-4 py-3 shadow-card backdrop-blur-xl',
+        'pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-xl border px-4 py-3 shadow-popover backdrop-blur-xl',
         toneClasses[toast.tone],
       )}
     >

@@ -40,6 +40,7 @@ export default {
       },
       boxShadow: {
         card: 'var(--shadow-card)',
+        popover: 'var(--shadow-popover)',
         'input-focus': 'var(--shadow-input-focus)',
       },
       transitionTimingFunction: {

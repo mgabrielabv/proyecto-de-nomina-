@@ -169,7 +169,7 @@ export function CommandPalette() {
             animate={simple ? { opacity: 1 } : { opacity: 1, scale: 1 }}
             exit={simple ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
             transition={{ duration: simple ? DURATION.instant : 0.15, ease: EASE.out }}
-            className="relative flex max-h-[70vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-card"
+            className="relative flex max-h-[70vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-popover"
           >
             <div className="flex items-center gap-3 border-b border-border px-4">
               <Search className="h-[18px] w-[18px] shrink-0 text-text-muted" aria-hidden />

@@ -99,7 +99,7 @@ export function Tooltip({ content, children, side = 'right', delay = 300, classN
               exit={reduce ? { opacity: 0 } : initial}
               transition={{ duration: DURATION.fast, ease: EASE.out }}
               style={{ position: 'fixed', top: coords.top, left: coords.left, transform, zIndex: 200 }}
-              className={cn('pointer-events-none whitespace-nowrap rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text shadow-card', className)}
+              className={cn('pointer-events-none whitespace-nowrap rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text shadow-popover', className)}
             >
               {content}
             </motion.div>
