@@ -3,7 +3,7 @@ import { AlertCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { fadeUpItem, formShakeVariants, staggerContainer } from '../../../animations/variants';
 import { LIMITS } from '../../../constants';
-import { useLoginForm } from '../../../features/auth/hooks';
+import { mensajeBannerDeServidor, useLoginForm } from '../../../features/auth/hooks';
 import type { SessionUser } from '../../../types';
 import { Button } from '../../ui/Button';
 import { Input, PasswordInput } from '../../ui/Input';
@@ -19,10 +19,13 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   const [recoveryOpen, setRecoveryOpen] = useState(false);
   const { values, getError, setField, handleBlur, submitState, serverError, handleSubmit, registerFieldRef } =
     useLoginForm(onSuccess);
+  const errorUsuario = getError('username');
+  const errorContrasena = getError('password');
+  const banner = mensajeBannerDeServidor(serverError, [errorUsuario, errorContrasena]);
 
   useEffect(() => {
-    if (serverError && !reduce) void shakeControls.start('shake');
-  }, [serverError, reduce, shakeControls]);
+    if (banner && !reduce) void shakeControls.start('shake');
+  }, [banner, reduce, shakeControls]);
 
   return (
     <motion.div variants={formShakeVariants} initial={false} animate={shakeControls}>
@@ -48,13 +51,14 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
             inputMode="text"
             autoComplete="username"
             autoCapitalize="none"
+            autoCorrect="off"
             spellCheck={false}
             required
             value={values.username}
             onChange={(value) => setField('username', value)}
             onBlurField={() => handleBlur('username')}
-            error={getError('username')}
-            success={values.username.length > 0 && !getError('username')}
+            error={errorUsuario}
+            success={values.username.length > 0 && !errorUsuario}
             maxLength={LIMITS.username.max}
           />
           <PasswordInput
@@ -66,8 +70,8 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
             value={values.password}
             onChange={(value) => setField('password', value)}
             onBlurField={() => handleBlur('password')}
-            error={getError('password')}
-            success={values.password.length > 0 && !getError('password')}
+            error={errorContrasena}
+            success={values.password.length > 0 && !errorContrasena}
           />
         </motion.div>
 
@@ -83,19 +87,18 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         </motion.div>
 
         <AnimatePresence initial={false}>
-          {serverError && (
+          {banner && (
             <motion.div
-              key={serverError}
+              key={banner}
               variants={fadeUpItem}
               initial="hidden"
               animate="show"
               exit="hidden"
               role="alert"
-              aria-live="assertive"
-              className="flex items-center gap-2.5 rounded-lg border border-error bg-error-soft px-3.5 py-2.5 text-sm text-error"
+              className="flex items-center gap-2.5 rounded-xl border border-error bg-error-soft px-4 py-3 text-sm text-error"
             >
               <AlertCircle className="h-4 w-4 shrink-0" aria-hidden />
-              <span>{serverError}</span>
+              <span>{banner}</span>
             </motion.div>
           )}
         </AnimatePresence>

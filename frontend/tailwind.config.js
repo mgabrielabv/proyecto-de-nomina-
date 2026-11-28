@@ -41,7 +41,6 @@ export default {
       boxShadow: {
         card: 'var(--shadow-card)',
         popover: 'var(--shadow-popover)',
-        'input-focus': 'var(--shadow-input-focus)',
       },
       transitionTimingFunction: {
         sidebar: 'cubic-bezier(0.32, 0.72, 0, 1)',

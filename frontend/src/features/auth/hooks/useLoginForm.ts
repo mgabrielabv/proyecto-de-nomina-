@@ -19,9 +19,17 @@ export interface UseLoginFormResult {
 const INITIAL_VALUES: LoginValues = { username: '', password: '' };
 const SUCCESS_DELAY = 320;
 
+/** El banner de servidor nunca convive con un error de validación de campo. */
+export function mensajeBannerDeServidor(
+  serverError: string | null,
+  erroresDeCampo: Array<string | undefined>,
+): string | null {
+  return erroresDeCampo.some(Boolean) ? null : serverError;
+}
+
 export function useLoginForm(onSuccess?: (user: SessionUser) => void): UseLoginFormResult {
   const form = useForm<LoginValues>({ initialValues: INITIAL_VALUES, validate: validateLogin });
-  const { submitAndValidate, clearField, getValues, registerFieldRef: registerFormFieldRef } = form;
+  const { submitAndValidate, getValues, setField: setFormField, registerFieldRef: registerFormFieldRef } = form;
   const [submitState, setSubmitState] = useState<SubmitState>('idle');
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -53,6 +61,16 @@ export function useLoginForm(onSuccess?: (user: SessionUser) => void): UseLoginF
     [registerFormFieldRef],
   );
 
+  // Editar cualquier campo descarta el último error del servidor: ese mensaje
+  // describe el intento anterior, no el contenido actual del formulario.
+  const setField = useCallback(
+    (field: keyof LoginValues, value: string) => {
+      setServerError(null);
+      setFormField(field, value);
+    },
+    [setFormField],
+  );
+
   const handleSubmit = useCallback(
     (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
@@ -72,9 +90,11 @@ export function useLoginForm(onSuccess?: (user: SessionUser) => void): UseLoginF
         if (!result.ok) {
           submitStateRef.current = 'idle';
           setSubmitState('idle');
-          clearField('password');
           setServerError(result.error);
+          // No se limpia la contraseña: limpiarla dispararía el blur del campo
+          // y aparecería "Introduce tu contraseña." junto al error del servidor.
           usernameRef.current?.focus({ preventScroll: true });
+          usernameRef.current?.select();
           return;
         }
 
@@ -86,8 +106,8 @@ export function useLoginForm(onSuccess?: (user: SessionUser) => void): UseLoginF
         }, SUCCESS_DELAY);
       });
     },
-    [clearField, getValues, submitAndValidate],
+    [getValues, submitAndValidate],
   );
 
-  return { ...form, registerFieldRef, submitState, serverError, handleSubmit };
+  return { ...form, setField, registerFieldRef, submitState, serverError, handleSubmit };
 }

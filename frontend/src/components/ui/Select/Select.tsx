@@ -141,11 +141,12 @@ export function Select(props: SelectProps) {
         onKeyDown={handleKeyDown}
         whileTap={{ scale: 0.995 }}
         className={cn(
-          'flex w-full items-center justify-between gap-3 rounded-input border text-left transition-all duration-200',
-          compact ? 'h-10 bg-surface px-3' : 'h-14 bg-surface-soft px-4',
-          'focus-within:-translate-y-px focus-within:border-accent focus-within:shadow-input-focus focus-visible:outline-none',
-          open && '-translate-y-px border-accent shadow-input-focus',
-          error ? 'border-error' : open ? 'border-accent' : 'border-border',
+          'flex w-full items-center justify-between gap-3 rounded-xl border text-left transition-[border-color,box-shadow] duration-150 focus-visible:outline-none',
+          compact ? 'h-10 bg-surface px-3' : 'h-14 bg-[var(--color-surface-soft)] px-4',
+          error
+            ? 'border-[var(--color-error)] focus-within:shadow-[0_0_0_3px_var(--color-error-soft)]'
+            : 'border-border focus-within:border-[var(--color-accent)] focus-within:shadow-[0_0_0_3px_var(--color-focus-ring)]',
+          open && !error && 'border-[var(--color-accent)] shadow-[0_0_0_3px_var(--color-focus-ring)]',
           disabled && 'cursor-default opacity-60',
         )}
       >

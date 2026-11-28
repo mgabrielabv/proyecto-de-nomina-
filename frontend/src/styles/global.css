@@ -68,7 +68,9 @@
     color: var(--color-text);
   }
 
-  :focus-visible {
+  /* Los campos dibujan su propio aro en el contenedor; la regla global no
+     debe superponerles un segundo outline. */
+  :focus-visible:not(input):not(textarea) {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
@@ -95,7 +97,8 @@
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus {
     -webkit-text-fill-color: var(--color-text);
-    caret-color: var(--color-accent);
+    caret-color: var(--color-text);
+    -webkit-box-shadow: 0 0 0 1000px var(--color-surface-soft) inset;
     transition: background-color 9999s ease-out 0s;
     animation-name: onAutoFillStart;
   }

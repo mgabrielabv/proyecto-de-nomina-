@@ -23,6 +23,7 @@
   --color-warning: #8A6A1F;
   --color-warning-soft: #F8F1DE;
   --color-focus: #D6D3D1;
+  --color-focus-ring: #D6D3D1;
   --color-spot: #EFEDEA;
   /* Scrollbar: pastilla fina sobre pista transparente. */
   --scroll-thumb: #C9C5C1;
@@ -38,7 +39,6 @@
   --line-height-h1: 1.25;
   --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.06);
   --shadow-popover: 0 1px 2px rgba(28, 25, 23, 0.08), 0 20px 50px -28px rgba(28, 25, 23, 0.24);
-  --shadow-input-focus: 0 10px 30px -16px rgba(28, 25, 23, 0.28);
   /* Borde de tarjeta: degradado discreto que no cambia el contraste del texto. */
   --card-border-gradient: linear-gradient(
     135deg,
@@ -88,6 +88,7 @@ html.dark {
   --color-warning: #D9BC6A;
   --color-warning-soft: #2A2416;
   --color-focus: #3F3F46;
+  --color-focus-ring: #3A3A3F;
   --color-spot: #232326;
   /* Mismo grosor, contraste adaptado al fondo oscuro. */
   --scroll-thumb: #3F3F46;
@@ -97,7 +98,6 @@ html.dark {
   --orb-c: rgba(24, 24, 26, 0.7);
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-popover: 0 1px 2px rgba(0, 0, 0, 0.45), 0 30px 60px -32px rgba(0, 0, 0, 0.7);
-  --shadow-input-focus: 0 10px 32px -16px rgba(0, 0, 0, 0.6);
   --card-border-gradient: linear-gradient(
     135deg,
     var(--color-border-strong) 0%,

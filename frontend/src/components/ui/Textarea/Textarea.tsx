@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from 'framer-motion';
 import { AlertCircle } from 'lucide-react';
 import { useEffect, useRef, useState, type TextareaHTMLAttributes } from 'react';
-import { errorMessageVariants, floatingLabelVariants, focusLineVariants, inputShellVariants } from '../../../animations/variants';
+import { errorMessageVariants, floatingLabelVariants, inputShellVariants } from '../../../animations/variants';
 import { useToastStore } from '../../../store';
 import { cn } from '../../../utils';
 
@@ -75,9 +75,11 @@ export function Textarea(props: TextareaProps) {
         initial="rest"
         animate={controls}
         className={cn(
-          'relative min-h-[5.5rem] rounded-input border bg-surface-soft transition-all duration-200',
-          'focus-within:-translate-y-px focus-within:border-accent focus-within:shadow-input-focus',
-          error ? 'border-error' : 'border-border',
+          'group/field relative min-h-[5.5rem] rounded-xl border bg-[var(--color-surface-soft)] transition-[border-color,box-shadow] duration-150',
+          'hover:border-[var(--color-border-strong)]',
+          error
+            ? 'border-[var(--color-error)] focus-within:shadow-[0_0_0_3px_var(--color-error-soft)]'
+            : 'border-border focus-within:border-[var(--color-accent)] focus-within:shadow-[0_0_0_3px_var(--color-focus-ring)]',
         )}
       >
         <div className="pointer-events-none absolute inset-x-0 top-0 px-4 pt-4">
@@ -127,16 +129,9 @@ export function Textarea(props: TextareaProps) {
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           className={cn(
-            'block w-full resize-none bg-transparent px-4 pb-6 pt-6 text-[15px] leading-6 text-text caret-accent outline-none placeholder:text-text-secondary',
+            'block w-full resize-none bg-transparent px-4 pb-6 pt-6 text-[15px] leading-6 text-text caret-accent outline-none focus-visible:outline-none placeholder:text-text-secondary',
             'disabled:cursor-not-allowed disabled:text-text-muted',
           )}
-        />
-        <motion.span
-          aria-hidden
-          variants={focusLineVariants}
-          initial="rest"
-          animate={focused ? 'focused' : 'rest'}
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-center rounded-full bg-accent"
         />
       </motion.div>
       <div className="mt-1 flex min-h-[1.25rem] items-start justify-between gap-3">
@@ -146,7 +141,7 @@ export function Textarea(props: TextareaProps) {
               <motion.p
                 key={error}
                 id={errorId}
-                role="alert"
+                aria-live="polite"
                 variants={errorMessageVariants}
                 initial="hidden"
                 animate="show"

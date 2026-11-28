@@ -11,12 +11,7 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
 } from 'react';
-import {
-  errorMessageVariants,
-  floatingLabelVariants,
-  focusLineVariants,
-  inputShellVariants,
-} from '../../../animations/variants';
+import { errorMessageVariants, floatingLabelVariants, inputShellVariants } from '../../../animations/variants';
 import { MAX_PASSWORD_BYTES } from '../../../constants';
 import { useToastStore } from '../../../store';
 import { cn } from '../../../utils';
@@ -197,9 +192,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(pro
         initial="rest"
         animate={controls}
         className={cn(
-          'relative h-14 rounded-input border bg-surface-soft transition-all duration-200',
-          'focus-within:-translate-y-px focus-within:border-accent focus-within:shadow-input-focus',
-          error ? 'border-error' : success ? 'border-success' : 'border-border',
+          'group/field relative h-14 rounded-xl border bg-[var(--color-surface-soft)] transition-[border-color,box-shadow] duration-150',
+          'hover:border-[var(--color-border-strong)]',
+          error
+            ? 'border-[var(--color-error)] focus-within:shadow-[0_0_0_3px_var(--color-error-soft)]'
+            : cn(
+                success ? 'border-success' : 'border-border',
+                'focus-within:border-[var(--color-accent)] focus-within:shadow-[0_0_0_3px_var(--color-focus-ring)]',
+              ),
         )}
       >
         <div className="pointer-events-none absolute inset-0 px-4">
@@ -236,22 +236,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(pro
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           className={cn(
-            'h-full w-full truncate bg-transparent pb-1.5 pl-4 pt-6 text-[15px] text-text caret-accent outline-none placeholder:text-text-secondary placeholder:text-ellipsis',
+            'h-full w-full truncate bg-transparent pb-1.5 pl-4 pt-6 text-[15px] text-text caret-accent outline-none focus-visible:outline-none placeholder:text-text-secondary placeholder:text-ellipsis',
             'disabled:cursor-not-allowed disabled:text-text-muted',
             trailing || showCounterEffective ? 'pr-16' : 'pr-4',
           )}
         />
         {trailing && <div className="absolute inset-y-0 right-2.5 flex items-center">{trailing}</div>}
-        <motion.span
-          aria-hidden
-          variants={focusLineVariants}
-          initial="rest"
-          animate={focused ? 'focused' : 'rest'}
-          className={cn(
-            'pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-center rounded-full',
-            success && !focused ? 'bg-success' : 'bg-accent',
-          )}
-        />
         {showCounterEffective && !trailing && (
           <motion.span
             initial={{ opacity: 0, y: 2 }}
@@ -273,7 +263,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(pro
             <motion.p
               key={error}
               id={errorId}
-              role="alert"
+              aria-live="polite"
               variants={errorMessageVariants}
               initial="hidden"
               animate="show"

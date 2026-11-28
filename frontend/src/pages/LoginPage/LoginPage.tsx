@@ -21,13 +21,13 @@ export function LoginPage() {
       <div className="page-gradient pointer-events-none fixed inset-0" aria-hidden />
       <ThemeToggle className="fixed right-5 top-5 z-50" />
       <main className="relative mx-auto grid min-h-dvh max-w-[1600px] grid-cols-1 lg:grid-cols-2">
-        <section className="flex items-center justify-center px-4 py-20 sm:px-10 lg:px-14">
+        <section className="flex min-h-dvh items-center justify-center px-6">
           <AuthCard />
         </section>
         <section className="relative hidden min-h-dvh overflow-hidden border-l border-border lg:block" aria-hidden>
           <AnimatedBackground>
-            <div className="flex h-full flex-col justify-between p-10 xl:p-14">
-              <BrandMark />
+            <div className="flex h-full flex-col justify-between p-10 pt-8 xl:p-14 xl:pt-8">
+              <BrandMark className="h-9" />
               <div className="mx-auto w-full max-w-md py-8">
                 <motion.svg
                   viewBox="0 0 48 48"

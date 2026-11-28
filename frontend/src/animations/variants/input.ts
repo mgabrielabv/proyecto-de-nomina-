@@ -1,5 +1,5 @@
 import type { Variants } from 'framer-motion';
-import { DURATION, EASE, INPUT_FLOATING_OFFSET, SPRING } from '../../constants';
+import { EASE, INPUT_FLOATING_OFFSET, SPRING } from '../../constants';
 
 export const inputShellVariants: Variants = {
   rest: { y: 0 },
@@ -13,9 +13,4 @@ export const floatingLabelVariants: Variants = {
     scale: 0.72,
     transition: SPRING.soft,
   },
-};
-
-export const focusLineVariants: Variants = {
-  rest: { scaleX: 0.4, opacity: 0 },
-  focused: { scaleX: 1, opacity: 1, transition: { duration: DURATION.fast, ease: EASE.out } },
 };
