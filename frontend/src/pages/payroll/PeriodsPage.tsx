@@ -416,6 +416,7 @@ export function PeriodsPage() {
     {
       key: 'acciones',
       header: 'Acciones',
+      headerClassName: '!px-0 !text-center !text-[10px] !tracking-normal',
       priority: 1,
       sticky: 'right',
       widthPx: 64,

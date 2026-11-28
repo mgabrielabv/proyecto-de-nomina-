@@ -35,6 +35,8 @@ export interface TableColumn<T> {
   cellClassName?: string;
   /** Clase de ancho máximo, p. ej. 'max-w-[22ch]'; añade title. */
   truncate?: string;
+  /** Ajuste puntual de la cabecera (p. ej. columnas de icono muy estrechas). */
+  headerClassName?: string;
   sticky?: 'left' | 'right';
   /** Desplazamiento de una columna fija derecha, p. ej. 'right-[104px]'. */
   stickyOffset?: string;
@@ -243,9 +245,9 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
         <table
           className={cn(
             'border-separate border-spacing-0 text-sm',
-            tieneColgroup ? 'onyx-table w-full min-w-[1120px] table-fixed' : 'w-max min-w-full',
+            tieneColgroup ? 'onyx-table min-w-[1120px] table-fixed' : 'w-max min-w-full',
           )}
-          style={tieneColgroup ? ({ minWidth: `${anchoTotal}px` } as CSSProperties) : undefined}
+          style={tieneColgroup ? ({ width: `${anchoTotal}px`, minWidth: `${anchoTotal}px` } as CSSProperties) : undefined}
           data-scrolled-left={shadows.left}
           data-scrolled-right={shadows.right}
         >
@@ -286,6 +288,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                     className={cn(
                       thBase,
                       alignClasses[column.align ?? 'left'],
+                      column.headerClassName,
                       !tieneColgroup && column.width,
                       column.sticky && 'z-30',
                       stickyOf(column),
