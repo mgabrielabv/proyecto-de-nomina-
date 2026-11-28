@@ -24,7 +24,7 @@ export function NotFoundPage() {
       <div className="w-full max-w-lg rounded-2xl border border-border bg-surface p-8 text-center shadow-card sm:p-12">
         <Compass className="mx-auto h-12 w-12 text-text-muted" aria-hidden />
         <p className="mt-4 text-sm font-semibold uppercase tracking-wider text-text-muted">Error 404</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">Esta página no existe</h1>
+        <h1 className="mt-1 text-[length:var(--font-size-h1)] font-semibold leading-[length:var(--line-height-h1)] tracking-tight">Esta página no existe</h1>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
           La dirección que abriste no corresponde a ninguna pantalla del sistema. Revisa el enlace o
           vuelve al inicio.

@@ -11,7 +11,7 @@
   --color-border-strong: #D6D3D1;
   --color-text: #1C1917;
   --color-text-secondary: #78716C;
-  --color-text-muted: #A8A29E;
+  --color-text-muted: #716B66;
   --color-accent: #1C1917;
   --color-accent-hover: #292524;
   --color-accent-text: #FAFAF9;
@@ -32,6 +32,9 @@
   --radius-input: 12px;
   --radius-card: 16px;
   --radius-button: 12px;
+  /* Escala tipográfica base del producto. */
+  --font-size-h1: 24px;
+  --line-height-h1: 1.25;
   --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.06);
   --shadow-popover: 0 1px 2px rgba(28, 25, 23, 0.08), 0 20px 50px -28px rgba(28, 25, 23, 0.24);
   --shadow-input-focus: 0 10px 30px -16px rgba(28, 25, 23, 0.28);
@@ -72,7 +75,7 @@ html.dark {
   --color-border-strong: #3F3F46;
   --color-text: #FAFAF9;
   --color-text-secondary: #A8A29E;
-  --color-text-muted: #71717A;
+  --color-text-muted: #8B8B94;
   --color-accent: #FAFAF9;
   --color-accent-hover: #E7E5E4;
   --color-accent-text: #0C0C0D;

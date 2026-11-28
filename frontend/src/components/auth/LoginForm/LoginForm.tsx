@@ -35,7 +35,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         className="space-y-5"
       >
         <motion.div variants={fadeUpItem} className="space-y-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight text-text sm:text-[28px]">Bienvenido de nuevo</h1>
+          <h1 className="text-[length:var(--font-size-h1)] font-semibold leading-[length:var(--line-height-h1)] tracking-tight text-text">Bienvenido de nuevo</h1>
           <p className="text-sm text-text-secondary">Inicia sesión para continuar con tu cuenta.</p>
         </motion.div>
 

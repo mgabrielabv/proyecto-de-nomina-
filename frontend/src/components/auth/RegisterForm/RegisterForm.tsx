@@ -26,7 +26,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
       className="space-y-5"
     >
       <motion.div variants={fadeUpItem} className="space-y-1.5">
-        <h1 className="text-2xl font-semibold tracking-tight text-text sm:text-[28px]">Crea tu cuenta</h1>
+        <h1 className="text-[length:var(--font-size-h1)] font-semibold leading-[length:var(--line-height-h1)] tracking-tight text-text">Crea tu cuenta</h1>
         <p className="text-sm text-text-secondary">Empieza gratis en menos de un minuto.</p>
       </motion.div>
 

@@ -122,7 +122,7 @@ export function RecoveryPage() {
                     role="status"
                     className="space-y-3 text-sm text-text-secondary"
                   >
-                    <h1 className="text-2xl font-semibold tracking-tight text-text">Verificando enlace…</h1>
+                    <h1 className="text-[length:var(--font-size-h1)] font-semibold leading-[length:var(--line-height-h1)] tracking-tight text-text">Verificando enlace…</h1>
                     <p>Comprobamos que el enlace siga siendo válido.</p>
                   </motion.div>
                 )}
@@ -140,7 +140,7 @@ export function RecoveryPage() {
                       <AlertCircle className="h-5 w-5" aria-hidden />
                     </div>
                     <div className="space-y-2">
-                      <h1 className="text-2xl font-semibold tracking-tight text-text">Enlace no válido</h1>
+                      <h1 className="text-[length:var(--font-size-h1)] font-semibold leading-[length:var(--line-height-h1)] tracking-tight text-text">Enlace no válido</h1>
                       <p className="text-sm leading-relaxed text-text-secondary">
                         {RECOVERY_MESSAGES.invalidLink} {RECOVERY_MESSAGES.invalidHint}
                       </p>
@@ -168,7 +168,7 @@ export function RecoveryPage() {
                       <CheckCircle2 className="h-5 w-5" aria-hidden />
                     </div>
                     <div className="space-y-2">
-                      <h1 className="text-2xl font-semibold tracking-tight text-text">Contraseña actualizada</h1>
+                      <h1 className="text-[length:var(--font-size-h1)] font-semibold leading-[length:var(--line-height-h1)] tracking-tight text-text">Contraseña actualizada</h1>
                       <p className="text-sm leading-relaxed text-text-secondary">{RECOVERY_MESSAGES.passwordUpdated}</p>
                     </div>
                     <Link
@@ -192,7 +192,7 @@ export function RecoveryPage() {
                     className="space-y-5"
                   >
                     <div className="space-y-1.5">
-                      <h1 className="text-2xl font-semibold tracking-tight text-text sm:text-[28px]">
+                      <h1 className="text-[length:var(--font-size-h1)] font-semibold leading-[length:var(--line-height-h1)] tracking-tight text-text">
                         {RECOVERY_MESSAGES.resetTitle}
                       </h1>
                       <p className="text-sm text-text-secondary">{RECOVERY_MESSAGES.resetDescription}</p>

@@ -18,7 +18,7 @@ export function PageHeader({ title, description, actions }: PageHeaderProps) {
       className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
     >
       <motion.div variants={fadeUpItem} className="min-w-0">
-        <h1 className="text-balance text-2xl font-semibold tracking-tight text-text sm:text-[28px]">{title}</h1>
+        <h1 className="text-balance text-[length:var(--font-size-h1)] font-semibold leading-[length:var(--line-height-h1)] tracking-tight text-text">{title}</h1>
         {description && <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-text-secondary">{description}</p>}
       </motion.div>
       {actions && (

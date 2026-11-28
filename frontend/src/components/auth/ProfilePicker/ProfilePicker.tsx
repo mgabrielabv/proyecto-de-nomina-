@@ -41,7 +41,7 @@ export function ProfilePicker({ profiles, onSelect }: ProfilePickerProps) {
       className="space-y-5"
     >
       <motion.div variants={fadeUpItem} className="space-y-1.5">
-        <h1 className="text-2xl font-semibold tracking-tight text-text sm:text-[28px]">Elige tu perfil</h1>
+        <h1 className="text-[length:var(--font-size-h1)] font-semibold leading-[length:var(--line-height-h1)] tracking-tight text-text">Elige tu perfil</h1>
         <p className="text-sm text-text-secondary">Tu cuenta tiene varios perfiles. ¿Con cuál quieres entrar?</p>
       </motion.div>
 

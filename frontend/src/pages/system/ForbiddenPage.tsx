@@ -28,7 +28,7 @@ export function ForbiddenPage({ fallback }: ForbiddenPageProps) {
       <div className="w-full max-w-lg rounded-2xl border border-error/30 bg-error/10 p-8 text-center sm:p-12">
         <ShieldAlert className="mx-auto h-12 w-12 text-error" aria-hidden />
         <p className="mt-4 text-sm font-semibold uppercase tracking-wider text-error">Error 403</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">Acceso denegado</h1>
+        <h1 className="mt-1 text-[length:var(--font-size-h1)] font-semibold leading-[length:var(--line-height-h1)] tracking-tight">Acceso denegado</h1>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
           Tu perfil activo no tiene permiso para abrir esta pantalla. Cambia de perfil o vuelve a una
           sección permitida.
