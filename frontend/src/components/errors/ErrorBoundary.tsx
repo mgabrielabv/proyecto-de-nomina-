@@ -43,7 +43,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (!this.state.error) return this.props.children;
 
     return (
-      <div role="alert" className="rounded-2xl border border-error/30 bg-error/10 p-8 text-center sm:p-12">
+      <div role="alert" className="rounded-2xl border border-error bg-error-soft p-8 text-center sm:p-12">
         <AlertTriangle className="mx-auto h-12 w-12 text-error" aria-hidden />
         <h2 className="mt-4 text-xl font-bold text-text">No se pudo mostrar esta pantalla</h2>
         <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-text-secondary">

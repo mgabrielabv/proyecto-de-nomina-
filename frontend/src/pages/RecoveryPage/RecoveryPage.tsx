@@ -136,7 +136,7 @@ export function RecoveryPage() {
                     exit="hidden"
                     className="space-y-5"
                   >
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-error/25 bg-error-soft text-error">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-error bg-error-soft text-error">
                       <AlertCircle className="h-5 w-5" aria-hidden />
                     </div>
                     <div className="space-y-2">
@@ -164,7 +164,7 @@ export function RecoveryPage() {
                     exit="hidden"
                     className="space-y-5"
                   >
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-success/25 bg-success-soft text-success">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-success bg-success-soft text-success">
                       <CheckCircle2 className="h-5 w-5" aria-hidden />
                     </div>
                     <div className="space-y-2">
@@ -238,7 +238,7 @@ export function RecoveryPage() {
                           exit="hidden"
                           role="alert"
                           aria-live="assertive"
-                          className="flex items-center gap-2.5 rounded-lg border border-error/25 bg-error-soft px-3.5 py-2.5 text-sm text-error"
+                          className="flex items-center gap-2.5 rounded-lg border border-error bg-error-soft px-3.5 py-2.5 text-sm text-error"
                         >
                           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden />
                           <span>{errors.general}</span>

@@ -1,12 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type ButtonHTMLAttributes } from 'react';
-import {
-  buttonVariants,
-  contentSwapVariants,
-  shimmerVariants,
-  successCheckVariants,
-} from '../../../animations/variants';
+import { buttonVariants, contentSwapVariants, successCheckVariants } from '../../../animations/variants';
 import { useLowEndDevice } from '../../../hooks';
 import { cn } from '../../../utils';
 import { Spinner } from './Spinner';
@@ -68,7 +63,7 @@ export function Button(props: ButtonProps) {
       className={cn(
         'group relative inline-flex items-center justify-center overflow-hidden rounded-button font-medium tracking-tight transition-colors duration-200',
         state === 'success'
-          ? 'border border-success/30 bg-success-soft text-success'
+          ? 'border border-success bg-success-soft text-success'
           : 'border border-transparent bg-accent text-accent-text hover:bg-accent-hover',
         sizeClasses[size],
         fullWidth && 'w-full',
@@ -119,15 +114,6 @@ export function Button(props: ButtonProps) {
           </motion.span>
         )}
       </AnimatePresence>
-      {shimmer && state === 'idle' && !skipMotion && (
-        <motion.span
-          aria-hidden
-          variants={shimmerVariants}
-          initial="rest"
-          whileHover="hover"
-          className="pointer-events-none absolute inset-y-0 -left-1/4 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
-        />
-      )}
     </motion.button>
   );
 }

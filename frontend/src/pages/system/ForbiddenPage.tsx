@@ -25,7 +25,7 @@ export function ForbiddenPage({ fallback }: ForbiddenPageProps) {
 
   return (
     <div className="grid min-h-dvh place-items-center bg-bg px-4 text-text">
-      <div className="w-full max-w-lg rounded-2xl border border-error/30 bg-error/10 p-8 text-center sm:p-12">
+      <div className="w-full max-w-lg rounded-2xl border border-error bg-error-soft p-8 text-center sm:p-12">
         <ShieldAlert className="mx-auto h-12 w-12 text-error" aria-hidden />
         <p className="mt-4 text-sm font-semibold uppercase tracking-wider text-error">Error 403</p>
         <h1 className="mt-1 text-[length:var(--font-size-h1)] font-semibold leading-[length:var(--line-height-h1)] tracking-tight">Acceso denegado</h1>

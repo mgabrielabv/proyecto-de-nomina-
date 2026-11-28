@@ -41,7 +41,7 @@ export function Tabs({ items, value, onChange, layoutId, className }: TabsProps)
       role="tablist"
       onKeyDown={handleKeyDown}
       className={cn(
-        'scroll-thin inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-surface-soft/70 p-1',
+        'scroll-thin inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-surface-soft p-1',
         className,
       )}
     >

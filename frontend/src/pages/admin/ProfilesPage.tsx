@@ -280,7 +280,7 @@ export function ProfilesPage() {
                 disabled={busy || row.protegido}
                 onClick={() => confirmarDesactivar(row)}
                 title={row.protegido ? 'El perfil Superusuario no se puede desactivar' : undefined}
-                className="inline-flex items-center gap-1 rounded-lg border border-error/30 bg-error/10 px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error/20 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-lg border border-error bg-error-soft px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error-soft disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <PowerOff className="h-3.5 w-3.5" />
                 Desactivar
@@ -290,7 +290,7 @@ export function ProfilesPage() {
                 type="button"
                 disabled={busy}
                 onClick={() => void ejecutarCambioEstado(row, true)}
-                className="inline-flex items-center gap-1 rounded-lg border border-success/30 bg-success/10 px-2.5 py-1 text-xs font-medium text-success transition hover:bg-success/20 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-lg border border-success bg-success-soft px-2.5 py-1 text-xs font-medium text-success transition hover:bg-success-soft disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Power className="h-3.5 w-3.5" />
                 Activar
@@ -309,7 +309,7 @@ export function ProfilesPage() {
           title="Perfiles"
           description="Acceso restringido a administradores del sistema."
         />
-        <div className="rounded-2xl border border-error/30 bg-error/10 p-8 text-center sm:p-12">
+        <div className="rounded-2xl border border-error bg-error-soft p-8 text-center sm:p-12">
           <ShieldAlert className="mx-auto h-12 w-12 text-error" />
           <h2 className="mt-4 text-xl font-bold text-text">Acceso Restringido</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
@@ -465,7 +465,7 @@ export function ProfilesPage() {
             </button>
             <Button
               state={busyId === perfilEstadoPendiente?.id ? 'loading' : 'idle'}
-              className="border-error/40 bg-error text-white hover:bg-error/90"
+              className="border-error bg-error text-white hover:bg-error"
               onClick={() => {
                 if (perfilEstadoPendiente) void ejecutarCambioEstado(perfilEstadoPendiente, false);
               }}
@@ -477,7 +477,7 @@ export function ProfilesPage() {
       >
         <div className="space-y-3">
           {(perfilEstadoPendiente?.usuariosActivos ?? 0) > 0 && (
-            <div className={cn('flex items-start gap-2.5 rounded-xl border border-warning/35 bg-warning-soft p-3 text-xs text-warning')}>
+            <div className={cn('flex items-start gap-2.5 rounded-xl border border-warning bg-warning-soft p-3 text-xs text-warning')}>
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
                 <strong>{perfilEstadoPendiente?.usuariosActivos}</strong>{' '}

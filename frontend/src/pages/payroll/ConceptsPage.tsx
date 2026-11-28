@@ -442,7 +442,7 @@ export function ConceptsPage() {
       >
         <form onSubmit={handleAssign} className="space-y-4">
           {assignError && (
-            <div className="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error">
+            <div className="rounded-lg border border-error bg-error-soft p-3 text-sm text-error">
               {assignError}
             </div>
           )}

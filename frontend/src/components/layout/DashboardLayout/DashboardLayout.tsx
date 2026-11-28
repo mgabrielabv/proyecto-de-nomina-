@@ -68,7 +68,6 @@ export function DashboardLayout({ title }: DashboardLayoutProps) {
         ['--sidebar-w' as string]: `${SIDEBAR_RAIL_WIDTH + (panelCollapsed ? 0 : SIDEBAR_PANEL_WIDTH)}px`,
       }}
     >
-      <div className="page-gradient pointer-events-none fixed inset-0" aria-hidden />
       <motion.div
         variants={layoutVariants}
         initial={reduce ? false : 'hidden'}
@@ -83,7 +82,7 @@ export function DashboardLayout({ title }: DashboardLayoutProps) {
             onToggleSidebar={toggleSidebar}
             onOpenDrawer={() => setDrawerOpen(true)}
           />
-          <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          <main className="min-w-0 flex-1 bg-bg px-4 py-6 sm:px-6 lg:px-8">
             <div className="mx-auto w-full max-w-[1440px]">
               <ErrorBoundary resetKey={location.pathname}>
                 <Suspense fallback={<RouteFallback />}>

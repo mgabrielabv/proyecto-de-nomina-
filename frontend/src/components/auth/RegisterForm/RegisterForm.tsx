@@ -93,7 +93,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
             exit="hidden"
             role="alert"
             aria-live="assertive"
-            className="flex items-center gap-2.5 rounded-lg border border-error/25 bg-error-soft px-3.5 py-2.5 text-sm text-error"
+            className="flex items-center gap-2.5 rounded-lg border border-error bg-error-soft px-3.5 py-2.5 text-sm text-error"
           >
             <AlertCircle className="h-4 w-4 shrink-0" aria-hidden />
             <span>{serverError}</span>

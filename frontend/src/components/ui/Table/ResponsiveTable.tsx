@@ -316,7 +316,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                             padded,
                             !lastRow && 'border-b border-border',
                             lastRow && 'rounded-bl-[var(--radius-card)]',
-                            onRowClick ? 'group-hover:bg-spot group-focus-visible:bg-spot' : 'group-hover:bg-spot/60',
+                            onRowClick ? 'group-hover:bg-spot group-focus-visible:bg-spot' : 'group-hover:bg-spot',
                             selected && 'bg-spot',
                           )}
                           onClick={(event) => event.stopPropagation()}
@@ -346,7 +346,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                               !lastRow && 'border-b border-border',
                               lastRow && isFirstCol && 'rounded-bl-[var(--radius-card)]',
                               lastRow && isLastCol && 'rounded-br-[var(--radius-card)]',
-                              onRowClick ? 'group-hover:bg-spot group-focus-visible:bg-spot' : 'group-hover:bg-spot/60',
+                              onRowClick ? 'group-hover:bg-spot group-focus-visible:bg-spot' : 'group-hover:bg-spot',
                               selected && 'bg-spot',
                             )}
                           >

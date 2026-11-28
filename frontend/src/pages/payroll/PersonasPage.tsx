@@ -282,7 +282,7 @@ export function PersonasPage() {
                   e.stopPropagation();
                   void abrirDespido(row);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-error/30 bg-error/10 px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error/20"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-error bg-error-soft px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error-soft"
               >
                 <UserMinus className="h-3.5 w-3.5" />
                 Despedir
@@ -298,7 +298,7 @@ export function PersonasPage() {
     return (
       <div className="space-y-6">
         <PageHeader title="Registro de personas" description="Acceso restringido." />
-        <div className="rounded-2xl border border-error/30 bg-error/10 p-8 text-center sm:p-12">
+        <div className="rounded-2xl border border-error bg-error-soft p-8 text-center sm:p-12">
           <ShieldAlert className="mx-auto h-12 w-12 text-error" />
           <h2 className="mt-4 text-xl font-bold text-text">Acceso Restringido</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
@@ -423,7 +423,7 @@ export function PersonasPage() {
               <h4 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 Contratos
               </h4>
-              <div className="overflow-hidden rounded-xl border border-border/70">
+              <div className="overflow-hidden rounded-xl border border-border">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-surface-soft text-text-muted">
                     <tr>
@@ -472,7 +472,7 @@ export function PersonasPage() {
                 Despidos
               </h4>
               {detail.despidos.length === 0 ? (
-                <p className="rounded-xl border border-border/60 bg-surface-soft p-4 text-sm text-text-muted">
+                <p className="rounded-xl border border-border bg-surface-soft p-4 text-sm text-text-muted">
                   Sin despidos registrados.
                 </p>
               ) : (
@@ -480,7 +480,7 @@ export function PersonasPage() {
                   {detail.despidos.map((d) => (
                     <li
                       key={d.id}
-                      className="rounded-xl border border-border/60 bg-surface-soft p-3 text-sm"
+                      className="rounded-xl border border-border bg-surface-soft p-3 text-sm"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-medium text-text">{motivoLabel(d.motivo)}</span>
@@ -559,7 +559,7 @@ export function PersonasPage() {
         ) : (
           <form onSubmit={handleDespedir} className="space-y-4">
             {despidoError && (
-              <div className="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error">
+              <div className="rounded-lg border border-error bg-error-soft p-3 text-sm text-error">
                 {despidoError}
               </div>
             )}

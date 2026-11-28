@@ -458,7 +458,7 @@ export function PeriodsPage() {
       />
 
       {procesar409 && (
-        <div className="rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
+        <div className="rounded-lg border border-warning bg-warning-soft p-4 text-sm text-warning">
           <p>
             Este período tiene una pre-nómina sin confirmar. Confírmala o elimínala antes de procesar.
           </p>
@@ -537,7 +537,7 @@ export function PeriodsPage() {
       >
         <form onSubmit={handleCreate} className="space-y-4">
           {createError && (
-            <div className="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error">
+            <div className="rounded-lg border border-error bg-error-soft p-3 text-sm text-error">
               {createError}
             </div>
           )}
@@ -625,7 +625,7 @@ export function PeriodsPage() {
                     type="button"
                     disabled={actionBusy}
                     onClick={() => setAnularOpen(true)}
-                    className="inline-flex h-11 items-center gap-1.5 rounded-button border border-error/40 bg-error/10 px-4 text-sm font-medium text-error transition hover:bg-error/20 disabled:opacity-50"
+                    className="inline-flex h-11 items-center gap-1.5 rounded-button border border-error bg-error-soft px-4 text-sm font-medium text-error transition hover:bg-error-soft disabled:opacity-50"
                   >
                     <RotateCcw className="h-4 w-4" />
                     Anular a borrador
@@ -728,7 +728,7 @@ export function PeriodsPage() {
       >
         <form onSubmit={handlePagar} className="space-y-4">
           {payError && (
-            <div className="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error">
+            <div className="rounded-lg border border-error bg-error-soft p-3 text-sm text-error">
               {payError}
             </div>
           )}

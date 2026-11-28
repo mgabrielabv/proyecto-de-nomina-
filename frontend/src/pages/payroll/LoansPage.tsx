@@ -331,7 +331,7 @@ export function LoansPage() {
                   type="button"
                   disabled={busy}
                   onClick={() => setAprobarLoan(row)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-success/30 bg-success/10 px-2.5 py-1 text-xs font-medium text-success transition hover:bg-success/20 disabled:opacity-60"
+                  className="inline-flex items-center gap-1 rounded-lg border border-success bg-success-soft px-2.5 py-1 text-xs font-medium text-success transition hover:bg-success-soft disabled:opacity-60"
                 >
                   <Check className="h-3.5 w-3.5" aria-hidden />
                   Aprobar
@@ -340,7 +340,7 @@ export function LoansPage() {
                   type="button"
                   disabled={busy}
                   onClick={() => setRechazarLoan(row)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-error/30 bg-error/10 px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error/20 disabled:opacity-60"
+                  className="inline-flex items-center gap-1 rounded-lg border border-error bg-error-soft px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error-soft disabled:opacity-60"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden />
                   Rechazar
@@ -353,7 +353,7 @@ export function LoansPage() {
                 type="button"
                 disabled={busy}
                 onClick={() => setAnularId(row.id)}
-                className="inline-flex items-center gap-1 rounded-lg border border-error/30 bg-error/10 px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error/20 disabled:opacity-60"
+                className="inline-flex items-center gap-1 rounded-lg border border-error bg-error-soft px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error-soft disabled:opacity-60"
                 title="Anular préstamo"
               >
                 <Ban className="h-3.5 w-3.5" aria-hidden />
@@ -492,7 +492,7 @@ export function LoansPage() {
       >
         <form onSubmit={handleCreate} className="space-y-4">
           {createError && (
-            <div className="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error">
+            <div className="rounded-lg border border-error bg-error-soft p-3 text-sm text-error">
               {createError}
             </div>
           )}

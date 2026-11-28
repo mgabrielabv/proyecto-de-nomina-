@@ -85,7 +85,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
             exit={{ opacity: 0, y: -2, height: 0 }}
             className="overflow-hidden"
           >
-            <span className={cn('inline-flex items-center rounded-md border border-warning/35 bg-warning-soft px-2 py-0.5 text-[11px] font-medium text-warning')}>
+            <span className={cn('inline-flex items-center rounded-md border border-warning bg-warning-soft px-2 py-0.5 text-[11px] font-medium text-warning')}>
               Bloq Mayús activado
             </span>
           </motion.div>

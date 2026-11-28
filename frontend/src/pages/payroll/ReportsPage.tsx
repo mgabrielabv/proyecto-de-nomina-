@@ -305,7 +305,7 @@ export function ReportsPage() {
 
   return (
     <div className="space-y-6" data-reporte-general>
-      <div className="print-only hidden rounded-xl border border-border/60 bg-surface-soft p-4 text-sm">
+      <div className="print-only hidden rounded-xl border border-border bg-surface-soft p-4 text-sm">
         <p className="text-xs uppercase tracking-wide text-text-muted">Reportes de nómina</p>
         <p className="mt-1 font-semibold text-text">Resumen final de todos los períodos emitidos</p>
       </div>
@@ -349,8 +349,8 @@ export function ReportsPage() {
       </section>
 
       {conceptos.length > 0 && (
-        <section className="reporte-tabla-scroll overflow-hidden rounded-xl border border-border/60 bg-surface-soft">
-          <header className="border-b border-border/60 px-4 py-3">
+        <section className="reporte-tabla-scroll overflow-hidden rounded-xl border border-border bg-surface-soft">
+          <header className="border-b border-border px-4 py-3">
             <h2 className="text-sm font-semibold text-text">Desglose por concepto</h2>
             <p className="mt-0.5 text-xs text-text-muted">Suma de todos los períodos emitidos.</p>
           </header>
@@ -367,7 +367,7 @@ export function ReportsPage() {
               </thead>
               <tbody>
                 {conceptos.map((concepto) => (
-                  <tr key={concepto.clave} className="border-t border-border/40">
+                  <tr key={concepto.clave} className="border-t border-border">
                     <td className="num px-4 py-2 text-text-secondary">{concepto.codigo}</td>
                     <td className="px-4 py-2 text-text">{concepto.nombre_concepto}</td>
                     <td className="px-4 py-2 text-xs text-text-muted">

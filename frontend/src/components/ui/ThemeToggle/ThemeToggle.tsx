@@ -31,7 +31,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       aria-label={isDark ? 'Activar modo claro' : 'Activar modo oscuro'}
       aria-pressed={isDark}
       className={cn(
-        'grid h-10 w-10 place-items-center rounded-full border border-border bg-surface/70 text-text-secondary shadow-sm backdrop-blur-md transition-colors duration-base hover:border-border-strong hover:text-text',
+        'grid h-10 w-10 place-items-center rounded-full border border-border bg-surface text-text-secondary shadow-sm transition-colors duration-base hover:border-border-strong hover:text-text',
         className,
       )}
     >

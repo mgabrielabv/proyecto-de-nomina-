@@ -241,7 +241,7 @@ export function PermissionsPage() {
           title="Asignación de Permisos"
           description="Acceso restringido a administradores del sistema."
         />
-        <div className="rounded-2xl border border-error/30 bg-error/10 p-8 text-center sm:p-12">
+        <div className="rounded-2xl border border-error bg-error-soft p-8 text-center sm:p-12">
           <ShieldAlert className="mx-auto h-12 w-12 text-error" />
           <h2 className="mt-4 text-xl font-bold text-text">Acceso Restringido</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-text-secondary leading-relaxed">
@@ -327,7 +327,7 @@ export function PermissionsPage() {
         {/* Barra de estado y contador de métodos asignados */}
         <motion.div
           variants={fadeUpItem}
-          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface/80 px-5 py-3.5 backdrop-blur-sm"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface px-5 py-3.5"
         >
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-sm font-medium text-text-secondary">
@@ -391,10 +391,10 @@ export function PermissionsPage() {
               <motion.section
                 key={subsistema}
                 variants={fadeUpItem}
-                className="space-y-4 rounded-2xl border border-border bg-surface/50 p-5"
+                className="space-y-4 rounded-2xl border border-border bg-surface p-5"
               >
                 {/* Cabecera del subsistema */}
-                <div className="flex items-center justify-between border-b border-border/60 pb-3">
+                <div className="flex items-center justify-between border-b border-border pb-3">
                   <div className="flex items-center gap-2.5">
                     <Layers className="h-5 w-5 text-accent" />
                     <h3 className="text-lg font-bold tracking-tight text-text">
@@ -414,10 +414,10 @@ export function PermissionsPage() {
                     return (
                       <div
                         key={clase}
-                        className="rounded-xl border border-border/80 bg-surface-soft/80 overflow-hidden"
+                        className="rounded-xl border border-border bg-surface-soft overflow-hidden"
                       >
                         {/* Cabecera de la Clase */}
-                        <div className="flex items-center justify-between border-b border-border/60 bg-surface-soft px-4 py-3">
+                        <div className="flex items-center justify-between border-b border-border bg-surface-soft px-4 py-3">
                           <div className="flex items-center gap-2">
                             <span className="font-mono text-sm font-semibold text-text">
                               Clase {clase}
@@ -439,7 +439,7 @@ export function PermissionsPage() {
                                 key={metodo.id}
                                 className={cn(
                                   'flex flex-col gap-3 p-4 transition-colors duration-150 sm:flex-row sm:items-center sm:justify-between',
-                                  metodo.asignado ? 'bg-surface-soft/40' : 'bg-transparent',
+                                  metodo.asignado ? 'bg-surface-soft' : 'bg-transparent',
                                 )}
                               >
                                 {/* Info del método */}
@@ -531,7 +531,7 @@ export function PermissionsPage() {
               Cancelar
             </button>
             <Button
-              className="border-error/40 bg-error text-white hover:bg-error/90"
+              className="border-error bg-error text-white hover:bg-error"
               state={pendingRevokeMethod && busyIds.has(pendingRevokeMethod.id) ? 'loading' : 'idle'}
               onClick={executeRevoke}
             >
@@ -548,7 +548,7 @@ export function PermissionsPage() {
           </p>
 
           {isEditingOwnProfile && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-warning/35 bg-warning-soft p-3 text-xs text-warning">
+            <div className="flex items-start gap-2.5 rounded-xl border border-warning bg-warning-soft p-3 text-xs text-warning">
               <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
               <span>
                 <strong>Atención:</strong> Este perfil forma parte de tu sesión actual. Si revocas este permiso, tus próximas operaciones que requieran este método serán rechazadas con error 403.

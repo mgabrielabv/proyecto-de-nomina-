@@ -460,7 +460,7 @@ export function OptionsPage() {
                 disabled={busy || row.protegida}
                 onClick={() => setOpcionDesactivar(row)}
                 title={row.protegida ? 'Esta opción es protegida y no se puede desactivar' : undefined}
-                className="inline-flex items-center gap-1 rounded-lg border border-error/30 bg-error/10 px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error/20 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-lg border border-error bg-error-soft px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error-soft disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <PowerOff className="h-3.5 w-3.5" />
                 Desactivar
@@ -470,7 +470,7 @@ export function OptionsPage() {
                 type="button"
                 disabled={busy}
                 onClick={() => void ejecutarCambioEstado(row, true)}
-                className="inline-flex items-center gap-1 rounded-lg border border-success/30 bg-success/10 px-2.5 py-1 text-xs font-medium text-success transition hover:bg-success/20 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-lg border border-success bg-success-soft px-2.5 py-1 text-xs font-medium text-success transition hover:bg-success-soft disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Power className="h-3.5 w-3.5" />
                 Activar
@@ -486,7 +486,7 @@ export function OptionsPage() {
     return (
       <div className="space-y-6">
         <PageHeader title="Opciones de menú" description="Acceso restringido." />
-        <div className="rounded-2xl border border-error/30 bg-error/10 p-8 text-center sm:p-12">
+        <div className="rounded-2xl border border-error bg-error-soft p-8 text-center sm:p-12">
           <ShieldAlert className="mx-auto h-12 w-12 text-error" />
           <h2 className="mt-4 text-xl font-bold text-text">Acceso Restringido</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
@@ -521,7 +521,7 @@ export function OptionsPage() {
       />
 
       {/* Aviso transversal */}
-      <div className="flex items-start gap-2.5 rounded-xl border border-warning/35 bg-warning-soft p-4 text-xs leading-relaxed text-warning">
+      <div className="flex items-start gap-2.5 rounded-xl border border-warning bg-warning-soft p-4 text-xs leading-relaxed text-warning">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
           <strong>Ocultar una opción no quita el permiso del método:</strong> la visibilidad del menú
@@ -573,9 +573,9 @@ export function OptionsPage() {
               <motion.section
                 key={subsistema}
                 variants={fadeUpItem}
-                className="space-y-3 rounded-2xl border border-border bg-surface/50 p-4"
+                className="space-y-3 rounded-2xl border border-border bg-surface p-4"
               >
-                <div className="flex items-center gap-2.5 border-b border-border/60 pb-3">
+                <div className="flex items-center gap-2.5 border-b border-border pb-3">
                   <Layers className="h-4 w-4 text-accent" />
                   <h3 className="text-sm font-bold uppercase tracking-wider text-text">
                     {subsistema}
@@ -652,7 +652,7 @@ export function OptionsPage() {
               </div>
             ) : (
               <div className="space-y-5">
-                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface/80 px-5 py-3.5">
+                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface px-5 py-3.5">
                   <span className="text-sm font-medium text-text-secondary">
                     Perfil activo configurando:
                   </span>
@@ -679,9 +679,9 @@ export function OptionsPage() {
                 ).map(([subsistema, lista]) => (
                   <div
                     key={subsistema}
-                    className="space-y-3 rounded-2xl border border-border bg-surface/50 p-4"
+                    className="space-y-3 rounded-2xl border border-border bg-surface p-4"
                   >
-                    <div className="flex items-center gap-2.5 border-b border-border/60 pb-3">
+                    <div className="flex items-center gap-2.5 border-b border-border pb-3">
                       <Layers className="h-4 w-4 text-accent" />
                       <h3 className="text-sm font-bold uppercase tracking-wider text-text">
                         {subsistema}
@@ -702,8 +702,8 @@ export function OptionsPage() {
                               className={cn(
                                 'rounded-xl border px-4 py-3 transition-colors',
                                 opcion.asignado
-                                  ? 'border-accent/30 bg-accent/5'
-                                  : 'border-border/80 bg-surface-soft/60',
+                                  ? 'border-accent bg-surface-soft'
+                                  : 'border-border bg-surface-soft',
                               )}
                             >
                               <Checkbox
@@ -851,7 +851,7 @@ export function OptionsPage() {
             </button>
             <Button
               state={busyOpcionId === opcionDesactivar?.id ? 'loading' : 'idle'}
-              className="border-error/40 bg-error text-white hover:bg-error/90"
+              className="border-error bg-error text-white hover:bg-error"
               onClick={() => {
                 if (opcionDesactivar) void ejecutarCambioEstado(opcionDesactivar, false);
               }}
@@ -863,7 +863,7 @@ export function OptionsPage() {
       >
         <div className="space-y-3">
           {(opcionDesactivar?.perfiles ?? 0) > 0 && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-warning/35 bg-warning-soft p-3 text-xs text-warning">
+            <div className="flex items-start gap-2.5 rounded-xl border border-warning bg-warning-soft p-3 text-xs text-warning">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
                 <strong>{opcionDesactivar?.perfiles}</strong>{' '}

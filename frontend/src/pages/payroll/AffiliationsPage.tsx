@@ -215,7 +215,7 @@ export function AffiliationsPage() {
           <button
             type="button"
             onClick={() => setBajaId(row.id)}
-            className="inline-flex items-center gap-1 rounded-lg border border-error/30 bg-error/10 px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error/20"
+            className="inline-flex items-center gap-1 rounded-lg border border-error bg-error-soft px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error-soft"
           >
             <UserX className="h-3.5 w-3.5" />
             Dar de baja
@@ -312,7 +312,7 @@ export function AffiliationsPage() {
       >
         <form onSubmit={handleRegister} className="space-y-4">
           {createError && (
-            <div className="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error">
+            <div className="rounded-lg border border-error bg-error-soft p-3 text-sm text-error">
               {createError}
             </div>
           )}

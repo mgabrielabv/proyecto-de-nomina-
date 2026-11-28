@@ -78,7 +78,7 @@ export function UserDashboard() {
               </header>
               <ul className="space-y-3.5">
                 {announcements.slice(0, 3).map((item) => (
-                  <li key={item.id} className="rounded-xl border border-border bg-surface-soft/70 p-3.5">
+                  <li key={item.id} className="rounded-xl border border-border bg-surface-soft p-3.5">
                     <p className="text-sm font-medium text-text">{item.title}</p>
                     <p className="mt-0.5 text-xs text-text-muted">
                       {formatDateShort(item.date)} • {item.tag}

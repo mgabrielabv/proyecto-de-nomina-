@@ -192,7 +192,7 @@ export function AdminRequests() {
       >
         {selected && (
           <div className="space-y-5">
-            <div className="rounded-xl border border-border bg-surface-soft/70 p-4">
+            <div className="rounded-xl border border-border bg-surface-soft p-4">
               <p className="text-sm font-semibold text-text">{employeeName(selected.employeeId)}</p>
               <p className="mt-1 text-xs text-text-muted">
                 {REQUEST_TYPE_LABEL[selected.type]} • {selected.days} días

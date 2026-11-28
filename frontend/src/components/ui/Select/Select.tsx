@@ -19,12 +19,14 @@ export interface SelectProps {
   placeholder?: string;
   disabled?: boolean;
   className?: string;
+  /** Control de una sola línea para barras de filtro (sin etiqueta flotante interna). */
+  compact?: boolean;
 }
 
 const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export function Select(props: SelectProps) {
-  const { name, label, value, options, onChange, error, placeholder = 'Selecciona una opción', disabled, className } = props;
+  const { name, label, value, options, onChange, error, placeholder = 'Selecciona una opción', disabled, className, compact = false } = props;
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -139,27 +141,37 @@ export function Select(props: SelectProps) {
         onKeyDown={handleKeyDown}
         whileTap={{ scale: 0.995 }}
         className={cn(
-          'flex h-14 w-full items-center justify-between gap-3 rounded-input border bg-surface-soft px-4 text-left transition-all duration-200',
+          'flex w-full items-center justify-between gap-3 rounded-input border text-left transition-all duration-200',
+          compact ? 'h-10 bg-surface px-3' : 'h-14 bg-surface-soft px-4',
           'focus-within:-translate-y-px focus-within:border-accent focus-within:shadow-input-focus focus-visible:outline-none',
           open && '-translate-y-px border-accent shadow-input-focus',
           error ? 'border-error' : open ? 'border-accent' : 'border-border',
           disabled && 'cursor-default opacity-60',
         )}
       >
-        <span className="flex min-w-0 flex-col items-start gap-0.5">
-          <span
-            id={labelId}
-            className={cn(
-              'text-[11px] font-medium uppercase tracking-wider transition-colors duration-200',
-              selected || open ? 'text-text-secondary' : 'text-text-muted',
-            )}
-          >
-            {label}
+        {compact ? (
+          <>
+            <span id={labelId} className="sr-only">{label}</span>
+            <span className={cn('truncate text-sm', selected ? 'text-text' : 'text-text-muted')}>
+              {selected?.label ?? placeholder}
+            </span>
+          </>
+        ) : (
+          <span className="flex min-w-0 flex-col items-start gap-0.5">
+            <span
+              id={labelId}
+              className={cn(
+                'text-[11px] font-medium uppercase tracking-wider transition-colors duration-200',
+                selected || open ? 'text-text-secondary' : 'text-text-muted',
+              )}
+            >
+              {label}
+            </span>
+            <span className={cn('truncate text-[15px]', selected ? 'text-text' : 'text-text-muted')}>
+              {selected?.label ?? placeholder}
+            </span>
           </span>
-          <span className={cn('truncate text-[15px]', selected ? 'text-text' : 'text-text-muted')}>
-            {selected?.label ?? placeholder}
-          </span>
-        </span>
+        )}
         <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.15 }} className="text-text-muted">
           <ChevronDown className="h-4 w-4" aria-hidden />
         </motion.span>

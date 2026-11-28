@@ -296,7 +296,7 @@ export function MyReceiptsPage() {
               <h4 className="text-xs font-semibold uppercase tracking-wider text-success">
                 Asignaciones (Ingresos)
               </h4>
-              <div className="rounded-xl border border-border/70 overflow-hidden">
+              <div className="rounded-xl border border-border overflow-hidden">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-surface-soft text-text-muted">
                     <tr>
@@ -338,7 +338,7 @@ export function MyReceiptsPage() {
               <h4 className="text-xs font-semibold uppercase tracking-wider text-error">
                 Deducciones y Retenciones
               </h4>
-              <div className="rounded-xl border border-border/70 overflow-hidden">
+              <div className="rounded-xl border border-border overflow-hidden">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-surface-soft text-text-muted">
                     <tr>
@@ -383,7 +383,7 @@ export function MyReceiptsPage() {
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-accent">
                   Aportes Patronales (Informativo de Ley)
                 </h4>
-                <div className="rounded-xl border border-border/70 overflow-hidden">
+                <div className="rounded-xl border border-border overflow-hidden">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-surface-soft text-text-muted">
                       <tr>

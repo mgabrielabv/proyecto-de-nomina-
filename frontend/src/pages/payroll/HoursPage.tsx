@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Trash2, Filter } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { staggerContainer, fadeUpItem } from '../../animations/variants';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Button } from '../../components/ui/Button';
@@ -232,7 +232,7 @@ export function HoursPage() {
         <button
           type="button"
           onClick={() => setDeleteId(row.id)}
-          className="inline-flex items-center gap-1 rounded-lg border border-error/30 bg-error/10 px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error/20"
+          className="inline-flex items-center gap-1 rounded-lg border border-error bg-error-soft px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error-soft"
           title="Eliminar registro"
         >
           <Trash2 className="h-3.5 w-3.5" />
@@ -271,25 +271,17 @@ export function HoursPage() {
         animate="show"
         className="space-y-5"
       >
-        <motion.div
-          variants={fadeUpItem}
-          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface-soft p-4"
-        >
-          <div className="flex flex-wrap items-center gap-3">
-            <Filter className="h-4 w-4 text-text-muted" />
-            <span className="text-sm font-medium text-text">Período a consultar:</span>
-          </div>
-
-          <div className="w-full max-w-md">
-            <Select
-              name="selectedPeriod"
-              label="Período a consultar"
-              value={selectedPeriodId}
-              onChange={(val) => setSelectedPeriodId(val)}
-              options={periodOptions}
-              placeholder="Seleccionar período"
-            />
-          </div>
+        <motion.div variants={fadeUpItem} className="w-full max-w-md space-y-1.5">
+          <span className="block text-xs text-text-secondary">Período a consultar</span>
+          <Select
+            name="selectedPeriod"
+            label="Período a consultar"
+            value={selectedPeriodId}
+            onChange={(val) => setSelectedPeriodId(val)}
+            options={periodOptions}
+            placeholder="Seleccionar período"
+            compact
+          />
         </motion.div>
 
 
@@ -334,7 +326,7 @@ export function HoursPage() {
       >
         <form onSubmit={handleRegister} className="space-y-4">
           {createError && (
-            <div className="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error">
+            <div className="rounded-lg border border-error bg-error-soft p-3 text-sm text-error">
               {createError}
             </div>
           )}

@@ -62,7 +62,7 @@ export function Modal({ open, title, description, onClose, children, footer, siz
             initial={reduce ? false : 'hidden'}
             animate={reduce ? undefined : 'show'}
             exit={reduce ? undefined : 'exit'}
-            className="absolute inset-0 cursor-default bg-text/25 backdrop-blur-sm"
+            className="absolute inset-0 cursor-default bg-black/50"
           />
           <motion.div
             ref={panelRef}

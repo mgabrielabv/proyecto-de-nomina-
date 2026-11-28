@@ -338,7 +338,7 @@ export function AdminRegistration() {
         <Card padding="lg" className="space-y-7">
           {done ? (
             <motion.div variants={fadeUpItem} className="flex flex-col items-center gap-4 py-10 text-center">
-              <span className="grid h-16 w-16 place-items-center rounded-full border border-success/30 bg-success-soft text-success">
+              <span className="grid h-16 w-16 place-items-center rounded-full border border-success bg-success-soft text-success">
                 <CheckCircle2 className="h-8 w-8" aria-hidden />
               </span>
               <div>
@@ -545,7 +545,7 @@ export function AdminRegistration() {
                 )}
 
                 {step === 3 && (
-                  <dl className="grid grid-cols-1 gap-x-8 gap-y-4 rounded-xl border border-border bg-surface-soft/70 p-5 sm:grid-cols-2">
+                  <dl className="grid grid-cols-1 gap-x-8 gap-y-4 rounded-xl border border-border bg-surface-soft p-5 sm:grid-cols-2">
                     {summaryRows.map(([label, value]) => (
                       <div key={label} className="min-w-0">
                         <dt className="text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</dt>

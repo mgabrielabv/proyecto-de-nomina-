@@ -151,7 +151,7 @@ export function AdminDepartments() {
                   <button
                     type="button"
                     onClick={() => openDept(item)}
-                    className="flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface-soft/70 px-4 py-3 text-left transition-colors duration-200 hover:border-border-strong"
+                    className="flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface-soft px-4 py-3 text-left transition-colors duration-200 hover:border-border-strong"
                   >
                     <span className="flex min-w-0 items-center gap-3">
                       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border bg-surface text-text-secondary">
@@ -206,7 +206,7 @@ export function AdminDepartments() {
                   <button
                     type="button"
                     onClick={() => openPos(item)}
-                    className="flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface-soft/70 px-4 py-3 text-left transition-colors duration-200 hover:border-border-strong"
+                    className="flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface-soft px-4 py-3 text-left transition-colors duration-200 hover:border-border-strong"
                   >
                     <span className="min-w-0 truncate text-sm font-medium text-text">{item.title}</span>
                     <span className="shrink-0 rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] text-text-muted">

@@ -147,7 +147,7 @@ export function UserPayroll() {
       <Drawer open={selected !== null} title="Desglose del recibo" onClose={() => setSelected(null)} width="420px">
         {selected && (
           <div className="space-y-5">
-            <div className="rounded-xl border border-border bg-surface-soft/70 p-4">
+            <div className="rounded-xl border border-border bg-surface-soft p-4">
               <p className="text-sm font-semibold capitalize text-text">{selected.periodLabel}</p>
               <p className="mt-1 text-xs text-text-muted">
                 {selected.periodType === 'mensual' ? 'Período mensual' : 'Período quincenal'}
@@ -172,7 +172,7 @@ export function UserPayroll() {
                 <dt className="text-text-secondary">Total deducciones</dt>
                 <dd className="tabular-nums font-medium text-text">−{formatCurrencyPrecise(selected.totalDeductions)}</dd>
               </div>
-              <div className="flex items-center justify-between gap-4 rounded-xl border border-success/30 bg-success-soft px-4 py-3">
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-success bg-success-soft px-4 py-3">
                 <dt className="font-medium text-success">Neto a percibir</dt>
                 <dd className="tabular-nums font-semibold text-success">{formatCurrencyPrecise(selected.netPay)}</dd>
               </div>

@@ -7,9 +7,9 @@ import { useLowEndDevice } from '../../../hooks';
 import { cn } from '../../../utils';
 
 const toneClasses: Record<ToastTone, string> = {
-  success: 'border-success/30 bg-success-soft text-success',
-  error: 'border-error/30 bg-error-soft text-error',
-  warning: 'border-warning/35 bg-warning-soft text-warning',
+  success: 'border-success bg-success-soft text-success',
+  error: 'border-error bg-error-soft text-error',
+  warning: 'border-warning bg-warning-soft text-warning',
   info: 'border-border bg-surface text-text-secondary',
 };
 
@@ -104,7 +104,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: str
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) resume();
       }}
       className={cn(
-        'pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-xl border px-4 py-3 shadow-popover backdrop-blur-xl',
+        'pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-xl border border-border bg-surface-raised px-4 py-3 shadow-popover',
         toneClasses[toast.tone],
       )}
     >
@@ -115,13 +115,13 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: str
           type="button"
           onClick={() => onDismiss(toast.id)}
           aria-label="Descartar aviso"
-          className="-mr-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors duration-200 hover:bg-surface-soft/70"
+          className="-mr-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors duration-200 hover:bg-surface-soft"
         >
           <X className="h-4 w-4" aria-hidden />
         </button>
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-current/10">
-        <div ref={barRef} className="h-full origin-left bg-current/50" style={{ transform: 'scaleX(1)' }} />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-border">
+        <div ref={barRef} className="h-full origin-left bg-current" style={{ transform: 'scaleX(1)' }} />
       </div>
     </motion.div>
   );

@@ -21,7 +21,7 @@ export function AsyncError({ message, onRetry, retrying, className }: AsyncError
     <div
       role="alert"
       className={cn(
-        'rounded-2xl border border-error/30 bg-error/10 p-6 text-center sm:p-8',
+        'rounded-2xl border border-error bg-error-soft p-6 text-center sm:p-8',
         className,
       )}
     >

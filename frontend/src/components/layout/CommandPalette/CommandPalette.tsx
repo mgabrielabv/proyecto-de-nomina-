@@ -155,7 +155,7 @@ export function CommandPalette() {
           transition={{ duration: simple ? DURATION.instant : DURATION.fast }}
         >
           <div
-            className="absolute inset-0 bg-text/25 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/50"
             onClick={() => setOpen(false)}
             aria-hidden
           />

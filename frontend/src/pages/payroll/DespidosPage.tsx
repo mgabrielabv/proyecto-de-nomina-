@@ -126,7 +126,7 @@ export function DespidosPage() {
     return (
       <div className="space-y-6">
         <PageHeader title="Despidos" description="Acceso restringido." />
-        <div className="rounded-2xl border border-error/30 bg-error/10 p-8 text-center sm:p-12">
+        <div className="rounded-2xl border border-error bg-error-soft p-8 text-center sm:p-12">
           <ShieldAlert className="mx-auto h-12 w-12 text-error" />
           <h2 className="mt-4 text-xl font-bold text-text">Acceso Restringido</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-text-secondary">

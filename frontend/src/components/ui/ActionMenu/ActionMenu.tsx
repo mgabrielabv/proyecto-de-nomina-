@@ -73,7 +73,7 @@ export function ActionMenu({ items, label = 'Acciones', align = 'right' }: Actio
                   'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors duration-150',
                   'hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                   'disabled:cursor-not-allowed disabled:opacity-50',
-                  item.danger ? 'text-danger hover:bg-danger/10' : 'text-text',
+                  item.danger ? 'text-danger hover:bg-error-soft' : 'text-text',
                 )}
               >
                 {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />}

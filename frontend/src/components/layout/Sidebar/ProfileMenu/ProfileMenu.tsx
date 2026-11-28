@@ -1,4 +1,5 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, ChevronRight, LogOut, Settings } from 'lucide-react';
@@ -27,8 +28,22 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
   const setActiveProfile = useSessionStore((state) => state.setActiveProfile);
   const clearSession = useSessionStore((state) => state.clearSession);
   const [open, setOpen] = useState(false);
+  const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
   const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   useClickOutside(menuRef, () => setOpen(false), open);
+
+  const toggleMenu = () => {
+    if (!open && triggerRef.current) {
+      const rect = triggerRef.current.getBoundingClientRect();
+      const width = 288;
+      const bottom = Math.max(12, window.innerHeight - rect.bottom);
+      const left = Math.max(8, Math.min(rect.right + 12, window.innerWidth - width - 8));
+      const maxHeight = Math.max(160, window.innerHeight - bottom - 12);
+      setMenuStyle({ position: 'fixed', left, bottom, width, maxHeight });
+    }
+    setOpen((current) => !current);
+  };
 
   const canSwitch = user.profiles.length > 1;
 
@@ -63,8 +78,11 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
 
   const trigger = (
     <button
+      ref={triggerRef}
       type="button"
-      onClick={() => setOpen((current) => !current)}
+      onClick={toggleMenu}
+      onMouseDown={(event) => event.stopPropagation()}
+      onTouchStart={(event) => event.stopPropagation()}
       aria-expanded={open}
       aria-haspopup="menu"
       aria-label={rail ? 'Perfil y sesión' : undefined}
@@ -103,19 +121,18 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
         trigger
       )}
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
+      {createPortal(
+        <AnimatePresence>
+          {open && (
+            <motion.div
             role="menu"
             aria-label="Perfil y sesión"
             variants={menuVariants}
             initial={reduce || lowEnd ? false : 'hidden'}
             animate={reduce || lowEnd ? undefined : 'show'}
             exit={reduce || lowEnd ? undefined : 'exit'}
-            className={cn(
-              'absolute z-50 overflow-hidden rounded-xl border border-border bg-surface-raised p-1.5 shadow-popover',
-              rail ? 'bottom-0 left-full ml-3 w-64' : 'bottom-[calc(100%+6px)] left-3 right-3',
-            )}
+            style={menuStyle}
+            className="z-[60] overflow-y-auto rounded-xl border border-border bg-surface-raised p-1.5 shadow-popover"
           >
             <div className="px-2.5 py-1.5">
               <p className="truncate text-sm font-semibold text-text">{user.name}</p>
@@ -186,9 +203,11 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
               <LogOut className="h-4 w-4" aria-hidden />
               Cerrar sesión
             </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </div>
   );
 }

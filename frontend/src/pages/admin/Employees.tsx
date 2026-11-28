@@ -230,7 +230,7 @@ export function AdminEmployees() {
                   type="button"
                   disabled={busy}
                   onClick={() => setConfirmRemove(selected)}
-                  className="h-11 flex-1 rounded-button border border-error/30 bg-error-soft text-sm font-medium text-error transition-colors duration-200 hover:border-error disabled:cursor-default disabled:opacity-60"
+                  className="h-11 flex-1 rounded-button border border-error bg-error-soft text-sm font-medium text-error transition-colors duration-200 hover:border-error disabled:cursor-default disabled:opacity-60"
                 >
                   Eliminar
                 </button>

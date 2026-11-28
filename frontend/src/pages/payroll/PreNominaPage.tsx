@@ -477,7 +477,7 @@ export function PreNominaPage() {
     return (
       <div className="space-y-6">
         <PageHeader title="Pre-nómina" description="Acceso restringido." />
-        <div className="rounded-2xl border border-error/30 bg-error/10 p-8 text-center sm:p-12">
+        <div className="rounded-2xl border border-error bg-error-soft p-8 text-center sm:p-12">
           <ShieldAlert className="mx-auto h-12 w-12 text-error" />
           <h2 className="mt-4 text-xl font-bold text-text">Acceso Restringido</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
@@ -545,7 +545,7 @@ export function PreNominaPage() {
             type="button"
             onClick={() => removeLinea(reciboId, linea.id)}
             title="Quitar línea editable"
-            className="h-8 w-8 shrink-0 rounded-md border border-error/30 bg-error/10 text-error flex items-center justify-center hover:bg-error/20"
+            className="h-8 w-8 shrink-0 rounded-md border border-error bg-error-soft text-error flex items-center justify-center hover:bg-error-soft"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -563,7 +563,7 @@ export function PreNominaPage() {
     }));
 
     return (
-      <div className="mt-3 rounded-xl border border-border/60 bg-surface-soft p-3">
+      <div className="mt-3 rounded-xl border border-border bg-surface-soft p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Plus className="h-3.5 w-3.5 text-accent" />
@@ -724,13 +724,13 @@ export function PreNominaPage() {
     }
     if (periodsError) {
       return (
-        <div className="rounded-lg border border-error/30 bg-error/10 p-4 text-sm text-error">
+        <div className="rounded-lg border border-error bg-error-soft p-4 text-sm text-error">
           {periodsError}
         </div>
       );
     }
     if (periods.length === 0) {
-      return <div className="rounded-xl border border-border/60 bg-surface-soft p-8 text-center text-sm text-text-secondary">No hay períodos registrados.</div>;
+      return <div className="rounded-xl border border-border bg-surface-soft p-8 text-center text-sm text-text-secondary">No hay períodos registrados.</div>;
     }
 
     return (
@@ -789,13 +789,13 @@ export function PreNominaPage() {
         {periodoHeader()}
 
         {error && (
-          <div className="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error">
+          <div className="rounded-lg border border-error bg-error-soft p-3 text-sm text-error">
             {error}
           </div>
         )}
 
         {regenOffer && (
-          <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
+          <div className="rounded-lg border border-warning bg-warning-soft p-3 text-sm text-warning">
             {regenOffer.message}
             <div className="mt-2 flex gap-2">
               <button
@@ -848,7 +848,7 @@ export function PreNominaPage() {
               type="button"
               disabled={actionBusy || detailLoading}
               onClick={() => setDeleteTarget({ id: detalle.preNomina.id, periodoId: detalle.preNomina.periodoId })}
-              className="h-11 rounded-button border border-error/40 bg-error/10 px-4 text-sm font-medium text-error hover:bg-error/20 disabled:opacity-50"
+              className="h-11 rounded-button border border-error bg-error-soft px-4 text-sm font-medium text-error hover:bg-error-soft disabled:opacity-50"
             >
               <Trash2 className="mr-1.5 h-4 w-4" />
               Eliminar borrador
@@ -908,7 +908,7 @@ export function PreNominaPage() {
               )}
             </div>
             {error && (
-              <div className="mb-3 rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error">
+              <div className="mb-3 rounded-lg border border-error bg-error-soft p-3 text-sm text-error">
                 {error}
               </div>
             )}

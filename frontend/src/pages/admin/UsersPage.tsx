@@ -328,7 +328,7 @@ export function UsersPage() {
     return (
       <div className="space-y-6">
         <PageHeader title="Usuarios" description="Acceso restringido." />
-        <div className="rounded-2xl border border-error/30 bg-error/10 p-8 text-center sm:p-12">
+        <div className="rounded-2xl border border-error bg-error-soft p-8 text-center sm:p-12">
           <ShieldAlert className="mx-auto h-12 w-12 text-error" />
           <h2 className="mt-4 text-xl font-bold text-text">Acceso Restringido</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
@@ -468,7 +468,7 @@ export function UsersPage() {
                 return (
                   <div
                     key={perfil.id}
-                    className="rounded-xl border border-border/80 bg-surface-soft/60 px-4 py-3"
+                    className="rounded-xl border border-border bg-surface-soft px-4 py-3"
                   >
                     <Checkbox
                       name={`perfil-${perfil.id}`}
@@ -491,7 +491,7 @@ export function UsersPage() {
               .map((p) => (
                 <div
                   key={p.id}
-                  className="rounded-xl border border-border/80 bg-surface-soft/60 px-4 py-3"
+                  className="rounded-xl border border-border bg-surface-soft px-4 py-3"
                 >
                   <Checkbox
                     name={`perfil-extra-${p.id}`}
@@ -558,7 +558,7 @@ export function UsersPage() {
           </div>
 
           {quitandoPerfilPropio && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-warning/35 bg-warning-soft p-3 text-xs text-warning">
+            <div className="flex items-start gap-2.5 rounded-xl border border-warning bg-warning-soft p-3 text-xs text-warning">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
                 <strong>Atención:</strong> este usuario es tu propia sesión. Si quitas uno de tus

@@ -58,7 +58,7 @@ export function PasswordStrength({ password, showChecklist = true }: PasswordStr
                 const active = index < Math.max(1, score);
                 const fill = score === 0 ? 0 : active ? 1 : 0;
                 return (
-                  <span key={index} className="h-1.5 flex-1 overflow-hidden rounded-full bg-border/70">
+                  <span key={index} className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
                     <motion.span
                       className="block h-full origin-left rounded-full"
                       initial={false}

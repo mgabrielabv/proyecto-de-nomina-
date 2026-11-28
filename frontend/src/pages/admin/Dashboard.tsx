@@ -121,7 +121,7 @@ export function AdminDashboard() {
               </header>
               <ul className="space-y-3">
                 {activity.slice(0, 5).map((item) => (
-                  <li key={item.id} className="rounded-xl border border-border bg-surface-soft/70 p-3.5">
+                  <li key={item.id} className="rounded-xl border border-border bg-surface-soft p-3.5">
                     <p className="text-sm text-text">{item.text}</p>
                     <p className="mt-0.5 text-xs text-text-muted">
                       {formatDateShort(item.date)} • {item.meta}

@@ -90,11 +90,11 @@ export function UserAttendance() {
             </div>
 
             <dl className="grid grid-cols-2 gap-3 text-sm">
-              <div className="rounded-xl border border-border bg-surface-soft/70 p-3">
+              <div className="rounded-xl border border-border bg-surface-soft p-3">
                 <dt className="text-[11px] font-medium uppercase tracking-wider text-text-muted">Entrada</dt>
                 <dd className="mt-1 tabular-nums text-text">{today?.checkIn ?? '—'}</dd>
               </div>
-              <div className="rounded-xl border border-border bg-surface-soft/70 p-3">
+              <div className="rounded-xl border border-border bg-surface-soft p-3">
                 <dt className="text-[11px] font-medium uppercase tracking-wider text-text-muted">Salida</dt>
                 <dd className="mt-1 tabular-nums text-text">{today?.checkOut ?? '—'}</dd>
               </div>

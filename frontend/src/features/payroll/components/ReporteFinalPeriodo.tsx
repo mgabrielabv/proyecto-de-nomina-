@@ -121,7 +121,7 @@ export function ReporteFinalPeriodo({
 
   return (
     <div className="space-y-5" data-reporte-final={imprimible ? '' : undefined}>
-      <div className="print-only hidden rounded-xl border border-border/60 bg-surface-soft p-4 text-sm">
+      <div className="print-only hidden rounded-xl border border-border bg-surface-soft p-4 text-sm">
         <p className="text-xs uppercase tracking-wide text-text-muted">Reporte final de nómina</p>
         <p className="mt-1 font-semibold text-text">
           {periodo?.frecuencia ? FRECUENCIA_LABEL[periodo.frecuencia] ?? periodo.frecuencia : ''} ·{' '}
@@ -136,7 +136,7 @@ export function ReporteFinalPeriodo({
       </div>
 
       {cargando || resumen === null ? (
-        <div className="flex h-20 items-center justify-center rounded-xl border border-border/60 bg-surface-soft text-sm text-text-muted">
+        <div className="flex h-20 items-center justify-center rounded-xl border border-border bg-surface-soft text-sm text-text-muted">
           Calculando totales del período...
         </div>
       ) : (
@@ -189,8 +189,8 @@ export function ReporteFinalPeriodo({
           </motion.div>
 
           {resumen.por_concepto.length > 0 && (
-            <div className="reporte-tabla-scroll overflow-hidden rounded-xl border border-border/60 bg-surface-soft">
-              <div className="border-b border-border/60 px-4 py-3">
+            <div className="reporte-tabla-scroll overflow-hidden rounded-xl border border-border bg-surface-soft">
+              <div className="border-b border-border px-4 py-3">
                 <h3 className="text-sm font-semibold text-text">Desglose por concepto</h3>
                 <p className="mt-0.5 text-xs text-text-muted">
                   El aporte patronal se reporta aparte del neto.
@@ -210,7 +210,7 @@ export function ReporteFinalPeriodo({
                     {resumen.por_concepto.map((linea) => (
                       <tr
                         key={`${linea.codigo}-${linea.tipo_concepto}`}
-                        className="border-t border-border/40"
+                        className="border-t border-border"
                       >
                         <td className="num px-4 py-2 text-text-secondary">{linea.codigo}</td>
                         <td className="px-4 py-2 text-text">{linea.nombre_concepto}</td>
@@ -235,7 +235,7 @@ export function ReporteFinalPeriodo({
           Cargando recibos del período...
         </div>
       ) : recibos.length === 0 ? (
-        <div className="rounded-xl border border-border/60 bg-surface-soft p-6 text-center text-sm text-text-secondary">
+        <div className="rounded-xl border border-border bg-surface-soft p-6 text-center text-sm text-text-secondary">
           {periodo?.estado === 'BORRADOR'
             ? 'El período está en BORRADOR. Procesa la nómina para generar los recibos.'
             : 'No se encontraron recibos generados.'}
