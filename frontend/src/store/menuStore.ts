@@ -18,11 +18,22 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { SecurityService, type MenuOption } from '../features/payroll/services';
-import type { NavGroupId, NavItem, NavSection } from '../constants';
+import {
+  GROUP_META_BY_ID,
+  MENU_GROUP_MAP,
+  NAV_GROUP_META,
+  type NavGroupId,
+  type NavGroupMeta,
+} from '../constants/navGroups';
+import type { NavItem } from '../constants';
 
 export interface DynamicNavOption extends MenuOption {
   path: string;
   icon: LucideIcon;
+}
+
+export interface NavGroup extends NavGroupMeta {
+  items: NavItem[];
 }
 
 // Mapa de opciones de menú a rutas del frontend. El servidor es la fuente de
@@ -64,42 +75,49 @@ const MENU_LABEL_MAP: Record<string, string> = {
   Despidos: 'Despidos',
 };
 
-// Clasificación funcional de las opciones que tienen pantalla. El backend
-// decide qué opciones llegan; este mapa solo decide dónde se muestran.
-const MENU_GROUP_MAP: Record<string, NavGroupId> = {
-  Periodos: 'operacion',
-  Horas: 'operacion',
-  HorasExtras: 'operacion',
-  Novedades: 'operacion',
-  Prestamos: 'finanzas',
-  Conceptos: 'finanzas',
-  Cargos: 'finanzas',
-  Afiliaciones: 'finanzas',
-  PreNomina: 'finanzas',
-  MisRecibos: 'finanzas',
-  Personas: 'personal',
-  Despidos: 'personal',
-  registrar: 'personal',
-  'Registrar personas': 'personal',
-  Registro: 'personal',
-  Reportes: 'reportes',
-  Usuarios: 'accesos',
-  Perfiles: 'accesos',
-  Permisos: 'permisos',
-  Opciones: 'otros',
-};
+/** Agrupa las opciones del perfil en los grupos funcionales del riel. */
+export function buildNavGroups(options: MenuOption[]): NavGroup[] {
+  const byGroup = new Map<NavGroupId, Array<{ item: NavItem; order: number; arrival: number }>>();
+  const ignoradas: string[] = [];
 
-// Etiqueta visible por subsistema; el resto se muestra tal cual.
-const SUBSISTEMA_LABEL: Record<string, string> = {
-  Payroll: 'Nómina',
-  Security: 'Seguridad',
-  Session: 'Sesión',
-};
+  options.forEach((opt, arrival) => {
+    const config = MENU_ROUTE_MAP[opt.nombre];
+    if (!config) {
+      ignoradas.push(opt.nombre);
+      return;
+    }
+    const mapping = MENU_GROUP_MAP[opt.nombre];
+    const group = mapping?.group ?? 'otros';
+    const list = byGroup.get(group) ?? [];
+    list.push({
+      item: {
+        label: MENU_LABEL_MAP[opt.nombre] ?? opt.nombre,
+        path: config.path,
+        icon: config.icon,
+        group,
+      },
+      order: mapping?.order ?? 99,
+      arrival,
+    });
+    byGroup.set(group, list);
+  });
 
-const SUBSISTEMA_PRIORITY: Record<string, number> = {
-  Payroll: 0,
-  Security: 1,
-};
+  if (ignoradas.length > 0) {
+    console.warn(
+      '[menu] Opciones sin ruta en el frontend, se omiten del sidebar:',
+      ignoradas.join(', '),
+    );
+  }
+
+  return NAV_GROUP_META.map((meta) => {
+    const entries = byGroup.get(meta.id);
+    if (!entries || entries.length === 0) return null;
+    const items = [...entries]
+      .sort((a, b) => a.order - b.order || a.arrival - b.arrival)
+      .map(({ item }) => item);
+    return { ...GROUP_META_BY_ID[meta.id], items };
+  }).filter((group): group is NavGroup => group !== null);
+}
 
 // El menú se pide por perfil activo, no por rol: 'Superusuario' y
 // 'Administrador' comparten el rol 'superuser', y 'RRHH'/'GerenteRRHH'
@@ -110,11 +128,11 @@ const SUBSISTEMA_PRIORITY: Record<string, number> = {
 // Caché por perfil: al cambiar de perfil se reutiliza la respuesta ya pedida
 // y solo se vuelve a consultar al servidor cuando el llamador fuerza el
 // refresco (por ejemplo, tras editar una opción en la administración).
-const menuCache = new Map<number, { options: MenuOption[]; sections: NavSection[] }>();
+const menuCache = new Map<number, { options: MenuOption[]; groups: NavGroup[] }>();
 
 interface MenuState {
   options: MenuOption[];
-  sections: NavSection[];
+  groups: NavGroup[];
   perfilId: number | null;
   loading: boolean;
   error: string | null;
@@ -124,7 +142,7 @@ interface MenuState {
 
 export const useMenuStore = create<MenuState>((set) => ({
   options: [],
-  sections: [],
+  groups: [],
   perfilId: null,
   loading: false,
   error: null,
@@ -140,7 +158,7 @@ export const useMenuStore = create<MenuState>((set) => ({
     if (cached && !force) {
       set({
         options: cached.options,
-        sections: cached.sections,
+        groups: cached.groups,
         perfilId,
         loading: false,
         error: null,
@@ -148,66 +166,22 @@ export const useMenuStore = create<MenuState>((set) => ({
       return;
     }
 
-    set({ options: [], sections: [], perfilId, loading: true, error: null });
+    set({ options: [], groups: [], perfilId, loading: true, error: null });
     try {
       const rawOptions = await SecurityService.getMenuOptions(perfilId);
       const options = Array.isArray(rawOptions) ? [...rawOptions] : [];
+      const groups = buildNavGroups(options);
 
-      // Mantener los paneles por subsistema (Nómina, Seguridad) y clasificar
-      // cada opción en su grupo funcional, conservando el orden de llegada:
-      // el backend ya devuelve las opciones filtradas por el perfil activo.
-      // Las opciones sin ruta conocida se omiten (existen en la BD pero no
-      // tienen pantalla en el frontend).
-      const groups = new Map<string, NavItem[]>();
-      const ignoradas: string[] = [];
-
-      options.forEach((opt) => {
-        const config = MENU_ROUTE_MAP[opt.nombre];
-        if (!config) {
-          ignoradas.push(opt.nombre);
-          return;
-        }
-        const subsistema = opt.subsistema || 'Otros';
-        const items = groups.get(subsistema) ?? [];
-        items.push({
-          label: MENU_LABEL_MAP[opt.nombre] ?? opt.nombre,
-          path: config.path,
-          icon: config.icon,
-          group: MENU_GROUP_MAP[opt.nombre] ?? 'otros',
-        });
-        groups.set(subsistema, items);
-      });
-
-      if (ignoradas.length > 0) {
-        console.warn(
-          '[menu] Opciones sin ruta en el frontend, se omiten del sidebar:',
-          ignoradas.join(', '),
-        );
-      }
-
-      const sections: NavSection[] = Array.from(groups.entries())
-        .sort(([first], [second]) => {
-          const firstPriority = SUBSISTEMA_PRIORITY[first] ?? 2;
-          const secondPriority = SUBSISTEMA_PRIORITY[second] ?? 2;
-          return firstPriority - secondPriority;
-        })
-        .map(([sub, items], idx) => ({
-          id: `subsystem-${idx}-${sub.toLowerCase()}`,
-          label: SUBSISTEMA_LABEL[sub] ?? sub,
-          items,
-          roles: ['user', 'rrhh', 'superuser'],
-        }));
-
-      menuCache.set(perfilId, { options, sections });
+      menuCache.set(perfilId, { options, groups });
       set((state) =>
-        state.perfilId === perfilId ? { options, sections, loading: false } : state,
+        state.perfilId === perfilId ? { options, groups, loading: false } : state,
       );
     } catch (err) {
       set((state) =>
         state.perfilId === perfilId
           ? {
               options: [],
-              sections: [],
+              groups: [],
               loading: false,
               error: err instanceof Error ? err.message : 'No se pudo cargar el menú',
             }
@@ -218,6 +192,6 @@ export const useMenuStore = create<MenuState>((set) => ({
 
   clearMenu: () => {
     menuCache.clear();
-    set({ options: [], sections: [], perfilId: null, loading: false, error: null });
+    set({ options: [], groups: [], perfilId: null, loading: false, error: null });
   },
 }));

@@ -8,6 +8,7 @@ export default {
         bg: 'var(--color-bg)',
         surface: 'var(--color-surface)',
         'surface-soft': 'var(--color-surface-soft)',
+        'surface-raised': 'var(--color-surface-raised)',
         border: 'var(--color-border)',
         'border-strong': 'var(--color-border-strong)',
         text: 'var(--color-text)',

@@ -15,9 +15,10 @@ export const DATE_FORMAT_MONTH = 'LLLL yyyy';
 export const CURRENCY = 'EUR';
 export const CURRENCY_LOCALE = 'es-ES';
 
-export const SIDEBAR_WIDTH = 240;
-/** Ancho de la tira de iconos cuando el sidebar está plegado en escritorio. */
-export const SIDEBAR_COLLAPSED_WIDTH = 64;
+/** Riel de iconos, siempre visible en escritorio. */
+export const SIDEBAR_RAIL_WIDTH = 64;
+/** Panel contextual; se anima hasta 0 al plegarlo. */
+export const SIDEBAR_PANEL_WIDTH = 232;
 
 export const TABLE_PAGE_SIZE = 8;
 export const SESSION_DELAY = 700;

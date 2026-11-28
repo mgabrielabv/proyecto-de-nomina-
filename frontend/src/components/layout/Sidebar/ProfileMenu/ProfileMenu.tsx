@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, ChevronRight, LogOut, Settings } from 'lucide-react';
 import { menuVariants } from '../../../../animations/variants';
-import { useClickOutside } from '../../../../hooks';
+import { ROUTES } from '../../../../constants';
+import { useClickOutside, useLowEndDevice } from '../../../../hooks';
 import { useSessionStore } from '../../../../store';
 import type { ProfileRef, SessionUser } from '../../../../types';
 import { cn, getRoleHomePath, profileToRole } from '../../../../utils';
@@ -12,12 +13,16 @@ import { Tooltip } from '../../../ui/Tooltip';
 
 export interface ProfileMenuProps {
   user: SessionUser;
+  /** rail: solo avatar en el riel; panel: bloque ancho al pie del panel. */
+  variant?: 'rail' | 'panel';
+  /** Compatibilidad con la versión anterior del componente. */
   compact?: boolean;
 }
 
-// Footer modular del sidebar: identidad, cambio de perfil y acciones de cuenta.
-export function ProfileMenu({ user, compact = false }: ProfileMenuProps) {
-  const reduce = useReducedMotion();
+export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
+  const rail = variant === 'rail' || (variant === undefined && compact === true);
+  const reduce = useReducedMotion() ?? false;
+  const lowEnd = useLowEndDevice();
   const navigate = useNavigate();
   const setActiveProfile = useSessionStore((state) => state.setActiveProfile);
   const clearSession = useSessionStore((state) => state.clearSession);
@@ -39,21 +44,38 @@ export function ProfileMenu({ user, compact = false }: ProfileMenuProps) {
     navigate('/login', { replace: true });
   };
 
+  const handleMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      setOpen(false);
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const items = Array.from(
+      menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"]') ?? [],
+    );
+    if (items.length === 0) return;
+    event.preventDefault();
+    const index = items.indexOf(document.activeElement as HTMLElement);
+    const next = (index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items[next].focus();
+  };
+
   const trigger = (
     <button
       type="button"
       onClick={() => setOpen((current) => !current)}
       aria-expanded={open}
       aria-haspopup="menu"
-      aria-label={compact ? 'Perfil y sesión' : undefined}
+      aria-label={rail ? 'Perfil y sesión' : undefined}
       className={cn(
-        'flex w-full items-center rounded-xl border border-transparent text-left transition-colors duration-200 hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
-        compact ? 'justify-center px-0 py-2' : 'px-2.5 py-2.5',
+        'flex items-center rounded-xl border border-transparent text-left transition-colors duration-200 hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
+        rail ? 'h-10 w-10 justify-center p-0' : 'w-full px-2.5 py-2.5',
         open && 'bg-surface-soft',
       )}
     >
-      <Avatar name={user.name} size="sm" />
-      {!compact && (
+      <Avatar name={user.name} size="sm" className={rail ? 'h-10 w-10' : undefined} />
+      {!rail && (
         <>
           <div className="ml-3 min-w-0 flex-1 overflow-hidden whitespace-nowrap text-left">
             <p className="truncate text-sm font-semibold text-text">{user.name}</p>
@@ -72,9 +94,9 @@ export function ProfileMenu({ user, compact = false }: ProfileMenuProps) {
   );
 
   return (
-    <div ref={menuRef} className={cn('relative border-t border-border', compact ? 'p-2' : 'p-3')}>
-      {compact ? (
-        <Tooltip content="Perfil y sesión" side="right" delay={150}>
+    <div ref={menuRef} onKeyDown={handleMenuKeyDown} className={cn('relative', rail ? 'p-2' : 'border-t border-border p-3')}>
+      {rail ? (
+        <Tooltip content="Perfil y sesión" side="right" delay={120}>
           {trigger}
         </Tooltip>
       ) : (
@@ -85,15 +107,21 @@ export function ProfileMenu({ user, compact = false }: ProfileMenuProps) {
         {open && (
           <motion.div
             role="menu"
+            aria-label="Perfil y sesión"
             variants={menuVariants}
-            initial={reduce ? false : 'hidden'}
-            animate="show"
-            exit={reduce ? undefined : 'exit'}
+            initial={reduce || lowEnd ? false : 'hidden'}
+            animate={reduce || lowEnd ? undefined : 'show'}
+            exit={reduce || lowEnd ? undefined : 'exit'}
             className={cn(
-              'absolute bottom-[calc(100%+6px)] z-50 overflow-hidden rounded-xl border border-border bg-surface p-1.5 shadow-card',
-              compact ? 'left-2 w-60' : 'left-3 right-3',
+              'absolute z-50 overflow-hidden rounded-xl border border-border bg-surface-raised p-1.5 shadow-card',
+              rail ? 'bottom-0 left-full ml-3 w-64' : 'bottom-[calc(100%+6px)] left-3 right-3',
             )}
           >
+            <div className="px-2.5 py-1.5">
+              <p className="truncate text-sm font-semibold text-text">{user.name}</p>
+              <p className="truncate text-xs text-text-muted">{user.activeProfile.nombre}</p>
+            </div>
+            <div className="my-1 h-px bg-border" />
             {canSwitch && (
               <>
                 <p className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
@@ -136,6 +164,18 @@ export function ProfileMenu({ user, compact = false }: ProfileMenuProps) {
             >
               <Settings className="h-4 w-4" aria-hidden />
               Mi espacio
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                navigate(ROUTES.settings);
+              }}
+              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-text-secondary transition-colors duration-150 hover:bg-surface-soft hover:text-text"
+            >
+              <Settings className="h-4 w-4" aria-hidden />
+              Configuración
             </button>
             <button
               type="button"

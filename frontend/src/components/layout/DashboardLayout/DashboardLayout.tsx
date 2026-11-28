@@ -2,11 +2,16 @@ import { Suspense, useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useLocation, useNavigationType, useOutlet } from 'react-router-dom';
 import { layoutVariants, pageVariants } from '../../../animations/variants';
-import { PAGE_TITLES, SIDEBAR_COLLAPSED_WIDTH, SIDEBAR_WIDTH } from '../../../constants';
-import { useIsMobile, useLowEndDevice } from '../../../hooks';
+import {
+  PAGE_TITLES,
+  SIDEBAR_PANEL_WIDTH,
+  SIDEBAR_RAIL_WIDTH,
+} from '../../../constants';
+import { useCommandHotkeys, useIsMobile, useLowEndDevice } from '../../../hooks';
 import { useUiStore } from '../../../store';
 import { ErrorBoundary, RouteFallback } from '../../errors';
 import { Drawer } from '../../ui/Drawer';
+import { CommandPalette } from '../CommandPalette';
 import { Sidebar } from '../Sidebar';
 import { Topbar } from '../Topbar';
 
@@ -22,11 +27,12 @@ export function DashboardLayout({ title, description }: DashboardLayoutProps) {
   const reduce = useReducedMotion();
   const lowEnd = useLowEndDevice();
   const isMobile = useIsMobile();
-  const sidebarCollapsed = useUiStore((state) => state.sidebarCollapsed);
+  const panelCollapsed = useUiStore((state) => state.panelCollapsed);
   const toggleSidebar = useUiStore((state) => state.toggleSidebar);
   const drawerOpen = useUiStore((state) => state.drawerOpen);
   const setDrawerOpen = useUiStore((state) => state.setDrawerOpen);
   const prevPathRef = useRef(location.pathname);
+  useCommandHotkeys();
 
   // Una sola fuente para el título: la ruta actual.
   const routeTitle = PAGE_TITLES[location.pathname] ?? title;
@@ -60,7 +66,7 @@ export function DashboardLayout({ title, description }: DashboardLayoutProps) {
       style={{
         ['--topbar-h' as string]: '5rem',
         ['--table-sticky-top' as string]: '5rem',
-        ['--sidebar-w' as string]: `${sidebarCollapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH}px`,
+        ['--sidebar-w' as string]: `${SIDEBAR_RAIL_WIDTH + (panelCollapsed ? 0 : SIDEBAR_PANEL_WIDTH)}px`,
       }}
     >
       <div className="page-gradient pointer-events-none fixed inset-0" aria-hidden />
@@ -70,12 +76,12 @@ export function DashboardLayout({ title, description }: DashboardLayoutProps) {
         animate="show"
         className="relative flex min-h-dvh"
       >
-        <Sidebar variant="desktop" collapsed={sidebarCollapsed} />
-        <div className="flex min-h-dvh min-w-0 flex-1 flex-col transition-[padding-left] duration-300 ease-sidebar lg:pl-[var(--sidebar-w,240px)]">
+        <Sidebar variant="desktop" collapsed={panelCollapsed} />
+        <div className="flex min-h-dvh min-w-0 flex-1 flex-col transition-[padding-left] duration-300 ease-sidebar lg:pl-[var(--sidebar-w,64px)]">
           <Topbar
             title={routeTitle}
             description={description}
-            sidebarCollapsed={sidebarCollapsed}
+            panelCollapsed={panelCollapsed}
             onToggleSidebar={toggleSidebar}
             onOpenDrawer={() => setDrawerOpen(true)}
           />
@@ -101,9 +107,10 @@ export function DashboardLayout({ title, description }: DashboardLayoutProps) {
         </div>
       </motion.div>
 
-      <Drawer open={drawerOpen && isMobile} title="Menú" onClose={() => setDrawerOpen(false)} side="left" width="min(280px, 92vw)">
+      <Drawer open={drawerOpen && isMobile} title="Menú" onClose={() => setDrawerOpen(false)} side="left" width="min(320px, 92vw)">
         <Sidebar variant="mobile" onNavigate={() => setDrawerOpen(false)} />
       </Drawer>
+      <CommandPalette />
     </div>
   );
 }

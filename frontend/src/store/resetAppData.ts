@@ -30,9 +30,9 @@ export function resetAppData(): void {
   useRequestsStore.setState({ requests: [], loading: false, loaded: false });
   useToastStore.setState({ toasts: [] });
   useUiStore.setState({
-    sidebarCollapsed: false,
+    panelCollapsed: false,
     drawerOpen: false,
-    searchQuery: '',
+    commandOpen: false,
     notifications: [],
   });
 }

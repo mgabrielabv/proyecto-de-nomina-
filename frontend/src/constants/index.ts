@@ -5,6 +5,7 @@ export * from './auth';
 export * from './background';
 export * from './charts';
 export * from './messages';
+export * from './navGroups';
 export * from './navigation';
 export * from './routes';
 export * from './status';

@@ -1,6 +1,7 @@
 export { useAnimatedCounter } from './useAnimatedCounter';
 export { useBootstrapData } from './useBootstrapData';
 export { useClickOutside } from './useClickOutside';
+export { useCommandHotkeys } from './useCommandHotkeys';
 export { useDebouncedValue } from './useDebouncedValue';
 export { useFocusTrap } from './useFocusTrap';
 export { useLockBodyScroll } from './useLockBodyScroll';
