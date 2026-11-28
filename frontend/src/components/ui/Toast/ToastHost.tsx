@@ -3,6 +3,7 @@ import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react'
 import { useEffect, useRef } from 'react';
 import { toastVariants } from '../../../animations/variants';
 import { useToastStore, type ToastItem, type ToastTone } from '../../../store';
+import { useLowEndDevice } from '../../../hooks';
 import { cn } from '../../../utils';
 
 const toneClasses: Record<ToastTone, string> = {
@@ -21,6 +22,8 @@ function ToneIcon({ tone }: { tone: ToastTone }) {
 
 function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: string) => void }) {
   const reduce = useReducedMotion();
+  const lowEnd = useLowEndDevice();
+  const animate = !reduce && !lowEnd;
   const remainingRef = useRef(toast.duration);
   const startRef = useRef<number | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -39,7 +42,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: str
     clearTimer();
     startRef.current = Date.now();
     timerRef.current = window.setTimeout(() => onDismiss(toast.id), remainingRef.current);
-    if (barRef.current && !reduce) {
+    if (barRef.current && animate) {
       barRef.current.style.transition = 'none';
       barRef.current.style.transform = `scaleX(${remainingRef.current / toast.duration})`;
       // force reflow
@@ -82,13 +85,13 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: str
 
   return (
     <motion.div
-      layout
+      layout={animate}
       role="status"
       variants={toastVariants}
-      initial={reduce ? false : 'hidden'}
-      animate={reduce ? undefined : 'show'}
-      exit={reduce ? undefined : 'exit'}
-      drag={reduce ? false : 'x'}
+      initial={animate ? 'hidden' : false}
+      animate={animate ? 'show' : undefined}
+      exit={animate ? 'exit' : undefined}
+      drag={animate ? 'x' : false}
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={0.2}
       onDragEnd={(_, info) => {

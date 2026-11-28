@@ -9,10 +9,10 @@ export const skeletonPulseVariants: Variants = {
   },
 };
 
-export const progressBarVariants = (width: string): Variants => ({
-  hidden: { width: 0 },
-  show: { width, transition: { duration: DURATION.slower, ease: EASE.out, delay: 0.25 } },
-});
+export const progressBarVariants: Variants = {
+  hidden: { scaleX: 0 },
+  show: { scaleX: 1, transition: { duration: DURATION.slower, ease: EASE.out, delay: 0.25 } },
+};
 
 export const chartRevealVariants: Variants = {
   hidden: { opacity: 0, scaleY: 0.94 },

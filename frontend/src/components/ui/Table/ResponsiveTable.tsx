@@ -1,8 +1,8 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
-import { isValidElement, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { isValidElement, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { tableContainerVariants, tableRowVariants } from '../../../animations/variants';
-import { useMediaQuery, useScrollShadows } from '../../../hooks';
+import { useLowEndDevice, useMediaQuery, useScrollShadows } from '../../../hooks';
 import { cn } from '../../../utils';
 import { EmptyState, type EmptyVariant } from '../EmptyState';
 
@@ -74,7 +74,17 @@ function nodeText(node: ReactNode): string {
   return '';
 }
 
-function SkeletonRows({ columns, rows = 6, padded }: { columns: number; rows?: number; padded: string }) {
+function SkeletonRows({
+  columns,
+  rows = 6,
+  padded,
+  paused,
+}: {
+  columns: number;
+  rows?: number;
+  padded: string;
+  paused: boolean;
+}) {
   const widths = ['w-10', 'w-20', 'w-28', 'w-16', 'w-24', 'w-14', 'w-32'];
   return (
     <>
@@ -94,8 +104,9 @@ function SkeletonRows({ columns, rows = 6, padded }: { columns: number; rows?: n
                 )}
               >
                 <span
+                  data-paused={paused}
                   className={cn(
-                    'block h-4 rounded-md bg-surface-soft opacity-70',
+                    'skeleton block h-4 rounded-md opacity-70',
                     widths[(rowIndex + colIndex) % widths.length],
                   )}
                 />
@@ -131,6 +142,17 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
   } = props;
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const lowEnd = useLowEndDevice();
+  const [primeraCarga, setPrimeraCarga] = useState(true);
+  const animar = primeraCarga && !reduce && !lowEnd;
+
+  useEffect(() => {
+    if (loading || rows.length === 0) return;
+    const timer = window.setTimeout(() => setPrimeraCarga(false), 600);
+    return () => window.clearTimeout(timer);
+  }, [loading, rows.length]);
+
   const shadows = useScrollShadows(scrollRef);
   const atLeast1280 = useMediaQuery('(min-width: 1280px)');
   const atLeast1440 = useMediaQuery('(min-width: 1440px)');
@@ -247,9 +269,13 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
               })}
             </tr>
           </thead>
-          <motion.tbody variants={tableContainerVariants} initial="hidden" animate="show">
+          <motion.tbody
+            variants={tableContainerVariants}
+            initial={animar ? 'hidden' : false}
+            animate={animar ? 'show' : undefined}
+          >
             {loading ? (
-              <SkeletonRows columns={totalColumns} padded={padded} />
+              <SkeletonRows columns={totalColumns} padded={padded} paused={!animar} />
             ) : rows.length === 0 ? (
               <tr>
                 <td colSpan={totalColumns} className="rounded-b-[var(--radius-card)] bg-surface p-0">
@@ -270,9 +296,9 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                   return (
                     <motion.tr
                       key={key}
-                      variants={index < 12 ? tableRowVariants : undefined}
-                      initial={index < 12 ? 'hidden' : false}
-                      animate={index < 12 ? 'show' : undefined}
+                      variants={animar && index < 12 ? tableRowVariants : undefined}
+                      initial={animar && index < 12 ? 'hidden' : false}
+                      animate={animar && index < 12 ? 'show' : undefined}
                       exit="exit"
                       onClick={onRowClick ? () => onRowClick(row) : undefined}
                       onKeyDown={(e) => handleRowKey(e, row)}

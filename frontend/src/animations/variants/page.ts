@@ -2,17 +2,15 @@ import type { Variants } from 'framer-motion';
 import { DURATION, EASE } from '../../constants';
 
 export const pageVariants: Variants = {
-  hidden: { opacity: 0, y: 8, filter: 'blur(4px)' },
+  hidden: { opacity: 0, y: 8 },
   show: {
     opacity: 1,
     y: 0,
-    filter: 'none',
     transition: { duration: DURATION.slow, ease: EASE.out },
   },
   exit: {
     opacity: 0,
     y: -4,
-    filter: 'none',
     transition: { duration: DURATION.fast, ease: EASE.in },
   },
 };

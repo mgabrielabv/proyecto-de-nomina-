@@ -13,8 +13,8 @@ export const tableContainerVariants: Variants = {
 };
 
 export const rowHoverVariants: Variants = {
-  rest: { backgroundColor: 'rgba(0,0,0,0)' },
-  hover: { backgroundColor: 'var(--color-spot)', transition: { duration: DURATION.fast, ease: EASE.out } },
+  rest: { y: 0 },
+  hover: { y: -1, transition: { duration: DURATION.fast, ease: EASE.out } },
 };
 
 export const hoverLiftVariants: Variants = {

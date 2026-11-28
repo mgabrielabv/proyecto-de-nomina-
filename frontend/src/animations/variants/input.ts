@@ -7,11 +7,10 @@ export const inputShellVariants: Variants = {
 };
 
 export const floatingLabelVariants: Variants = {
-  rest: { y: 0, scale: 1, color: 'var(--color-text-muted)' },
+  rest: { y: 0, scale: 1 },
   floated: {
     y: INPUT_FLOATING_OFFSET,
     scale: 0.72,
-    color: 'var(--color-text-secondary)',
     transition: SPRING.soft,
   },
 };
