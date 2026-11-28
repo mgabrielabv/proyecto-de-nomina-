@@ -4,14 +4,15 @@ import type { AppNotification } from '../types';
 
 const PANEL_KEY = 'onyx:ui:panel';
 
-// El panel arranca plegado en tablet (1024-1279) la primera vez; en escritorio
-// ancho se muestra abierto. La preferencia explícita del usuario gana siempre.
+// El panel arranca plegado por debajo de 1500 px para que la tabla de Períodos
+// (1184 px) quepa sin scroll horizontal a 1280 y 1440. La preferencia
+// explícita del usuario gana siempre.
 const readPanelCollapsed = (): boolean => {
   if (typeof window === 'undefined') return false;
   try {
     const raw = window.localStorage.getItem(PANEL_KEY);
     if (raw !== null) return raw === 'true';
-    return window.matchMedia('(min-width: 1024px) and (max-width: 1279px)').matches;
+    return window.matchMedia('(max-width: 1499px)').matches;
   } catch {
     return false;
   }

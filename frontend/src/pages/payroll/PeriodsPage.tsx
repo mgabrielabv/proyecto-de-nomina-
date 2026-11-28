@@ -276,20 +276,21 @@ export function PeriodsPage() {
     }
   };
 
-  // La tarjeta útil mide 908 px a 1280 (sidebar abierto), no 1184 px: los
-  // anchos se compactan para que las 9 columnas quepan sin scroll horizontal.
+  // Anchos fijos de la tabla: 264 + 88 + 124×4 + 132 + 140 + 64 = 1184 px.
+  // El panel se pliega automáticamente por debajo de 1500 px para que estas
+  // nueve columnas quepan completas a 1280 y 1440 sin scroll horizontal.
   const columns: TableColumn<PeriodoConTotales>[] = [
     {
       key: 'periodo',
       header: 'Período',
       priority: 1,
       sticky: 'left',
-      widthPx: 176,
+      widthPx: 264,
       sortValue: (row) => row.fecha_inicio,
       render: (row) => {
         const descripcion = formatPeriodDescription(row.descripcion, row.fecha_inicio, row.fecha_fin);
         return (
-          <div className="flex h-[55px] flex-col justify-center gap-0.5 overflow-hidden text-left">
+          <div className="flex h-[55px] flex-col justify-center gap-0.5 text-left">
             <span className="whitespace-nowrap font-semibold tabular-nums text-text">
               {formatPeriodRange(row.fecha_inicio, row.fecha_fin)}
             </span>
@@ -321,7 +322,7 @@ export function PeriodsPage() {
       priority: 1,
       align: 'right',
       hideOnMobile: true,
-      widthPx: 92,
+      widthPx: 124,
       nowrap: true,
       render: (row) => {
         const conDatos = Number(row.personas) > 0;
@@ -339,7 +340,7 @@ export function PeriodsPage() {
       priority: 1,
       align: 'right',
       hideOnMobile: true,
-      widthPx: 92,
+      widthPx: 124,
       nowrap: true,
       render: (row) => {
         const conDatos = Number(row.personas) > 0;
@@ -356,7 +357,7 @@ export function PeriodsPage() {
       header: 'Neto',
       priority: 1,
       align: 'right',
-      widthPx: 92,
+      widthPx: 124,
       nowrap: true,
       render: (row) => (
         <span className={`num font-semibold ${Number(row.personas) > 0 ? 'text-text' : 'text-text-muted'}`}>
@@ -371,7 +372,7 @@ export function PeriodsPage() {
       priority: 1,
       align: 'right',
       hideOnMobile: true,
-      widthPx: 92,
+      widthPx: 124,
       nowrap: true,
       render: (row) => (
         <span className={`num ${Number(row.personas) > 0 ? 'text-text-secondary' : 'text-text-muted'}`}>
@@ -384,7 +385,7 @@ export function PeriodsPage() {
       key: 'estado',
       header: 'Estado',
       priority: 1,
-      widthPx: 108,
+      widthPx: 132,
       render: (row) => {
         const estado = row.estado as PeriodoEstado;
         return (
@@ -399,8 +400,7 @@ export function PeriodsPage() {
       key: 'fecha_proceso',
       header: 'Procesado',
       priority: 1,
-      widthPx: 96,
-      cellClassName: 'px-1 py-0',
+      widthPx: 140,
       nowrap: true,
       render: (row) =>
         row.fecha_proceso ? (

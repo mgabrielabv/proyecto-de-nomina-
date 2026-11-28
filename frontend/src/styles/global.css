@@ -244,7 +244,44 @@
     opacity: 0.5;
   }
 
-  /* Aliases vacíos: la scrollbar global ya está definida en @layer base. */
+  /* La sidebar tiene su propia paleta oscura, idéntica en los dos temas.
+     Reasignar los alias permite que todos sus componentes hereden los tokens
+     --sb-* sin repetir colores por archivo. */
+  .onyx-sidebar {
+    --color-surface: var(--sb-panel);
+    --color-surface-soft: var(--sb-active);
+    --color-surface-raised: var(--sb-raised);
+    --color-rail: var(--sb-rail);
+    --color-hover: var(--sb-hover);
+    --color-border: var(--sb-border);
+    --color-border-strong: var(--sb-border-strong);
+    --color-text: var(--sb-text);
+    --color-text-secondary: var(--sb-text-secondary);
+    --color-text-muted: var(--sb-text-muted);
+    --color-accent: var(--sb-brand);
+    --color-accent-hover: var(--sb-brand-hover);
+    --color-accent-text: var(--sb-brand-text);
+    --color-error: var(--sb-error);
+    --color-error-soft: var(--sb-error-soft);
+  }
+
+  /* La barra superior es clara y opaca incluso cuando la página es oscura.
+     Sin backdrop-filter: ninguna superficie se funde con el contenido. */
+  .topbar-surface {
+    --color-surface: var(--tb-bg);
+    --color-surface-soft: var(--tb-soft);
+    --color-border: var(--tb-border);
+    --color-border-strong: var(--tb-border-strong);
+    --color-text: var(--tb-text);
+    --color-text-secondary: var(--tb-text-secondary);
+    --color-text-muted: var(--tb-text-muted);
+    --color-accent: var(--tb-accent);
+    background-color: var(--tb-bg);
+    border-bottom-color: var(--tb-border);
+    color: var(--tb-text);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 
   .num {
     font-variant-numeric: tabular-nums;
@@ -295,7 +332,8 @@
   }
 
   .table-scroll [data-overlayscrollbars-viewport] {
-    scroll-padding-left: 176px;
+    /* Ancho exacto de la columna fija de Período. */
+    scroll-padding-left: 264px;
   }
 
   /* El snap debe vivir en el viewport real de OverlayScrollbars. */
@@ -446,8 +484,10 @@ html[data-paused] *::after {
   --os-handle-interactive-area-offset: 4px;
 }
 
+.onyx-sidebar .os-theme-onyx,
 .sidebar .os-theme-onyx,
 aside .os-theme-onyx {
-  --os-handle-bg: #2E2E33;
-  --os-handle-bg-hover: #46464D;
+  --os-handle-bg: var(--sb-scroll-thumb);
+  --os-handle-bg-hover: var(--sb-scroll-thumb-hover);
+  --os-handle-bg-active: var(--sb-brand);
 }

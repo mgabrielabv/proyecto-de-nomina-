@@ -188,12 +188,12 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
     ? visibleColumns.reduce((total, column) => total + (column.widthPx ?? 0), 0) + (selectable ? 48 : 0)
     : 0;
   const padded = density === 'compact' ? 'px-4 py-2.5' : 'px-5 py-4';
-  const cellPad = tieneColgroup ? 'px-2 py-0' : padded;
+  // Las tablas de ancho fijo comparten el mismo padding horizontal en cabecera
+  // y celdas: las cifras y los encabezados quedan alineados sin recortes.
+  const cellPad = tieneColgroup ? 'px-4 py-0' : padded;
   const thBase = cn(
-    'sticky top-0 z-20 h-11 bg-[var(--color-surface-soft)] font-semibold uppercase text-text-secondary shadow-[0_1px_0_0_var(--color-border)]',
-    tieneColgroup
-      ? 'px-2 text-[9.5px] leading-tight tracking-[0.03em]'
-      : cn(padded, 'whitespace-nowrap text-[11.5px] tracking-[0.06em]'),
+    'sticky top-0 z-20 h-11 bg-[var(--color-surface-soft)] text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-secondary shadow-[0_1px_0_0_var(--color-border)]',
+    tieneColgroup ? 'px-4' : cn(padded, 'whitespace-nowrap'),
   );
 
   const handleRowKey = (e: KeyboardEvent<HTMLTableRowElement>, row: T) => {
@@ -230,7 +230,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
 
   return (
     <div
-      className="glass-card--flat relative overflow-hidden shadow-none"
+      className="relative overflow-hidden rounded-2xl border border-border bg-surface shadow-none"
       data-shadow-left={shadows.left}
       data-shadow-right={shadows.right}
     >
@@ -243,7 +243,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
         <table
           className={cn(
             'border-separate border-spacing-0 text-sm',
-            tieneColgroup ? 'onyx-table w-full table-fixed' : 'w-max min-w-full',
+            tieneColgroup ? 'onyx-table w-full min-w-[1120px] table-fixed' : 'w-max min-w-full',
           )}
           style={tieneColgroup ? ({ minWidth: `${anchoTotal}px` } as CSSProperties) : undefined}
           data-scrolled-left={shadows.left}

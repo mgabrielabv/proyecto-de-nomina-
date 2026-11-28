@@ -82,7 +82,7 @@ export function DashboardLayout({ title }: DashboardLayoutProps) {
             onToggleSidebar={toggleSidebar}
             onOpenDrawer={() => setDrawerOpen(true)}
           />
-          <main className="min-w-0 flex-1 bg-bg px-4 py-6 sm:px-6 lg:px-8">
+          <main className="min-w-0 flex-1 bg-bg px-4 py-6 sm:px-6 lg:px-[15px] 2xl:px-8">
             <div className="mx-auto w-full max-w-[1440px]">
               <ErrorBoundary resetKey={location.pathname}>
                 <Suspense fallback={<RouteFallback />}>
