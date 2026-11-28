@@ -3,6 +3,7 @@ import { Check, ChevronDown } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { dropdownVariants, errorMessageVariants } from '../../../animations/variants';
 import { cn } from '../../../utils';
+import { ScrollArea } from '../ScrollArea';
 
 export interface SelectOption {
   value: string;
@@ -180,42 +181,44 @@ export function Select(props: SelectProps) {
 
       <AnimatePresence>
         {open && (
-          <motion.ul
-            ref={listRef}
-            id={listId}
-            role="listbox"
-            aria-labelledby={labelId}
+          <motion.div
             variants={dropdownVariants}
             initial="hidden"
             animate="show"
             exit="exit"
-            className="menu-surface absolute left-0 right-0 top-[calc(100%+6px)] z-40 max-h-64 origin-top overflow-y-auto rounded-xl border border-border bg-surface p-1.5 shadow-popover"
+            className="menu-surface absolute left-0 right-0 top-[calc(100%+6px)] z-40 origin-top overflow-hidden rounded-xl border border-border bg-surface shadow-popover"
           >
-            {options.map((option, index) => {
-              const isSelected = option.value === value;
-              const isActive = index === activeIndex;
-              return (
-                <li key={option.value} role="option" aria-selected={isSelected}>
-                  <button
-                    ref={(el) => {
-                      optionRefs.current[index] = el;
-                    }}
-                    type="button"
-                    tabIndex={-1}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    onClick={() => commit(index)}
-                    className={cn(
-                      'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors duration-[120ms]',
-                      isActive ? 'bg-[var(--color-spot)] text-text' : 'text-text-secondary hover:bg-[var(--color-spot)]/70 hover:text-text',
-                    )}
-                  >
-                    <span className="truncate">{option.label}</span>
-                    {isSelected && <Check className="h-4 w-4 shrink-0 text-text" aria-hidden />}
-                  </button>
-                </li>
-              );
-            })}
-          </motion.ul>
+            <ScrollArea axis="y" className="max-h-64">
+              <ul ref={listRef} id={listId} role="listbox" aria-labelledby={labelId} className="p-1.5">
+                {options.map((option, index) => {
+                  const isSelected = option.value === value;
+                  const isActive = index === activeIndex;
+                  return (
+                    <li key={option.value} role="option" aria-selected={isSelected}>
+                      <button
+                        ref={(el) => {
+                          optionRefs.current[index] = el;
+                        }}
+                        type="button"
+                        tabIndex={-1}
+                        onMouseEnter={() => setActiveIndex(index)}
+                        onClick={() => commit(index)}
+                        className={cn(
+                          'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors duration-[120ms]',
+                          isActive
+                            ? 'bg-[var(--color-spot)] text-text'
+                            : 'text-text-secondary hover:bg-[var(--color-hover)] hover:text-text',
+                        )}
+                      >
+                        <span className="truncate">{option.label}</span>
+                        {isSelected && <Check className="h-4 w-4 shrink-0 text-text" aria-hidden />}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </ScrollArea>
+          </motion.div>
         )}
       </AnimatePresence>
 

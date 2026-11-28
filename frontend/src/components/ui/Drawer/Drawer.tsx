@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { drawerLeftVariants, drawerVariants, overlayVariants } from '../../../animations/variants';
 import { useFocusTrap, useIsMobile, useLockBodyScroll } from '../../../hooks';
 import { cn } from '../../../utils';
+import { ScrollArea } from '../ScrollArea';
 
 export type DrawerSide = 'left' | 'right';
 
@@ -101,7 +102,9 @@ export function Drawer({ open, title, onClose, children, side = 'right', width =
                 <X className="h-5 w-5" aria-hidden />
               </button>
             </header>
-            <div className="flex-1 overflow-y-auto px-6 py-6">{children}</div>
+            <ScrollArea axis="both" className="min-h-0 flex-1">
+              <div className="px-6 py-6">{children}</div>
+            </ScrollArea>
           </motion.aside>
         </div>
       )}

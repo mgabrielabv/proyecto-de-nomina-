@@ -7,22 +7,29 @@
   ::before,
   ::after {
     border-color: var(--color-border);
-    scrollbar-width: thin;
-    scrollbar-color: var(--scroll-thumb) transparent;
   }
 
   html {
-    scrollbar-width: thin; /* Firefox */
-    scrollbar-color: var(--scroll-thumb) transparent; /* Firefox */
     /* Reserva el hueco sin pintar la pista: no hay franja gris en el borde. */
     scrollbar-gutter: stable;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Chrome/Edge ignoran ::-webkit-scrollbar si hay scrollbar-width/color,
+     aunque estén en `*`. Solo se aplican donde el selector webkit no existe. */
+  @supports not selector(::-webkit-scrollbar) {
+    *,
+    ::before,
+    ::after {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+  }
+
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
   }
 
   ::-webkit-scrollbar-track {
@@ -38,6 +45,10 @@
 
   ::-webkit-scrollbar-thumb:hover {
     background-color: var(--scroll-thumb-hover);
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
   }
 
   ::-webkit-scrollbar-corner {
@@ -234,7 +245,6 @@
   }
 
   /* Aliases vacíos: la scrollbar global ya está definida en @layer base. */
-  .scroll-thin { }
 
   .num {
     font-variant-numeric: tabular-nums;
@@ -244,7 +254,6 @@
     text-wrap: balance;
   }
 
-  .sidebar-scroll { }
 
   /* Ancla de las sombras laterales del scroll horizontal de tablas. */
   .table-scroll {
@@ -260,30 +269,38 @@
     box-shadow: var(--shadow-card);
   }
 
-  /* Sombras de borde cuando la tabla tiene scroll horizontal. */
-  .glass-card--flat[data-shadow-right='true']::after,
-  .glass-card--flat[data-shadow-left='true']::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 20px;
-    z-index: 40;
-    pointer-events: none;
+  /* Columnas fijas: separador y sombra solo mientras hay contenido oculto. */
+  .onyx-table th.onyx-sticky-left,
+  .onyx-table th.onyx-sticky-right {
+    z-index: 30;
+    background-color: var(--color-surface-soft);
   }
-  .glass-card--flat[data-shadow-left='true']::before {
-    left: 0;
-    background: linear-gradient(to right, rgba(0, 0, 0, 0.08), transparent);
+  .onyx-table td.onyx-sticky-left,
+  .onyx-table td.onyx-sticky-right {
+    z-index: 10;
+    background-color: var(--color-surface);
   }
-  .glass-card--flat[data-shadow-right='true']::after {
-    right: 0;
-    background: linear-gradient(to left, rgba(0, 0, 0, 0.08), transparent);
+  .onyx-table[data-scrolled-left='true'] .onyx-sticky-left {
+    border-right: 1px solid var(--color-border);
+    box-shadow: 4px 0 8px -4px rgba(0, 0, 0, 0.12);
   }
-  html.dark .glass-card--flat[data-shadow-left='true']::before {
-    background: linear-gradient(to right, rgba(0, 0, 0, 0.22), transparent);
+  .onyx-table[data-scrolled-right='true'] .onyx-sticky-right {
+    border-left: 1px solid var(--color-border);
+    box-shadow: -4px 0 8px -4px rgba(0, 0, 0, 0.12);
   }
-  html.dark .glass-card--flat[data-shadow-right='true']::after {
-    background: linear-gradient(to left, rgba(0, 0, 0, 0.22), transparent);
+  html.dark .onyx-table[data-scrolled-left='true'] .onyx-sticky-left,
+  html.dark .onyx-table[data-scrolled-right='true'] .onyx-sticky-right {
+    border-color: var(--color-border);
+    box-shadow: 0 0 8px -2px rgba(0, 0, 0, 0.45);
+  }
+
+  .table-scroll [data-overlayscrollbars-viewport] {
+    scroll-padding-left: 176px;
+  }
+
+  /* El snap debe vivir en el viewport real de OverlayScrollbars. */
+  .sidebar-chips [data-overlayscrollbars-viewport] {
+    scroll-snap-type: x mandatory;
   }
 }
 
@@ -331,9 +348,17 @@
   }
 
   [data-reporte-general] .reporte-tabla-scroll,
-  [data-reporte-general] .reporte-tabla-scroll > div {
+  [data-reporte-general] .reporte-tabla-scroll > div,
+  [data-reporte-general] .reporte-tabla-scroll [data-overlayscrollbars-viewport],
+  [data-reporte-general] .reporte-tabla-scroll [data-overlayscrollbars-contents],
+  [data-reporte-general] .os-scrollbar {
     max-height: none !important;
     overflow: visible !important;
+    display: block !important;
+  }
+
+  [data-reporte-general] .os-scrollbar {
+    display: none !important;
   }
 
   body:has([data-reporte-final]) > *:not(:has([data-reporte-final])) {
@@ -366,9 +391,17 @@
   }
 
   [data-reporte-final] .reporte-tabla-scroll,
-  [data-reporte-final] .reporte-tabla-scroll > div {
+  [data-reporte-final] .reporte-tabla-scroll > div,
+  [data-reporte-final] .reporte-tabla-scroll [data-overlayscrollbars-viewport],
+  [data-reporte-final] .reporte-tabla-scroll [data-overlayscrollbars-contents],
+  [data-reporte-final] .os-scrollbar {
     max-height: none !important;
     overflow: visible !important;
+    display: block !important;
+  }
+
+  [data-reporte-final] .os-scrollbar {
+    display: none !important;
   }
 
   [data-reporte-final] .no-print,
@@ -391,4 +424,30 @@ html[data-paused] *::after {
   background-color: var(--color-surface-raised) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+
+/* Scrollbars de OverlayScrollbars: pastilla sólida, pista sin franja gris. */
+.os-theme-onyx {
+  --os-size: 14px;
+  --os-padding-perpendicular: 4px;
+  --os-padding-axis: 4px;
+  --os-track-border-radius: 9999px;
+  --os-track-bg: transparent;
+  --os-track-bg-hover: var(--color-surface-soft);
+  --os-track-bg-active: var(--color-surface-soft);
+  --os-handle-border-radius: 9999px;
+  --os-handle-bg: var(--scroll-thumb);
+  --os-handle-bg-hover: var(--scroll-thumb-hover);
+  --os-handle-bg-active: var(--color-accent);
+  --os-handle-min-size: 40px;
+  --os-handle-perpendicular-size: 45%;
+  --os-handle-perpendicular-size-hover: 100%;
+  --os-handle-perpendicular-size-active: 100%;
+  --os-handle-interactive-area-offset: 4px;
+}
+
+.sidebar .os-theme-onyx,
+aside .os-theme-onyx {
+  --os-handle-bg: #2E2E33;
+  --os-handle-bg-hover: #46464D;
 }

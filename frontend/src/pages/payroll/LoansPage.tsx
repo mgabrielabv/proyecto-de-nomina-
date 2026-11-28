@@ -9,6 +9,7 @@ import { ResponsiveTable, type TableColumn } from '../../components/ui/Table';
 import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
+import { ScrollArea } from '../../components/ui/ScrollArea';
 import { useSessionStore, useToastStore } from '../../store';
 import {
   LoanService,
@@ -655,14 +656,14 @@ export function LoansPage() {
         size="lg"
         footer={<Button onClick={() => setCuotasModalOpen(false)}>Cerrar cronograma</Button>}
       >
-        <div className="max-h-96 overflow-y-auto">
+        <ScrollArea axis="y" className="max-h-96">
           <ResponsiveTable
             columns={cuotaColumns}
             rows={calculatedCuotas}
             rowKey={(r) => r.id || String(r.nroCuota)}
             caption="Cuotas del préstamo"
           />
-        </div>
+        </ScrollArea>
       </Modal>
 
       {/* Modal Saldo */}

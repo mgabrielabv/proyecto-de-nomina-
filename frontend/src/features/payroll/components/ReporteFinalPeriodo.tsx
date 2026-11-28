@@ -4,6 +4,7 @@ import { fadeUpItem, staggerContainer } from '../../../animations/variants';
 import { AnimatedNumber } from '../../../components/ui/AnimatedNumber/AnimatedNumber';
 import { Badge } from '../../../components/ui/Badge';
 import { ResponsiveTable, type TableColumn } from '../../../components/ui/Table';
+import { ScrollArea } from '../../../components/ui/ScrollArea';
 import {
   FRECUENCIA_LABEL,
   PERIODO_ESTADO_LABEL,
@@ -196,7 +197,7 @@ export function ReporteFinalPeriodo({
                   El aporte patronal se reporta aparte del neto.
                 </p>
               </div>
-              <div className="max-h-56 overflow-y-auto">
+              <ScrollArea axis="both" className="max-h-56">
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 bg-surface-soft">
                     <tr className="text-left text-xs uppercase tracking-wide text-text-muted">
@@ -224,7 +225,7 @@ export function ReporteFinalPeriodo({
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollArea>
             </div>
           )}
         </div>
@@ -241,14 +242,14 @@ export function ReporteFinalPeriodo({
             : 'No se encontraron recibos generados.'}
         </div>
       ) : (
-        <div className="reporte-tabla-scroll max-h-96 overflow-y-auto">
+        <ScrollArea axis="y" className="reporte-tabla-scroll max-h-96">
           <ResponsiveTable
             columns={receiptColumns}
             rows={recibos}
             rowKey={(r) => r.id}
             caption="Recibos generados en este período"
           />
-        </div>
+        </ScrollArea>
       )}
     </div>
   );

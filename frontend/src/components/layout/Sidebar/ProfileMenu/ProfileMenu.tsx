@@ -10,6 +10,7 @@ import { useSessionStore } from '../../../../store';
 import type { ProfileRef, SessionUser } from '../../../../types';
 import { cn, getRoleHomePath, profileToRole } from '../../../../utils';
 import { Avatar } from '../../../ui/Avatar';
+import { ScrollArea } from '../../../ui/ScrollArea';
 import { Tooltip } from '../../../ui/Tooltip';
 
 export interface ProfileMenuProps {
@@ -132,77 +133,79 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
             animate={reduce || lowEnd ? undefined : 'show'}
             exit={reduce || lowEnd ? undefined : 'exit'}
             style={menuStyle}
-            className="menu-surface z-[60] overflow-y-auto rounded-xl border border-border bg-surface-raised p-1.5 shadow-popover"
+            className="menu-surface z-[60] overflow-hidden rounded-xl border border-border bg-surface-raised p-1.5 shadow-popover"
           >
-            <div className="px-2.5 py-1.5">
-              <p className="truncate text-sm font-semibold text-text">{user.name}</p>
-              <p className="truncate text-xs text-text-muted">{user.activeProfile.nombre}</p>
-            </div>
-            <div className="my-1 h-px bg-border" />
-            {canSwitch && (
-              <>
-                <p className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
-                  Cambiar de perfil
-                </p>
-                <ul className="space-y-0.5">
-                  {user.profiles.map((profile) => {
-                    const active = profile.id === user.activeProfile.id;
-                    return (
-                      <li key={profile.id}>
-                        <button
-                          type="button"
-                          role="menuitemradio"
-                          aria-checked={active}
-                          onClick={() => handleSwitchProfile(profile)}
-                          className={cn(
-                            'flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors duration-150 hover:bg-surface-soft',
-                            active ? 'font-medium text-text' : 'text-text-secondary hover:text-text',
-                          )}
-                        >
-                          <span className="truncate">{profile.nombre}</span>
-                          {active && <Check className="h-4 w-4 shrink-0 text-accent" aria-hidden />}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <div className="my-1.5 h-px bg-border" />
-              </>
-            )}
+            <ScrollArea axis="y" className="max-h-[inherit]">
+              <div className="px-2.5 py-1.5">
+                <p className="truncate text-sm font-semibold text-text">{user.name}</p>
+                <p className="truncate text-xs text-text-muted">{user.activeProfile.nombre}</p>
+              </div>
+              <div className="my-1 h-px bg-border" />
+              {canSwitch && (
+                <>
+                  <p className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                    Cambiar de perfil
+                  </p>
+                  <ul className="space-y-0.5">
+                    {user.profiles.map((profile) => {
+                      const active = profile.id === user.activeProfile.id;
+                      return (
+                        <li key={profile.id}>
+                          <button
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={active}
+                            onClick={() => handleSwitchProfile(profile)}
+                            className={cn(
+                              'flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors duration-150 hover:bg-surface-soft',
+                              active ? 'font-medium text-text' : 'text-text-secondary hover:text-text',
+                            )}
+                          >
+                            <span className="truncate">{profile.nombre}</span>
+                            {active && <Check className="h-4 w-4 shrink-0 text-accent" aria-hidden />}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <div className="my-1.5 h-px bg-border" />
+                </>
+              )}
 
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpen(false);
-                navigate(getRoleHomePath(user.role));
-              }}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-text-secondary transition-colors duration-150 hover:bg-surface-soft hover:text-text"
-            >
-              <Settings className="h-4 w-4" aria-hidden />
-              Mi espacio
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpen(false);
-                navigate(ROUTES.settings);
-              }}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-text-secondary transition-colors duration-150 hover:bg-surface-soft hover:text-text"
-            >
-              <Settings className="h-4 w-4" aria-hidden />
-              Configuración
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={handleSignOut}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-error transition-colors duration-150 hover:bg-error-soft"
-            >
-              <LogOut className="h-4 w-4" aria-hidden />
-              Cerrar sesión
-            </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false);
+                  navigate(getRoleHomePath(user.role));
+                }}
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-text-secondary transition-colors duration-150 hover:bg-surface-soft hover:text-text"
+              >
+                <Settings className="h-4 w-4" aria-hidden />
+                Mi espacio
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false);
+                  navigate(ROUTES.settings);
+                }}
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-text-secondary transition-colors duration-150 hover:bg-surface-soft hover:text-text"
+              >
+                <Settings className="h-4 w-4" aria-hidden />
+                Configuración
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={handleSignOut}
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-error transition-colors duration-150 hover:bg-error-soft"
+              >
+                <LogOut className="h-4 w-4" aria-hidden />
+                Cerrar sesión
+              </button>
+            </ScrollArea>
             </motion.div>
           )}
         </AnimatePresence>,

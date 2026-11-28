@@ -4,6 +4,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { ResponsiveTable, type TableColumn } from '../../components/ui/Table';
+import { ScrollArea } from '../../components/ui/ScrollArea';
 import {
   FRECUENCIA_LABEL,
   RECIBO_ESTADO_LABEL,
@@ -354,7 +355,7 @@ export function ReportsPage() {
             <h2 className="text-sm font-semibold text-text">Desglose por concepto</h2>
             <p className="mt-0.5 text-xs text-text-muted">Suma de todos los períodos emitidos.</p>
           </header>
-          <div className="max-h-64 overflow-y-auto">
+          <ScrollArea axis="both" className="max-h-64">
             <table className="w-full text-sm">
               <thead className="sticky top-0 bg-surface-soft">
                 <tr className="text-left text-xs uppercase tracking-wide text-text-muted">
@@ -379,7 +380,7 @@ export function ReportsPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
         </section>
       )}
 
@@ -401,7 +402,7 @@ export function ReportsPage() {
 
       <section className="space-y-3">
         <h2 className="text-base font-semibold text-text">Reportes por empleado</h2>
-        <div className="reporte-tabla-scroll max-h-[32rem] overflow-y-auto rounded-xl border border-border">
+        <ScrollArea axis="y" className="reporte-tabla-scroll max-h-[32rem] rounded-xl border border-border">
           <ResponsiveTable
             columns={reciboColumns}
             rows={recibos}
@@ -412,7 +413,7 @@ export function ReportsPage() {
             emptyMessage="Procesa un período para generar los recibos y sus reportes."
             emptyVariant="recibos"
           />
-        </div>
+        </ScrollArea>
       </section>
     </div>
   );

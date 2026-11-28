@@ -44,7 +44,7 @@ export function ActionMenu({ items, label = 'Acciones', align = 'right' }: Actio
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors duration-150 hover:bg-[var(--color-hover)] hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -71,7 +71,7 @@ export function ActionMenu({ items, label = 'Acciones', align = 'right' }: Actio
                 }}
                 className={cn(
                   'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors duration-150',
-                  'hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                  'hover:bg-[var(--color-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                   'disabled:cursor-not-allowed disabled:opacity-50',
                   item.danger ? 'text-danger hover:bg-error-soft' : 'text-text',
                 )}

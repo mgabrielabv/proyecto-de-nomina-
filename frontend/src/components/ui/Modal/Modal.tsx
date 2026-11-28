@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { modalVariants, overlayVariants } from '../../../animations/variants';
 import { useFocusTrap, useLockBodyScroll } from '../../../hooks';
 import { cn } from '../../../utils';
+import { ScrollArea } from '../ScrollArea';
 
 export type ModalSize = 'sm' | 'md' | 'lg';
 
@@ -76,32 +77,36 @@ export function Modal({ open, title, description, onClose, children, footer, siz
             animate={reduce ? undefined : 'show'}
             exit={reduce ? undefined : 'exit'}
             className={cn(
-              'glass-card relative z-10 max-h-[88dvh] w-full overflow-y-auto p-6 outline-none sm:p-7',
+              'glass-card relative z-10 w-full overflow-hidden outline-none',
               sizeClasses[size],
             )}
           >
-            <div className="flex items-start justify-between gap-6">
-              <div className="min-w-0">
-                <h2 id="modal-title" className="text-lg font-semibold tracking-tight text-text">
-                  {title}
-                </h2>
-                {description && (
-                  <p id="modal-description" className="mt-1.5 text-sm leading-relaxed text-text-secondary">
-                    {description}
-                  </p>
-                )}
+            <ScrollArea axis="both" className="max-h-[88dvh]">
+              <div className="p-6 sm:p-7">
+                <div className="flex items-start justify-between gap-6">
+                  <div className="min-w-0">
+                    <h2 id="modal-title" className="text-lg font-semibold tracking-tight text-text">
+                      {title}
+                    </h2>
+                    {description && (
+                      <p id="modal-description" className="mt-1.5 text-sm leading-relaxed text-text-secondary">
+                        {description}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Cerrar"
+                    className="-mr-2 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors duration-200 hover:bg-surface-soft hover:text-text"
+                  >
+                    <X className="h-5 w-5" aria-hidden />
+                  </button>
+                </div>
+                {children && <div className="mt-5">{children}</div>}
+                {footer && <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5">{footer}</div>}
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Cerrar"
-                className="-mr-2 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors duration-200 hover:bg-surface-soft hover:text-text"
-              >
-                <X className="h-5 w-5" aria-hidden />
-              </button>
-            </div>
-            {children && <div className="mt-5">{children}</div>}
-            {footer && <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5">{footer}</div>}
+            </ScrollArea>
           </motion.div>
         </div>
       )}

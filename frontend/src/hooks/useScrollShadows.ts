@@ -6,12 +6,19 @@ export interface ScrollShadows {
   top: boolean;
 }
 
+type ShadowTarget = HTMLElement | null | undefined | RefObject<HTMLElement | null>;
+
+function resolveTarget(target: ShadowTarget): HTMLElement | null {
+  if (!target) return null;
+  return 'current' in target ? target.current : target;
+}
+
 /** Indica qué bordes del contenedor tienen contenido más allá de la vista. */
-export function useScrollShadows(ref: RefObject<HTMLElement | null>): ScrollShadows {
+export function useScrollShadows(target: ShadowTarget): ScrollShadows {
   const [shadows, setShadows] = useState<ScrollShadows>({ left: false, right: false, top: false });
 
   useEffect(() => {
-    const element = ref.current;
+    const element = resolveTarget(target);
     if (!element) return;
 
     const update = () => {
@@ -32,7 +39,7 @@ export function useScrollShadows(ref: RefObject<HTMLElement | null>): ScrollShad
       element.removeEventListener('scroll', update);
       observer?.disconnect();
     };
-  }, [ref]);
+  }, [target]);
 
   return shadows;
 }

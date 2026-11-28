@@ -4,6 +4,7 @@ import { MenuIcon, RotateCw } from 'lucide-react';
 import type { NavGroupId } from '../../../constants';
 import { useMenuStore } from '../../../store';
 import { cn } from '../../../utils';
+import { ScrollArea } from '../../ui/ScrollArea';
 import { SidebarItem } from './SidebarItem';
 import { groupForPath } from './useActiveGroup';
 
@@ -40,36 +41,38 @@ export function SidebarNav({ perfilId, onNavigate }: SidebarNavProps) {
 
   return (
     <nav aria-label="Navegación principal" aria-busy={pending} className="flex h-full min-h-0 flex-col">
-      <div className="sidebar-scroll flex shrink-0 snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-3 pt-1">
-        {pending
-          ? [0, 1, 2, 3].map((index) => (
-              <span key={index} className="skeleton h-9 w-24 shrink-0 rounded-lg" aria-hidden />
-            ))
-          : groups.map((candidate) => {
-              const Icon = candidate.icon;
-              const active = candidate.id === group?.id;
-              return (
-                <button
-                  key={candidate.id}
-                  type="button"
-                  onClick={() => setSelectedId(candidate.id)}
-                  aria-pressed={active}
-                  className={cn(
-                    'flex h-9 shrink-0 snap-start items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
-                    active
-                      ? 'border-accent bg-accent text-accent-text'
-                      : 'border-border bg-surface text-text-secondary hover:bg-surface-soft hover:text-text',
-                  )}
-                >
-                  <Icon className="h-4 w-4" aria-hidden />
-                  {candidate.label}
-                </button>
-              );
-            })}
-      </div>
+      <ScrollArea axis="x" className="sidebar-chips shrink-0 px-1 pb-3 pt-1">
+        <div className="flex snap-x snap-mandatory gap-2">
+          {pending
+            ? [0, 1, 2, 3].map((index) => (
+                <span key={index} className="skeleton h-9 w-24 shrink-0 rounded-lg" aria-hidden />
+              ))
+            : groups.map((candidate) => {
+                const Icon = candidate.icon;
+                const active = candidate.id === group?.id;
+                return (
+                  <button
+                    key={candidate.id}
+                    type="button"
+                    onClick={() => setSelectedId(candidate.id)}
+                    aria-pressed={active}
+                    className={cn(
+                      'flex h-9 shrink-0 snap-start items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                      active
+                        ? 'border-accent bg-accent text-accent-text'
+                        : 'border-border bg-surface text-text-secondary hover:bg-surface-soft hover:text-text',
+                    )}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden />
+                    {candidate.label}
+                  </button>
+                );
+              })}
+        </div>
+      </ScrollArea>
 
-      <div className="sidebar-scroll min-h-0 flex-1 overflow-y-auto">
+      <ScrollArea axis="y" className="min-h-0 flex-1">
         {pending ? (
           <ul className="space-y-1" aria-label="Cargando opciones">
             {[0, 1, 2, 3].map((index) => (
@@ -115,7 +118,7 @@ export function SidebarNav({ perfilId, onNavigate }: SidebarNavProps) {
             </ul>
           </>
         )}
-      </div>
+      </ScrollArea>
     </nav>
   );
 }

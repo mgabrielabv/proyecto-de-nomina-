@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useId, type KeyboardEvent, type ReactNode } from 'react';
 import { tabIndicatorTransition } from '../../../animations/variants';
 import { cn } from '../../../utils';
+import { ScrollArea } from '../ScrollArea';
 
 export interface TabItem {
   value: string;
@@ -37,51 +38,52 @@ export function Tabs({ items, value, onChange, layoutId, className }: TabsProps)
   };
 
   return (
-    <div
-      role="tablist"
-      onKeyDown={handleKeyDown}
+    <ScrollArea
+      axis="x"
       className={cn(
-        'scroll-thin inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-surface-soft p-1',
+        'inline-flex max-w-full rounded-full border border-border bg-surface-soft p-1',
         className,
       )}
     >
-      {items.map((item) => {
-        const active = item.value === value;
-        return (
-          <button
-            key={item.value}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            tabIndex={active ? 0 : -1}
-            onClick={() => onChange(item.value)}
-            className={cn(
-              'relative inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200',
-              active ? 'text-text' : 'text-text-secondary hover:text-text',
-            )}
-          >
-            {active && !reduce && (
-              <motion.span
-                layoutId={indicatorId}
-                transition={tabIndicatorTransition}
-                className="absolute inset-0 rounded-full border border-border bg-surface shadow-sm"
-              />
-            )}
-            {active && reduce && (
-              <span className="absolute inset-0 rounded-full border border-border bg-surface shadow-sm" />
-            )}
-            <span className="relative flex items-center gap-2">
-              {item.icon}
-              {item.label}
-              {typeof item.count === 'number' && (
-                <span className="rounded-full bg-surface-soft px-1.5 py-0.5 text-[11px] tabular-nums text-text-muted">
-                  {item.count}
-                </span>
+      <div role="tablist" onKeyDown={handleKeyDown} className="inline-flex items-center gap-1">
+        {items.map((item) => {
+          const active = item.value === value;
+          return (
+            <button
+              key={item.value}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              tabIndex={active ? 0 : -1}
+              onClick={() => onChange(item.value)}
+              className={cn(
+                'relative inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200',
+                active ? 'text-text' : 'text-text-secondary hover:text-text',
               )}
-            </span>
-          </button>
-        );
-      })}
-    </div>
+            >
+              {active && !reduce && (
+                <motion.span
+                  layoutId={indicatorId}
+                  transition={tabIndicatorTransition}
+                  className="absolute inset-0 rounded-full border border-border bg-surface shadow-sm"
+                />
+              )}
+              {active && reduce && (
+                <span className="absolute inset-0 rounded-full border border-border bg-surface shadow-sm" />
+              )}
+              <span className="relative flex items-center gap-2">
+                {item.icon}
+                {item.label}
+                {typeof item.count === 'number' && (
+                  <span className="rounded-full bg-surface-soft px-1.5 py-0.5 text-[11px] tabular-nums text-text-muted">
+                    {item.count}
+                  </span>
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </ScrollArea>
   );
 }

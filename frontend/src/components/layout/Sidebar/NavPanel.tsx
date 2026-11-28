@@ -6,6 +6,7 @@ import { useLowEndDevice } from '../../../hooks';
 import { useMenuStore } from '../../../store';
 import type { NavGroup } from '../../../store/menuStore';
 import { cn } from '../../../utils';
+import { ScrollArea } from '../../ui/ScrollArea';
 import { SidebarItem } from './SidebarItem';
 
 export interface NavPanelProps {
@@ -87,20 +88,22 @@ export function NavPanel({ group, activeIndex, collapsed, perfilId, onNavigate }
             <p className="mt-0.5 text-xs leading-snug text-text-muted">{group?.description ?? 'Opciones disponibles para tu perfil'}</p>
           </header>
 
-          <ul aria-busy={menuLoading} className="sidebar-scroll flex-1 space-y-0.5 overflow-y-auto overflow-x-hidden px-3 pb-4">
-            {menuLoading
-              ? [0, 1, 2, 3].map((index) => (
-                  <li key={index} className="flex h-9 items-center gap-3 px-3">
-                    <span className="skeleton h-4 w-4 shrink-0 rounded" aria-hidden />
-                    <span className="skeleton h-3 w-24 rounded" aria-hidden />
-                  </li>
-                ))
-              : menuError || !group
-                ? renderEstado()
-                : group.items.map((item, index) => (
-                    <SidebarItem key={item.path} item={item} rowIndex={index} onNavigate={onNavigate} />
-                  ))}
-          </ul>
+          <ScrollArea axis="y" className="min-h-0 flex-1">
+            <ul aria-busy={menuLoading} className="space-y-0.5 px-3 pb-4">
+              {menuLoading
+                ? [0, 1, 2, 3].map((index) => (
+                    <li key={index} className="flex h-9 items-center gap-3 px-3">
+                      <span className="skeleton h-4 w-4 shrink-0 rounded" aria-hidden />
+                      <span className="skeleton h-3 w-24 rounded" aria-hidden />
+                    </li>
+                  ))
+                : menuError || !group
+                  ? renderEstado()
+                  : group.items.map((item, index) => (
+                      <SidebarItem key={item.path} item={item} rowIndex={index} onNavigate={onNavigate} />
+                    ))}
+            </ul>
+          </ScrollArea>
         </motion.div>
       </AnimatePresence>
     </aside>

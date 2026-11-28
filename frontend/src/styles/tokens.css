@@ -26,7 +26,7 @@
   --color-focus-ring: #D6D3D1;
   --color-spot: #EFEDEA;
   /* Scrollbar: pastilla fina sobre pista transparente. */
-  --scroll-thumb: #C9C5C1;
+  --scroll-thumb: #C9C5C0;
   --scroll-thumb-hover: #A8A29E;
   --orb-a: rgba(182, 178, 174, 0.5);
   --orb-b: rgba(217, 214, 211, 0.55);
@@ -92,7 +92,7 @@ html.dark {
   --color-spot: #232326;
   /* Mismo grosor, contraste adaptado al fondo oscuro. */
   --scroll-thumb: #3F3F46;
-  --scroll-thumb-hover: #52525B;
+  --scroll-thumb-hover: #5A5A63;
   --orb-a: rgba(63, 63, 70, 0.4);
   --orb-b: rgba(39, 39, 42, 0.5);
   --orb-c: rgba(24, 24, 26, 0.7);

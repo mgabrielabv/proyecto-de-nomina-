@@ -36,14 +36,15 @@ import {
   aCentavos,
   deCentavos,
   formatMoney,
-  formatFechaLocal,
   toISODate,
   descargarPdfBase64,
   mensajeCorreosEnCola,
+  formatPeriodRange,
+  formatPeriodDate,
+  formatPeriodTime,
+  formatPeriodDescription,
 } from '../../utils';
-import { formatFechaCorta } from '../../utils/dates';
 import {
-  FRECUENCIA_LABEL,
   PERIODO_ESTADO_LABEL,
   PERIODO_ESTADO_TONE,
   ROUTES,
@@ -275,73 +276,79 @@ export function PeriodsPage() {
     }
   };
 
+  // La tarjeta útil mide 908 px a 1280 (sidebar abierto), no 1184 px: los
+  // anchos se compactan para que las 9 columnas quepan sin scroll horizontal.
   const columns: TableColumn<PeriodoConTotales>[] = [
     {
       key: 'periodo',
       header: 'Período',
       priority: 1,
       sticky: 'left',
-      width: 'w-[190px]',
-      nowrap: true,
-      truncate: 'max-w-[190px]',
-      render: (row) => (
-        <span className="font-semibold tabular-nums text-text">
-          {formatFechaCorta(row.fecha_inicio, false)} — {formatFechaCorta(row.fecha_fin, false)}
-        </span>
-      ),
+      widthPx: 176,
       sortValue: (row) => row.fecha_inicio,
-    },
-    {
-      key: 'frecuencia',
-      header: 'Frecuencia',
-      priority: 2,
-      render: (row) => (
-        <span className="text-text-secondary">
-          {FRECUENCIA_LABEL[row.frecuencia] ?? row.frecuencia}
-        </span>
-      ),
-      sortValue: (row) => row.frecuencia,
-    },
-    {
-      key: 'descripcion',
-      header: 'Descripción',
-      priority: 3,
-      truncate: 'max-w-[28ch]',
-      render: (row) => (
-        <span className="text-text-secondary">{row.descripcion || '—'}</span>
-      ),
+      render: (row) => {
+        const descripcion = formatPeriodDescription(row.descripcion, row.fecha_inicio, row.fecha_fin);
+        return (
+          <div className="flex h-[55px] flex-col justify-center gap-0.5 overflow-hidden text-left">
+            <span className="whitespace-nowrap font-semibold tabular-nums text-text">
+              {formatPeriodRange(row.fecha_inicio, row.fecha_fin)}
+            </span>
+            <span className="block truncate text-xs text-text-muted" title={descripcion}>
+              {descripcion}
+            </span>
+          </div>
+        );
+      },
     },
     {
       key: 'personas',
       header: 'Personas',
-      priority: 2,
+      priority: 1,
       align: 'right',
       hideOnMobile: true,
+      widthPx: 88,
+      nowrap: true,
       render: (row) => (
-        <span className="num text-text-secondary">{row.personas}</span>
+        <span className={`num ${Number(row.personas) > 0 ? 'text-text-secondary' : 'text-text-muted'}`}>
+          {row.personas}
+        </span>
       ),
       sortValue: (row) => row.personas,
     },
     {
       key: 'total_asignaciones',
       header: 'Asignaciones',
-      priority: 2,
+      priority: 1,
       align: 'right',
       hideOnMobile: true,
-      render: (row) => (
-        <span className="num text-success">+{formatMoney(row.total_asignaciones)}</span>
-      ),
+      widthPx: 92,
+      nowrap: true,
+      render: (row) => {
+        const conDatos = Number(row.personas) > 0;
+        return (
+          <span className={`num ${conDatos ? 'text-success' : 'text-text-muted'}`}>
+            {conDatos ? `+${formatMoney(row.total_asignaciones)}` : formatMoney(0)}
+          </span>
+        );
+      },
       sortValue: (row) => aCentavos(row.total_asignaciones),
     },
     {
       key: 'total_deducciones',
       header: 'Deducciones',
-      priority: 2,
+      priority: 1,
       align: 'right',
       hideOnMobile: true,
-      render: (row) => (
-        <span className="num text-error">−{formatMoney(row.total_deducciones)}</span>
-      ),
+      widthPx: 92,
+      nowrap: true,
+      render: (row) => {
+        const conDatos = Number(row.personas) > 0;
+        return (
+          <span className={`num ${conDatos ? 'text-error' : 'text-text-muted'}`}>
+            {conDatos ? `−${formatMoney(row.total_deducciones)}` : '—'}
+          </span>
+        );
+      },
       sortValue: (row) => aCentavos(row.total_deducciones),
     },
     {
@@ -349,19 +356,27 @@ export function PeriodsPage() {
       header: 'Neto',
       priority: 1,
       align: 'right',
+      widthPx: 92,
+      nowrap: true,
       render: (row) => (
-        <span className="num font-semibold text-text">{formatMoney(row.total_neto)}</span>
+        <span className={`num font-semibold ${Number(row.personas) > 0 ? 'text-text' : 'text-text-muted'}`}>
+          {formatMoney(row.total_neto)}
+        </span>
       ),
       sortValue: (row) => aCentavos(row.total_neto),
     },
     {
       key: 'costo_total',
       header: 'Costo total',
-      priority: 3,
+      priority: 1,
       align: 'right',
       hideOnMobile: true,
+      widthPx: 92,
+      nowrap: true,
       render: (row) => (
-        <span className="num text-text-secondary">{formatMoney(row.costo_total)}</span>
+        <span className={`num ${Number(row.personas) > 0 ? 'text-text-secondary' : 'text-text-muted'}`}>
+          {formatMoney(row.costo_total)}
+        </span>
       ),
       sortValue: (row) => aCentavos(row.costo_total),
     },
@@ -369,17 +384,11 @@ export function PeriodsPage() {
       key: 'estado',
       header: 'Estado',
       priority: 1,
-      sticky: 'right',
-      stickyOffset: 'right-[104px]',
-      width: 'w-[104px]',
-      truncate: 'max-w-[104px]',
+      widthPx: 108,
       render: (row) => {
         const estado = row.estado as PeriodoEstado;
         return (
-          <Badge
-            tone={PERIODO_ESTADO_TONE[estado] ?? 'neutral'}
-            statusIcon={estado === 'PAGADO' ? 'paid' : estado === 'PROCESADO' ? 'processed' : 'none'}
-          >
+          <Badge tone={PERIODO_ESTADO_TONE[estado] ?? 'neutral'}>
             {PERIODO_ESTADO_LABEL[estado] ?? row.estado}
           </Badge>
         );
@@ -389,18 +398,27 @@ export function PeriodsPage() {
     {
       key: 'fecha_proceso',
       header: 'Procesado',
-      priority: 3,
+      priority: 1,
+      widthPx: 96,
+      cellClassName: 'px-1 py-0',
       nowrap: true,
-      render: (row) => (
-        <span className="num text-text-secondary">{formatFechaCorta(row.fecha_proceso)}</span>
-      ),
+      render: (row) =>
+        row.fecha_proceso ? (
+          <div className="flex flex-col leading-tight">
+            <span className="tabular-nums text-text-secondary">{formatPeriodDate(row.fecha_proceso)}</span>
+            <span className="tabular-nums text-xs text-text-muted">{formatPeriodTime(row.fecha_proceso)}</span>
+          </div>
+        ) : (
+          <span className="text-text-muted">—</span>
+        ),
+      sortValue: (row) => row.fecha_proceso ?? '',
     },
     {
       key: 'acciones',
       header: 'Acciones',
       priority: 1,
       sticky: 'right',
-      width: 'w-[104px]',
+      widthPx: 64,
       align: 'right',
       render: (row) => {
         const estado = row.estado as PeriodoEstado;
@@ -439,7 +457,8 @@ export function PeriodsPage() {
             },
           });
         }
-        return <ActionMenu items={items} label={`Acciones del período ${row.descripcion || row.id}`} />;
+        const rango = formatPeriodRange(row.fecha_inicio, row.fecha_fin);
+        return <ActionMenu items={items} label={`Acciones del período ${rango}`} />;
       },
     },
   ];
@@ -508,6 +527,12 @@ export function PeriodsPage() {
               </Button>
             }
             onRowClick={(r) => void handleVerDetalle(r)}
+            fixedLayout
+            footer={
+              <>
+                <span>{loading ? 'Cargando períodos…' : `${periods.length} períodos`}</span>
+              </>
+            }
           />
         </motion.div>
       </motion.div>
@@ -588,7 +613,7 @@ export function PeriodsPage() {
       <Modal
         open={detailOpen}
         onClose={() => setDetailOpen(false)}
-        title={`Período: ${selectedPeriod?.frecuencia ?? ''} (${formatFechaLocal(selectedPeriod?.fecha_inicio)} — ${formatFechaLocal(selectedPeriod?.fecha_fin)})`}
+        title={`Período: ${selectedPeriod?.frecuencia ?? ''} (${formatPeriodRange(selectedPeriod?.fecha_inicio, selectedPeriod?.fecha_fin)})`}
         description={selectedPeriod?.descripcion || 'Detalle del período y recibos generados.'}
         size="lg"
         footer={

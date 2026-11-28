@@ -17,6 +17,7 @@ export {
 } from './date';
 export { getGreeting, getInitials, getRoleHomePath, hasAnyProfile, hasProfile, profileToRole, slugify, sortProfilesByPriority } from './identity';
 export * from './sanitize';
+export * from './formatRange';
 export * from './money';
 export * from './download';
 export * from './emailQueue';

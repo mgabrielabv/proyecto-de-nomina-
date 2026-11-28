@@ -6,6 +6,7 @@ import { DURATION, EASE } from '../../../constants';
 import { useFocusTrap, useLowEndDevice } from '../../../hooks';
 import { useMenuStore, useUiStore } from '../../../store';
 import { cn } from '../../../utils';
+import { ScrollArea } from '../../ui/ScrollArea';
 
 const RECENTS_KEY = 'onyx:cmd:recent';
 const MAX_RECENTS = 5;
@@ -193,44 +194,46 @@ export function CommandPalette() {
               <kbd className="shrink-0 rounded border border-border px-1.5 py-0.5 text-[10px] text-text-muted">Esc</kbd>
             </div>
 
-            <div
-              ref={listRef}
-              id="cmd-list"
-              role="listbox"
-              aria-label="Pantallas"
-              className="sidebar-scroll min-h-0 flex-1 overflow-y-auto p-2"
-            >
-              {entries.length === 0 ? (
-                <p className="px-3 py-6 text-center text-sm text-text-muted">
-                  No hay pantallas que coincidan con “{query}”.
-                </p>
-              ) : (
-                entries.map((entry, index) => {
-                  const Icon = entry.icon;
-                  return (
-                    <motion.div
-                      key={entry.path}
-                      id={`cmd-option-${index}`}
-                      role="option"
-                      aria-selected={index === activeIndex}
-                      onMouseEnter={() => setActiveIndex(index)}
-                      onClick={() => choose(entry)}
-                      initial={simple ? { opacity: 0 } : { opacity: 0, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: simple ? DURATION.instant : 0.15, delay: simple ? 0 : index * 0.015 }}
-                      className={cn(
-                        'flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-text-secondary',
-                        index === activeIndex && 'bg-surface-soft text-text',
-                      )}
-                    >
-                      <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
-                      <span className="min-w-0 flex-1 truncate">{highlight(entry.label, query)}</span>
-                      <span className="shrink-0 text-xs text-text-muted">{entry.groupLabel}</span>
-                    </motion.div>
-                  );
-                })
-              )}
-            </div>
+            <ScrollArea axis="y" className="min-h-0 flex-1">
+              <div
+                ref={listRef}
+                id="cmd-list"
+                role="listbox"
+                aria-label="Pantallas"
+                className="p-2"
+              >
+                {entries.length === 0 ? (
+                  <p className="px-3 py-6 text-center text-sm text-text-muted">
+                    No hay pantallas que coincidan con “{query}”.
+                  </p>
+                ) : (
+                  entries.map((entry, index) => {
+                    const Icon = entry.icon;
+                    return (
+                      <motion.div
+                        key={entry.path}
+                        id={`cmd-option-${index}`}
+                        role="option"
+                        aria-selected={index === activeIndex}
+                        onMouseEnter={() => setActiveIndex(index)}
+                        onClick={() => choose(entry)}
+                        initial={simple ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: simple ? DURATION.instant : 0.15, delay: simple ? 0 : index * 0.015 }}
+                        className={cn(
+                          'flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-text-secondary',
+                          index === activeIndex && 'bg-surface-soft text-text',
+                        )}
+                      >
+                        <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
+                        <span className="min-w-0 flex-1 truncate">{highlight(entry.label, query)}</span>
+                        <span className="shrink-0 text-xs text-text-muted">{entry.groupLabel}</span>
+                      </motion.div>
+                    );
+                  })
+                )}
+              </div>
+            </ScrollArea>
           </motion.div>
         </motion.div>
       )}

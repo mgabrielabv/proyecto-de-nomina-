@@ -1,9 +1,18 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
-import { isValidElement, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  isValidElement,
+  useCallback,
+  useEffect,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { tableContainerVariants, tableRowVariants } from '../../../animations/variants';
 import { useLowEndDevice, useMediaQuery, useScrollShadows } from '../../../hooks';
 import { cn } from '../../../utils';
+import { ScrollArea } from '../ScrollArea';
 import { EmptyState, type EmptyVariant } from '../EmptyState';
 
 export type SortDirection = 'asc' | 'desc';
@@ -20,6 +29,10 @@ export interface TableColumn<T> {
   nowrap?: boolean;
   /** Clase Tailwind de ancho, p. ej. 'w-[140px]'. */
   width?: string;
+  /** Ancho exacto del <col> cuando la tabla usa `fixedLayout`. */
+  widthPx?: number;
+  /** Reemplaza el padding por defecto de la celda (p. ej. `px-1 py-0`). */
+  cellClassName?: string;
   /** Clase de ancho máximo, p. ej. 'max-w-[22ch]'; añade title. */
   truncate?: string;
   sticky?: 'left' | 'right';
@@ -46,6 +59,10 @@ export interface ResponsiveTableProps<T> {
   emptyVariant?: EmptyVariant;
   maxHeight?: string;
   density?: 'comfortable' | 'compact';
+  /** Activa `table-layout: fixed` y un `<colgroup>` con anchos en px. */
+  fixedLayout?: boolean;
+  /** Pie de 44 px, p. ej. recuento y paginación. */
+  footer?: ReactNode;
 }
 
 const alignClasses = {
@@ -96,7 +113,7 @@ function SkeletonRows({
               <td
                 key={colIndex}
                 className={cn(
-                  'bg-surface',
+                  'h-14 bg-surface',
                   padded,
                   !lastRow && 'border-b border-border',
                   lastRow && colIndex === 0 && 'rounded-bl-[var(--radius-card)]',
@@ -106,7 +123,7 @@ function SkeletonRows({
                 <span
                   data-paused={paused}
                   className={cn(
-                    'skeleton block h-4 rounded-md opacity-70',
+                    'skeleton block h-4 max-w-full rounded-md opacity-70',
                     widths[(rowIndex + colIndex) % widths.length],
                   )}
                 />
@@ -139,13 +156,17 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
     emptyVariant = 'tabla',
     maxHeight = 'calc(100dvh - var(--topbar-h) - 13rem)',
     density = 'compact',
+    fixedLayout = false,
+    footer,
   } = props;
 
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const [viewport, setViewport] = useState<HTMLElement | null>(null);
   const reduce = useReducedMotion();
   const lowEnd = useLowEndDevice();
   const [primeraCarga, setPrimeraCarga] = useState(true);
   const animar = primeraCarga && !reduce && !lowEnd;
+
+  const handleViewport = useCallback((element: HTMLElement | null) => setViewport(element), []);
 
   useEffect(() => {
     if (loading || rows.length === 0) return;
@@ -153,7 +174,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
     return () => window.clearTimeout(timer);
   }, [loading, rows.length]);
 
-  const shadows = useScrollShadows(scrollRef);
+  const shadows = useScrollShadows(viewport);
   const atLeast1280 = useMediaQuery('(min-width: 1280px)');
   const atLeast1440 = useMediaQuery('(min-width: 1440px)');
   const visibleColumns = filterColumnsByPriority(columns, { atLeast1280, atLeast1440 });
@@ -162,11 +183,17 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
   const allSelected = selectable && rows.length > 0 && rows.every((row) => selectedKeys?.includes(rowKey(row)));
   const someSelected = selectable && rows.some((row) => selectedKeys?.includes(rowKey(row)));
   const totalColumns = visibleColumns.length + (selectable ? 1 : 0);
+  const tieneColgroup = fixedLayout && visibleColumns.every((column) => typeof column.widthPx === 'number');
+  const anchoTotal = tieneColgroup
+    ? visibleColumns.reduce((total, column) => total + (column.widthPx ?? 0), 0) + (selectable ? 48 : 0)
+    : 0;
   const padded = density === 'compact' ? 'px-4 py-2.5' : 'px-5 py-4';
+  const cellPad = tieneColgroup ? 'px-2 py-0' : padded;
   const thBase = cn(
-    'sticky top-0 z-20 whitespace-nowrap bg-surface shadow-[0_1px_0_0_var(--color-border)]',
-    padded,
-    'text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-secondary',
+    'sticky top-0 z-20 h-11 bg-[var(--color-surface-soft)] font-semibold uppercase text-text-secondary shadow-[0_1px_0_0_var(--color-border)]',
+    tieneColgroup
+      ? 'px-2 text-[9.5px] leading-tight tracking-[0.03em]'
+      : cn(padded, 'whitespace-nowrap text-[11.5px] tracking-[0.06em]'),
   );
 
   const handleRowKey = (e: KeyboardEvent<HTMLTableRowElement>, row: T) => {
@@ -179,9 +206,9 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
 
   const stickyOf = (column: TableColumn<T>) =>
     column.sticky === 'left'
-      ? 'sticky left-0 z-10'
+      ? 'sticky left-0 onyx-sticky-left'
       : column.sticky === 'right'
-        ? cn('sticky z-10', column.stickyOffset ?? 'right-0')
+        ? cn('sticky onyx-sticky-right', column.stickyOffset ?? 'right-0')
         : '';
 
   const renderCell = (column: TableColumn<T>, row: T) => {
@@ -203,13 +230,34 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
 
   return (
     <div
-      className="glass-card--flat relative overflow-hidden"
+      className="glass-card--flat relative overflow-hidden shadow-none"
       data-shadow-left={shadows.left}
       data-shadow-right={shadows.right}
     >
-      <div ref={scrollRef} className="table-scroll hidden overflow-auto md:block" style={{ maxHeight }}>
-        <table className="w-max min-w-full border-separate border-spacing-0 text-sm">
+      <ScrollArea
+        className="table-scroll hidden md:block"
+        style={{ maxHeight } as CSSProperties}
+        axis="both"
+        onViewport={handleViewport}
+      >
+        <table
+          className={cn(
+            'border-separate border-spacing-0 text-sm',
+            tieneColgroup ? 'onyx-table w-full table-fixed' : 'w-max min-w-full',
+          )}
+          style={tieneColgroup ? ({ minWidth: `${anchoTotal}px` } as CSSProperties) : undefined}
+          data-scrolled-left={shadows.left}
+          data-scrolled-right={shadows.right}
+        >
           <caption className="sr-only">{caption}</caption>
+          {tieneColgroup && (
+            <colgroup>
+              {selectable && <col style={{ width: '48px' }} />}
+              {visibleColumns.map((column) => (
+                <col key={column.key} style={{ width: `${column.widthPx}px` }} />
+              ))}
+            </colgroup>
+          )}
           <thead>
             <tr>
               {selectable && (
@@ -238,7 +286,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                     className={cn(
                       thBase,
                       alignClasses[column.align ?? 'left'],
-                      column.width,
+                      !tieneColgroup && column.width,
                       column.sticky && 'z-30',
                       stickyOf(column),
                       isFirst && 'rounded-tl-[var(--radius-card)]',
@@ -275,7 +323,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
             animate={animar ? 'show' : undefined}
           >
             {loading ? (
-              <SkeletonRows columns={totalColumns} padded={padded} paused={!animar} />
+              <SkeletonRows columns={totalColumns} padded={cellPad} paused={!animar} />
             ) : rows.length === 0 ? (
               <tr>
                 <td colSpan={totalColumns} className="rounded-b-[var(--radius-card)] bg-surface p-0">
@@ -303,21 +351,21 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                       onClick={onRowClick ? () => onRowClick(row) : undefined}
                       onKeyDown={(e) => handleRowKey(e, row)}
                       tabIndex={onRowClick ? 0 : undefined}
+                      data-selected={selected}
                       className={cn(
                         'group transition-colors duration-150',
                         onRowClick && 'cursor-pointer focus-visible:outline-none',
-                        selected && 'bg-spot',
                       )}
                     >
                       {selectable && (
                         <td
                           className={cn(
-                            'bg-surface',
-                            padded,
+                            'h-14 bg-surface',
+                            cellPad,
                             !lastRow && 'border-b border-border',
                             lastRow && 'rounded-bl-[var(--radius-card)]',
-                            onRowClick ? 'group-hover:bg-spot group-focus-visible:bg-spot' : 'group-hover:bg-spot',
-                            selected && 'bg-spot',
+                            'group-hover:bg-[var(--color-hover)]',
+                            selected && 'bg-[var(--color-surface-soft)]',
                           )}
                           onClick={(event) => event.stopPropagation()}
                         >
@@ -337,17 +385,18 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                           <td
                             key={column.key}
                             className={cn(
-                              'bg-surface align-middle text-text-secondary',
-                              padded,
+                              'h-14 bg-surface align-middle text-text-secondary',
+                              column.cellClassName ?? cellPad,
                               alignClasses[column.align ?? 'left'],
-                              column.width,
+                              !tieneColgroup && column.width,
                               stickyOf(column),
                               column.nowrap && 'whitespace-nowrap tabular-nums',
                               !lastRow && 'border-b border-border',
                               lastRow && isFirstCol && 'rounded-bl-[var(--radius-card)]',
                               lastRow && isLastCol && 'rounded-br-[var(--radius-card)]',
-                              onRowClick ? 'group-hover:bg-spot group-focus-visible:bg-spot' : 'group-hover:bg-spot',
-                              selected && 'bg-spot',
+                              'group-hover:bg-[var(--color-hover)]',
+                              selected && 'bg-[var(--color-surface-soft)]',
+                              selected && isFirstCol && 'border-l-2 border-l-[var(--color-accent)]',
                             )}
                           >
                             {renderCell(column, row)}
@@ -361,7 +410,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
             )}
           </motion.tbody>
         </table>
-      </div>
+      </ScrollArea>
 
       <div className="md:hidden">
         {loading ? (
@@ -418,6 +467,12 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
           </motion.ul>
         )}
       </div>
+
+      {footer && (
+        <div className="flex h-11 items-center justify-between gap-4 border-t border-border px-4 text-xs text-text-muted">
+          {footer}
+        </div>
+      )}
     </div>
   );
 }
