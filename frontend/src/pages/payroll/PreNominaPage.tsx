@@ -617,11 +617,11 @@ export function PreNominaPage() {
                 disabled={actionBusy}
                 onClick={() => setAddLine(null)}
                 variant="secondary"
-                className="flex-1"
+                className="h-14 flex-1"
               >
                 Cancelar
               </Button>
-              <Button onClick={handleAddLinea} disabled={actionBusy}>
+              <Button onClick={handleAddLinea} disabled={actionBusy} className="h-14">
                 {actionBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                 Agregar
               </Button>

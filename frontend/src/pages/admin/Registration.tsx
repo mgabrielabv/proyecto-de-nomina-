@@ -15,7 +15,9 @@ import { listProfiles, type SystemProfile } from '../../features/auth/services';
 import {
   listCargos,
   registerPerson,
+  verificarDisponibilidad,
   type Cargo,
+  type DisponibilidadRegistro,
   type MaritalStatus,
   type PaymentFrequency,
   type PaymentType,
@@ -134,6 +136,9 @@ export function AdminRegistration() {
   const [cargosLoading, setCargosLoading] = useState(true);
   const [cargosError, setCargosError] = useState<string | null>(null);
   const [includeLaboral, setIncludeLaboral] = useState(true);
+  const [disponibilidad, setDisponibilidad] = useState<DisponibilidadRegistro | null>(null);
+  const [verificando, setVerificando] = useState(false);
+  const [disponibilidadError, setDisponibilidadError] = useState<string | null>(null);
 
   const canListProfiles = useMemo(() => {
     if (!user) return false;
@@ -192,7 +197,68 @@ export function AdminRegistration() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canAssignPrivilegedProfiles, canListProfiles]);
 
+  // Disponibilidad temprana: solo se consultan los campos que ya tienen un
+  // valor plausible. El backend valida el formato y limita las consultas, así
+  // que el debounce evita gastar ese cupo en cada pulsación.
+  useEffect(() => {
+    const cedula = values.cedula.trim();
+    const username = values.username.trim();
+    const email = values.email.trim();
+    const datos: { cedula?: string; username?: string; email?: string } = {};
+    if (cedula.length >= 4) datos.cedula = cedula;
+    if (username.length >= LIMITS.username.min) datos.username = username;
+    if (email && EMAIL_RE.test(email)) datos.email = email;
+
+    if (!canListProfiles || Object.keys(datos).length === 0) {
+      setDisponibilidad(null);
+      setDisponibilidadError(null);
+      setVerificando(false);
+      return;
+    }
+
+    let vivo = true;
+    setVerificando(true);
+    const temporizador = window.setTimeout(() => {
+      void verificarDisponibilidad(datos)
+        .then((respuesta) => {
+          if (vivo) {
+            setDisponibilidad(respuesta);
+            setDisponibilidadError(null);
+          }
+        })
+        .catch((error: unknown) => {
+          if (vivo) {
+            setDisponibilidad(null);
+            setDisponibilidadError(
+              error instanceof Error
+                ? error.message
+                : 'No se pudo verificar la disponibilidad.',
+            );
+          }
+        })
+        .finally(() => {
+          if (vivo) setVerificando(false);
+        });
+    }, 350);
+
+    return () => {
+      vivo = false;
+      window.clearTimeout(temporizador);
+    };
+  }, [canListProfiles, values.cedula, values.username, values.email]);
+
   const set = (patch: Partial<FormValues>) => setValues((current) => ({ ...current, ...patch }));
+
+  const ocupado = (campo: 'cedula' | 'email' | 'username') => {
+    const detalle = disponibilidad?.campos[campo];
+    if (!detalle || detalle.disponible) return null;
+    return detalle.mensaje ?? 'Este valor ya está registrado.';
+  };
+
+  const libre = (campo: 'cedula' | 'email' | 'username') => {
+    const detalle = disponibilidad?.campos[campo];
+    return Boolean(detalle?.disponible && !verificando && !errors[campo]);
+  };
 
   const validate = (targetStep: number) => {
     const next: Record<string, string> = {};
@@ -281,6 +347,17 @@ export function AdminRegistration() {
     const result = await registerPerson(buildPayload());
     setBusy(false);
     if (!result.ok) {
+      if (result.detalles) {
+        setDisponibilidad(result.detalles);
+        const conflictos = result.detalles.conflictos;
+        setErrors(
+          conflictos.reduce<Record<string, string>>((anteriores, campo) => {
+            const mensaje = result.detalles?.campos[campo]?.mensaje;
+            return mensaje ? { ...anteriores, [campo]: mensaje } : anteriores;
+          }, {}),
+        );
+        setStep(conflictos.includes('username') ? 1 : 0);
+      }
       push(result.error ?? 'No se pudo registrar la persona.', 'error');
       return;
     }
@@ -294,6 +371,8 @@ export function AdminRegistration() {
     setStep(0);
     setDone(false);
     setIncludeLaboral(true);
+    setDisponibilidad(null);
+    setDisponibilidadError(null);
     const empleado = profiles.find((profile) => profile.nombre === 'Empleado');
     setSelectedProfiles(empleado ? [empleado.id] : []);
   };
@@ -352,6 +431,13 @@ export function AdminRegistration() {
           ) : (
             <>
               <Stepper steps={STEPS} current={step} onSelect={setStep} />
+              {(verificando || disponibilidadError) && (
+                <p className="text-xs text-text-muted" aria-live="polite">
+                  {verificando
+                    ? 'Verificando disponibilidad de cédula, correo y usuario…'
+                    : disponibilidadError}
+                </p>
+              )}
               {(profilesError || cargosError) && (
                 <AsyncError
                   message={[profilesError, cargosError].filter(Boolean).join(' ')}
@@ -369,7 +455,14 @@ export function AdminRegistration() {
                       </p>
                     </div>
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-                      <Input name="cedula" label="Cédula" value={values.cedula} error={errors.cedula} onChange={(value) => set({ cedula: value })} />
+                      <Input
+                        name="cedula"
+                        label="Cédula"
+                        value={values.cedula}
+                        error={errors.cedula ?? ocupado('cedula') ?? undefined}
+                        success={libre('cedula')}
+                        onChange={(value) => set({ cedula: value })}
+                      />
                       <Input name="primer-nombre" label="Primer nombre" value={values.primer_nombre} error={errors.primer_nombre} onChange={(value) => set({ primer_nombre: value })} />
                       <Input name="segundo-nombre" label="Segundo nombre" value={values.segundo_nombre} onChange={(value) => set({ segundo_nombre: value })} />
                     </div>
@@ -405,7 +498,8 @@ export function AdminRegistration() {
                         inputMode="email"
                         autoComplete="email"
                         value={values.email}
-                        error={errors.email}
+                        error={errors.email ?? ocupado('email') ?? undefined}
+                        success={libre('email')}
                         onChange={(value) => set({ email: value })}
                         maxLength={LIMITS.email.max}
                         showCounter="focus"
@@ -424,7 +518,14 @@ export function AdminRegistration() {
                       </p>
                     </div>
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-                      <Input name="username" label="Nombre de usuario" value={values.username} error={errors.username} onChange={(value) => set({ username: value })} />
+                      <Input
+                        name="username"
+                        label="Nombre de usuario"
+                        value={values.username}
+                        error={errors.username ?? ocupado('username') ?? undefined}
+                        success={libre('username')}
+                        onChange={(value) => set({ username: value })}
+                      />
                       <Input name="password" label="Contraseña" type="password" value={values.password} error={errors.password} onChange={(value) => set({ password: value })} />
                       <Input name="confirm-password" label="Confirmar contraseña" type="password" value={values.confirmPassword} error={errors.confirmPassword} onChange={(value) => set({ confirmPassword: value })} />
                     </div>

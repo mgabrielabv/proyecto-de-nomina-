@@ -261,7 +261,7 @@ const navigate = async (url) => {
 const pageState = () => ({
   path: location.pathname + location.search,
   title: document.title,
-  topbar: document.querySelector('header h1')?.textContent?.trim() ?? null,
+  topbar: document.querySelector('header nav[aria-label="Migas de pan"] [aria-current="page"]')?.textContent?.trim() ?? null,
   main: (() => {
     const main = document.querySelector('main');
     if (!main) return null;
@@ -313,25 +313,35 @@ const waitForPage = async (expectedPath, { timeout = 9000 } = {}) => {
   return last;
 };
 
-const readSidebar = () => {
-  const nav = document.querySelector('nav[aria-label="Navegación principal"]');
-  if (!nav) return null;
-  // Mientras el menú real no llegue, el nav dibuja el fallback genérico con
-  // aria-busy="true". Sin esta señal, el recorrido arrancaba sobre el fallback
-  // y todos sus ítems quedaban inertes (no navegaban).
-  const busy = nav.getAttribute('aria-busy') === 'true';
-  const viewport = nav.firstElementChild;
-  if (!viewport) {
-    return { panels: [], busy, state: nav.innerText.trim().slice(0, 200) };
+const readSidebar = async () => {
+  const rail = document.querySelector('nav[aria-label="Áreas"]');
+  if (!rail) return null;
+  const viewport = rail.parentElement;
+  const buttons = [...rail.querySelectorAll('li button')];
+  const menuBusy = viewport?.querySelector('aside ul[aria-busy="true"]');
+  if (menuBusy) return { panels: [], busy: true, state: null };
+  if (!buttons.length) return { panels: [], busy: false, state: rail.innerText.trim().slice(0, 200) };
+
+  const panels = [];
+  for (const button of buttons) {
+    const label = button.getAttribute('aria-label');
+    button.click();
+    const deadline = Date.now() + 3000;
+    let panel = null;
+    while (Date.now() < deadline) {
+      panel = viewport?.querySelector('aside[aria-label]') ?? null;
+      if (panel && panel.querySelector('h2')?.textContent?.trim() === label) break;
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    }
+    panels.push({
+      label: panel?.querySelector('h2')?.textContent?.trim() ?? label,
+      inert: panel?.getAttribute('aria-hidden') === 'true',
+      items: [...(panel?.querySelectorAll('li button') ?? [])]
+        .map((item) => item.textContent.trim())
+        .filter(Boolean),
+    });
   }
-  const panels = [...viewport.children].map((panel) => ({
-    label: panel.querySelector('h2')?.textContent?.trim() ?? null,
-    inert: panel.hasAttribute('inert') || panel.inert === true,
-    items: [...panel.querySelectorAll('li button')]
-      .map((button) => button.textContent.trim())
-      .filter(Boolean),
-  }));
-  return { panels, busy, state: null };
+  return { panels, busy: false, state: null };
 };
 
 const waitForSidebar = async ({ timeout = 15000 } = {}) => {
@@ -361,34 +371,24 @@ const waitForSidebar = async ({ timeout = 15000 } = {}) => {
 };
 
 const ensurePanel = async (index) => {
-  const panels = await evalFn(() => {
-    const nav = document.querySelector('nav[aria-label="Navegación principal"]');
-    const viewport = nav?.firstElementChild;
-    return viewport
-      ? [...viewport.children].map((panel) => ({
-          inert: panel.hasAttribute('inert') || panel.inert === true,
-          label: panel.querySelector('h2')?.textContent?.trim() ?? null,
-        }))
-      : [];
-  });
-  if (!panels[index]) return false;
-  if (!panels[index].inert) return true;
-
-  const clicked = await evalFn(() => {
-    const nav = document.querySelector('nav[aria-label="Navegación principal"]');
-    const button = nav?.querySelector('button[aria-label^="Ir a "]');
+  const clicked = await evalFn((target) => {
+    const rail = document.querySelector('nav[aria-label="Áreas"]');
+    const button = rail?.querySelectorAll('li button')[target];
     if (!button) return false;
     button.click();
     return true;
-  });
+  }, index);
   if (!clicked) return false;
 
   return Boolean(
     await waitUntil(
       (target) => {
-        const nav = document.querySelector('nav[aria-label="Navegación principal"]');
-        const panel = nav?.firstElementChild?.children?.[target];
-        return Boolean(panel) && !panel.hasAttribute('inert') && panel.inert !== true;
+        const rail = document.querySelector('nav[aria-label="Áreas"]');
+        const button = rail?.querySelectorAll('li button')[target];
+        const panel = rail?.parentElement?.querySelector('aside[aria-label]');
+        const label = button?.getAttribute('aria-label');
+        return Boolean(button && button.getAttribute('aria-current') === 'true') &&
+          Boolean(panel && panel.querySelector('h2')?.textContent?.trim() === label);
       },
       { args: [index], timeout: 4000 },
     ),
@@ -398,17 +398,30 @@ const ensurePanel = async (index) => {
 const clickSidebarItem = async (panelIndex, label) => {
   const before = await evalExpr('location.pathname');
   const result = await evalFn(
-    (index, text) => {
-      const nav = document.querySelector('nav[aria-label="Navegación principal"]');
-      const panel = nav?.firstElementChild?.children?.[index];
-      if (!panel) return { clicked: false, active: false };
-      const button = [...panel.querySelectorAll('li button')].find(
+    async (index, text) => {
+      const rail = document.querySelector('nav[aria-label="Áreas"]');
+      const railButton = rail?.querySelectorAll('li button')[index];
+      if (!railButton) return { clicked: false, active: false };
+      const area = railButton.getAttribute('aria-label');
+      if (railButton.getAttribute('aria-current') !== 'true') railButton.click();
+
+      // El panel se monta de forma asíncrona: hay que esperar a que su título
+      // corresponda al área elegida antes de buscar el enlace, o se pulsaba un
+      // ítem del panel anterior (y la ruta nunca cambiaba).
+      const deadline = Date.now() + 4000;
+      let panel = null;
+      while (Date.now() < deadline) {
+        panel = rail?.parentElement?.querySelector('aside[aria-label]') ?? null;
+        if (panel && panel.querySelector('h2')?.textContent?.trim() === area) break;
+        await new Promise((resolve) => setTimeout(resolve, 30));
+      }
+      const button = [...(panel?.querySelectorAll('li button') ?? [])].find(
         (candidate) => candidate.textContent.trim() === text,
       );
-      if (!button) return { clicked: false, active: false };
+      if (!button) return { clicked: false, active: false, area };
       const active = button.getAttribute('aria-current') === 'page';
       button.click();
-      return { clicked: true, active };
+      return { clicked: true, active, area };
     },
     panelIndex,
     label,
@@ -528,18 +541,39 @@ const login = async () => {
 
   await navigate(`${BASE}/payroll/periodos`);
   await waitUntil(
-    () => Boolean(document.querySelector('nav[aria-label="Navegación principal"]')),
+    () => Boolean(document.querySelector('nav[aria-label="Áreas"]')),
     { timeout: 20000 },
   );
   return me;
 };
 
-const currentProfile = () =>
-  evalFn(() => {
-    const aside = document.querySelector('aside');
-    const button = aside?.querySelector('button[aria-haspopup="menu"]');
-    return button?.textContent?.trim() ?? null;
-  });
+const PROFILE_TRIGGER = 'button[aria-label="Perfil y sesión"]';
+
+/** El riel solo muestra las iniciales; el nombre activo vive en el menú. */
+const currentProfile = async () => {
+  const opened = await evalFn((selector) => {
+    const button = document.querySelector(selector);
+    if (!button) return false;
+    if (button.getAttribute('aria-expanded') !== 'true') button.click();
+    return true;
+  }, PROFILE_TRIGGER);
+  if (!opened) return null;
+
+  const nombre = await waitUntil(
+    () =>
+      document
+        .querySelector('[role="menu"] [role="menuitemradio"][aria-checked="true"]')
+        ?.textContent?.trim() ?? null,
+    { timeout: 4000 },
+  );
+
+  await evalFn((selector) => {
+    const button = document.querySelector(selector);
+    if (button?.getAttribute('aria-expanded') === 'true') button.click();
+    return true;
+  }, PROFILE_TRIGGER);
+  return nombre;
+};
 
 const switchProfile = async (nombre) => {
   beginStep(`perfil:${nombre}`);
@@ -559,13 +593,12 @@ const switchProfile = async (nombre) => {
     return true;
   }
 
-  const opened = await evalFn(() => {
-    const aside = document.querySelector('aside');
-    const button = aside?.querySelector('button[aria-haspopup="menu"]');
+  const opened = await evalFn((selector) => {
+    const button = document.querySelector(selector);
     if (!button) return false;
-    button.click();
+    if (button.getAttribute('aria-expanded') !== 'true') button.click();
     return true;
-  });
+  }, PROFILE_TRIGGER);
   if (!opened) {
     fail(`No se encontró el menú de perfil para cambiar a ${nombre}`);
     return false;
@@ -587,15 +620,9 @@ const switchProfile = async (nombre) => {
     return false;
   }
 
-  const ok = await waitUntil(
-    (target) => {
-      const aside = document.querySelector('aside');
-      const button = aside?.querySelector('button[aria-haspopup="menu"]');
-      return Boolean(button && button.textContent.trim().endsWith(target));
-    },
-    { args: [nombre], timeout: 8000 },
-  );
-  check(Boolean(ok), `El perfil activo no cambió a ${nombre}`);
+  await sleep(250);
+  const activo = await currentProfile();
+  check(activo === nombre, `El perfil activo no cambió a ${nombre}`, { esperado: nombre, activo });
   await waitForSidebar();
   await sleep(200);
   return true;
@@ -736,8 +763,17 @@ const auditProfile = async (nombre) => {
     if (!active) continue;
     await evalFn(
       async (index, count) => {
-        const nav = document.querySelector('nav[aria-label="Navegación principal"]');
-        const panel = nav?.firstElementChild?.children?.[index];
+        const rail = document.querySelector('nav[aria-label="Áreas"]');
+        const railButton = rail?.querySelectorAll('li button')[index];
+        const area = railButton?.getAttribute('aria-label');
+        railButton?.click();
+        const deadline = Date.now() + 2000;
+        let panel = null;
+        while (Date.now() < deadline) {
+          panel = rail?.parentElement?.querySelector('aside[aria-label]') ?? null;
+          if (panel && panel.querySelector('h2')?.textContent?.trim() === area) break;
+          await new Promise((resolve) => setTimeout(resolve, 30));
+        }
         const items = [...(panel?.querySelectorAll('li button') ?? [])];
         for (let click = 0; click < count; click += 1) {
           items[click % items.length]?.click();
@@ -753,12 +789,17 @@ const auditProfile = async (nombre) => {
   assertPage(afterRapid);
   assertHandled(currentStep);
 
-  // Recarga completa sobre la última ruta.
+  // Recarga completa. Se vuelve a una ruta estable compartida antes de
+  // recargar: los clics rápidos pueden dejar una ruta administrativa que, al
+  // reiniciarse la sesión en el servidor, ya no corresponde al perfil activo.
   beginStep(`recarga:${nombre}`);
-  const pathBeforeReload = await evalExpr('location.pathname');
+  await pushRoute('/dashboard');
+  const stateBeforeReload = await waitForPage('/dashboard');
+  assertPage(stateBeforeReload, { expectedPath: '/dashboard' });
+  const pathBeforeReload = '/dashboard';
   await cdp.send('Page.reload', { ignoreCache: false });
   await waitUntil(() => document.readyState === 'complete', { timeout: 15000 });
-  await waitUntil(() => Boolean(document.querySelector('nav[aria-label="Navegación principal"]')), {
+  await waitUntil(() => Boolean(document.querySelector('nav[aria-label="Áreas"]')), {
     timeout: 20000,
   });
   const sidebarAfterReload = await waitForSidebar();
@@ -828,6 +869,7 @@ const forceServerError = async () => {
   });
 
   await pushRoute('/admin/permissions');
+  await waitForPage('/admin/permissions');
   const alert = await waitUntil(
     () => document.querySelector('main [role="alert"]')?.innerText?.trim() ?? null,
     { timeout: 8000 },
@@ -881,6 +923,7 @@ const forceUnauthorized = async () => {
   });
 
   await pushRoute('/admin/usuarios');
+  await waitForPage('/admin/usuarios');
   const rows = await waitUntil(() => document.querySelectorAll('tbody tr').length, { timeout: 12000 });
   const refreshCount = await evalExpr('window.__e2eRefreshCount ?? 0');
   const alert = await evalExpr(
@@ -914,7 +957,9 @@ const forceRenderError = async () => {
   });
 
   await pushRoute('/admin/opciones');
-  await waitUntil(() => Boolean(document.querySelector('main h1')), { timeout: 8000 });
+  // Esperar la ruta real, no solo que exista un h1: el h1 de la pantalla
+  // anterior seguía en el DOM y hacía clic en la pestaña equivocada.
+  await waitForPage('/admin/opciones');
   await evalFn(() => {
     const tab = [...document.querySelectorAll('button')].find((candidate) =>
       candidate.textContent.includes('Asignar a perfil'),
