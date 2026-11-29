@@ -46,6 +46,20 @@ son `CORREO_PROVEEDOR` (`desactivado`, `consola`, `ethereal`, `smtp`, `http`),
 También aplican `DATABASE_URL`, `DATABASE_SSL`, `FRONTEND_URL`, `PORT`,
 `SESSION_SECRET` y `JWT_SECRET`.
 
+Para activar el worker en desarrollo sin entregar correo real, agregar al
+`.env` local (no versionado):
+
+```dotenv
+CORREO_PROVEEDOR=consola
+CORREO_REMITENTE=nomina@onyx.test
+CORREO_NOMBRE_REMITENTE=Onyx Nómina
+CORREO_ADJUNTAR_PDF=false
+```
+
+`consola` imprime cada mensaje en la terminal del backend y marca la outbox
+como entregada; está prohibido con `NODE_ENV=production`. Cambiar `.env`
+exige **reiniciar el backend**: nodemon no vigila ese archivo.
+
 Frontend: `VITE_API_URL` (por defecto `http://localhost:3002`).
 
 Script de verificación: `E2E_BASE` (Vite) y `E2E_REPORT_CORREOS` (ruta del
@@ -87,6 +101,11 @@ tomarlas con el worker activo y el proveedor configurado.
   archivos nuevos huérfanos de ese intento.
 - `emptyAction` solo existe en la tabla de Períodos; Despidos y Correos son
   propiedad de la otra sesión y no se modificaron.
+- El aviso «El envío está desactivado (CORREO_PROVEEDOR=desactivado)» era el
+  estado esperado: `.env` no tenía variables `CORREO_*`. Se configuró
+  `CORREO_PROVEEDOR=consola` solo en local y se reinició el backend; la
+  llamada a `Payroll/Correo/estado` devuelve
+  `{ proveedor: 'consola', configurado: true, workerActivo: true }`.
 - Los commits son locales; no se hizo push. En el repo anidado del backend
   `AGENTS.md` sigue modificado y no incluido en el commit propio.
 
