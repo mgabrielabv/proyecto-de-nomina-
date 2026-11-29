@@ -71,16 +71,17 @@ export function SidebarNav({ perfilId, onNavigate }: SidebarNavProps) {
                   <button
                     key={candidate.id}
                     type="button"
+                    data-sb-chip
                     onClick={() => setSelectedId(candidate.id)}
                     aria-pressed={active}
                     className={cn(
-                      'flex h-9 shrink-0 snap-start items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors',
+                      'flex h-9 shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors',
                       active
-                        ? 'border-[var(--sb-brand)] bg-[var(--sb-brand)] text-[var(--sb-brand-text)]'
-                        : 'border-[var(--sb-border)] bg-[var(--sb-panel)] text-[var(--sb-text-secondary)] hover:bg-[var(--sb-hover)] hover:text-[var(--sb-text)]',
+                        ? 'border-[var(--sb-brand)] bg-[var(--sb-brand-soft)] text-[var(--sb-brand)]'
+                        : 'border-[var(--sb-border)] bg-[var(--sb-chip)] text-[var(--sb-text)] hover:bg-[var(--sb-hover)] hover:text-[var(--sb-text-strong)]',
                     )}
                   >
-                    <Icon className="h-4 w-4" aria-hidden />
+                    <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden />
                     {candidate.label}
                   </button>
                 );

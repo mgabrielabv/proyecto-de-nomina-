@@ -93,11 +93,16 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
         open && 'bg-[var(--sb-active)]',
       )}
     >
-      <Avatar name={user.name} size="sm" className={rail ? 'h-10 w-10' : undefined} />
+      <Avatar
+        data-sb-avatar
+        name={user.name}
+        size="sm"
+        className={rail ? cn('!h-10 !w-10', open && 'ring-2 ring-[var(--sb-brand)] ring-offset-2 ring-offset-[var(--sb-rail)]') : undefined}
+      />
       {!rail && (
         <>
           <div className="ml-3 min-w-0 flex-1 overflow-hidden whitespace-nowrap text-left">
-            <p className="truncate text-sm font-semibold text-[var(--sb-text)]">{user.name}</p>
+            <p className="truncate text-sm font-semibold text-[var(--sb-text-strong)]">{user.name}</p>
             <p className="truncate text-xs text-[var(--sb-text-muted)]">{user.activeProfile.nombre}</p>
           </div>
           <ChevronRight
@@ -119,7 +124,7 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
       className={cn('relative', rail ? 'p-2' : 'border-t border-[var(--sb-border)] p-3')}
     >
       {rail ? (
-        <Tooltip content="Perfil y sesión" side="right" delay={120} className="onyx-sidebar">
+        <Tooltip content="Perfil y sesión" side="right" delay={150} arrow className="onyx-sidebar">
           {trigger}
         </Tooltip>
       ) : (
@@ -137,11 +142,11 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
               animate={reduce || lowEnd ? undefined : 'show'}
               exit={reduce || lowEnd ? undefined : 'exit'}
               style={menuStyle}
-              className="onyx-sidebar menu-surface z-[60] overflow-hidden rounded-xl border border-[var(--sb-border)] bg-[var(--sb-raised)] p-1.5 shadow-popover"
+              className="onyx-sidebar menu-surface z-[60] overflow-hidden rounded-xl border border-[var(--sb-border)] bg-[var(--sb-chip)] p-1.5 shadow-popover"
             >
               <ScrollArea axis="y" className="max-h-[inherit]">
                 <div className="px-2.5 py-1.5">
-                  <p className="truncate text-sm font-semibold text-[var(--sb-text)]">{user.name}</p>
+                  <p className="truncate text-sm font-semibold text-[var(--sb-text-strong)]">{user.name}</p>
                   <p className="truncate text-xs text-[var(--sb-text-muted)]">{user.activeProfile.nombre}</p>
                 </div>
               <div className="my-1 h-px bg-[var(--sb-border)]" />

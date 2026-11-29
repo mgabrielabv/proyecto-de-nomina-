@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bell, Menu, PanelLeft, Search } from 'lucide-react';
+import { Bell, Menu, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react';
 import { dropdownVariants } from '../../../animations/variants';
 import { Breadcrumbs } from '../../ui/Breadcrumbs';
 import { ThemeToggle } from '../../ui/ThemeToggle';
@@ -53,7 +53,11 @@ export function Topbar({ title, panelCollapsed = false, onToggleSidebar, onOpenD
             aria-expanded={!panelCollapsed}
             className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-text-secondary transition-colors duration-150 hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface lg:flex"
           >
-            <PanelLeft className="h-[18px] w-[18px]" aria-hidden />
+            {panelCollapsed ? (
+              <PanelLeftOpen className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
+            ) : (
+              <PanelLeftClose className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
+            )}
           </button>
         </Tooltip>
       )}

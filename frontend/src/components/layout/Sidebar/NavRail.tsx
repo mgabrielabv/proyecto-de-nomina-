@@ -58,7 +58,7 @@ export function NavRail({ groups, activeId, activeIndex, onSelect, loading = fal
       aria-label="Áreas"
       className="flex h-full w-16 shrink-0 flex-col items-center border-r border-[var(--sb-border)] bg-[var(--sb-rail)] py-3"
     >
-      <div className="mb-4 flex h-11 items-center justify-center">
+      <div className="mb-5 flex h-11 items-center justify-center">
         <BrandMark compact onDark />
       </div>
 

@@ -9,10 +9,12 @@ export interface TooltipProps {
   children: ReactElement;
   side?: 'right' | 'top' | 'bottom' | 'left';
   delay?: number;
+  /** Flecha sólida del mismo color que la superficie del tooltip. */
+  arrow?: boolean;
   className?: string;
 }
 
-export function Tooltip({ content, children, side = 'right', delay = 300, className }: TooltipProps) {
+export function Tooltip({ content, children, side = 'right', delay = 300, arrow = false, className }: TooltipProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<{ top: number; left: number } | null>(null);
@@ -101,6 +103,19 @@ export function Tooltip({ content, children, side = 'right', delay = 300, classN
               style={{ position: 'fixed', top: coords.top, left: coords.left, transform, zIndex: 200 }}
               className={cn('pointer-events-none whitespace-nowrap rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text shadow-popover', className)}
             >
+              {arrow && (
+                <span
+                  aria-hidden
+                  data-sb-tooltip-arrow
+                  className={cn(
+                    'absolute h-2 w-2 rotate-45 border-border bg-surface',
+                    side === 'right' && '-left-1 top-1/2 -translate-y-1/2 border-b border-l',
+                    side === 'left' && '-right-1 top-1/2 -translate-y-1/2 border-t border-r',
+                    side === 'top' && '-bottom-1 left-1/2 -translate-x-1/2 border-b border-r',
+                    side === 'bottom' && '-top-1 left-1/2 -translate-x-1/2 border-l border-t',
+                  )}
+                />
+              )}
               {content}
             </motion.div>
           )}

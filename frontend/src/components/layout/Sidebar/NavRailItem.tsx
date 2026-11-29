@@ -26,6 +26,7 @@ export const NavRailItem = forwardRef<HTMLButtonElement, NavRailItemProps>(funct
     <motion.button
       ref={ref}
       type="button"
+      data-sb-rail-item
       onClick={onSelect}
       onFocus={onFocus}
       tabIndex={tabIndex}
@@ -33,25 +34,26 @@ export const NavRailItem = forwardRef<HTMLButtonElement, NavRailItemProps>(funct
       aria-current={active ? 'true' : undefined}
       whileTap={reduce || lowEnd ? undefined : { scale: 0.94 }}
       className={cn(
-        'relative flex h-11 w-11 items-center justify-center rounded-xl text-[var(--sb-text-secondary)] transition-colors duration-150',
-        'hover:bg-[var(--sb-hover)] hover:text-[var(--sb-text)]',
-        active && 'bg-[var(--sb-active)] text-[var(--sb-text)]',
+        'relative flex h-11 w-11 items-center justify-center rounded-xl text-[var(--sb-text)] transition-colors duration-150',
+        'hover:bg-[var(--sb-hover)] hover:text-[var(--sb-text-strong)]',
+        active && 'bg-[var(--sb-active)] text-[var(--sb-text-strong)]',
       )}
     >
       {active && (
         <motion.span
           layoutId="rail-indicator"
+          data-sb-indicator
           transition={reduce ? { duration: 0.01 } : SPRING.snappy}
-          className="absolute -left-[10px] top-2.5 h-6 w-[3px] rounded-full bg-[var(--sb-brand)]"
+          className="absolute -left-[10px] top-[11px] h-[22px] w-[3px] rounded-full bg-[var(--sb-brand)]"
         />
       )}
-      <Icon className="h-5 w-5" aria-hidden />
+      <Icon data-sb-icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
     </motion.button>
   );
 
   return (
     <li className="flex justify-center">
-      <Tooltip content={group.label} side="right" delay={120} className="onyx-sidebar">
+      <Tooltip content={group.label} side="right" delay={150} arrow className="onyx-sidebar">
         {button}
       </Tooltip>
     </li>

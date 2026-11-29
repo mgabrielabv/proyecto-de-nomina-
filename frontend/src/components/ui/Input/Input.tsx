@@ -188,6 +188,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(pro
   return (
     <div className="relative">
       <motion.div
+        data-field
         variants={inputShellVariants}
         initial="rest"
         animate={controls}

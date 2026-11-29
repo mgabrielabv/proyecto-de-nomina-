@@ -8,6 +8,7 @@ export interface AvatarProps {
   size?: AvatarSize;
   className?: string;
   muted?: boolean;
+  'data-sb-avatar'?: boolean;
 }
 
 const sizeClasses: Record<AvatarSize, string> = {
@@ -18,9 +19,10 @@ const sizeClasses: Record<AvatarSize, string> = {
   xl: 'h-24 w-24 text-2xl',
 };
 
-export function Avatar({ name, size = 'md', className, muted = false }: AvatarProps) {
+export function Avatar({ name, size = 'md', className, muted = false, 'data-sb-avatar': dataSbAvatar }: AvatarProps) {
   return (
     <motion.span
+      data-sb-avatar={dataSbAvatar ? '' : undefined}
       whileHover={{ scale: 1.04 }}
       transition={{ type: 'spring', stiffness: 400, damping: 22 }}
       aria-hidden

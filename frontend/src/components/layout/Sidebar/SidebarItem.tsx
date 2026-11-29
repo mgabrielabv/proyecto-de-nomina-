@@ -28,21 +28,24 @@ export function SidebarItem({ item, rowIndex = 0, onNavigate }: SidebarItemProps
     >
       <button
         type="button"
+        data-sb-row
         onClick={() => {
           navigate(item.path);
           onNavigate?.();
         }}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'group relative flex h-9 w-full items-center rounded-lg px-3 text-[13.5px] font-medium transition-colors duration-150',
-          'hover:bg-[var(--sb-hover)] hover:text-[var(--sb-text)]',
-          active ? 'bg-[var(--sb-active)] text-[var(--sb-text)]' : 'text-[var(--sb-text-secondary)]',
+          'group relative flex h-10 w-full items-center rounded-lg px-3 text-[13.5px] font-medium transition-colors duration-150',
+          'hover:bg-[var(--sb-hover)] hover:text-[var(--sb-text-strong)]',
+          active ? 'bg-[var(--sb-active)] text-[var(--sb-text-strong)]' : 'text-[var(--sb-text)]',
         )}
       >
         {active && (
-          <span className="absolute bottom-2 left-0 top-2 w-0.5 rounded-full bg-[var(--sb-brand)]" aria-hidden />
+          <span data-sb-row-indicator className="absolute left-0 top-[11px] h-[18px] w-[2px] rounded-full bg-[var(--sb-brand)]" aria-hidden />
         )}
-        <Icon className="mr-2.5 h-4 w-4 shrink-0" aria-hidden />
+        <span data-sb-row-icon-wrap className="mr-2.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[var(--sb-chip)]">
+          <Icon data-sb-row-icon className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+        </span>
         <span className="truncate">{item.label}</span>
       </button>
     </motion.li>

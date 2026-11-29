@@ -1,9 +1,9 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { MenuIcon, RotateCw } from 'lucide-react';
+import { MenuIcon, RotateCw, Search } from 'lucide-react';
 import { DURATION, EASE, SIDEBAR_PANEL_WIDTH } from '../../../constants';
 import { useLowEndDevice } from '../../../hooks';
-import { useMenuStore } from '../../../store';
+import { useMenuStore, useUiStore } from '../../../store';
 import type { NavGroup } from '../../../store/menuStore';
 import { cn } from '../../../utils';
 import { ScrollArea } from '../../ui/ScrollArea';
@@ -21,12 +21,14 @@ export function NavPanel({ group, activeIndex, collapsed, perfilId, onNavigate }
   const menuLoading = useMenuStore((state) => state.loading);
   const menuError = useMenuStore((state) => state.error);
   const fetchMenu = useMenuStore((state) => state.fetchMenu);
+  const setCommandOpen = useUiStore((state) => state.setCommandOpen);
   const reduce = useReducedMotion() ?? false;
   const lowEnd = useLowEndDevice();
   const simple = reduce || lowEnd;
   const asideRef = useRef<HTMLElement>(null);
   const previousIndexRef = useRef(activeIndex);
   const dir = activeIndex >= previousIndexRef.current ? 1 : -1;
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
   useEffect(() => {
     previousIndexRef.current = activeIndex;
@@ -85,6 +87,7 @@ export function NavPanel({ group, activeIndex, collapsed, perfilId, onNavigate }
   return (
     <aside
       ref={asideRef}
+      data-sidebar-panel
       aria-label={group?.label ?? 'Menú'}
       aria-hidden={collapsed}
       className={cn(
@@ -95,16 +98,17 @@ export function NavPanel({ group, activeIndex, collapsed, perfilId, onNavigate }
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={group?.id ?? 'estado'} variants={contentVariants} initial="initial" animate="animate" exit="exit" className="flex h-full min-h-0 flex-col">
-          <header className="px-5 pb-3 pt-5">
-            <h2 className="text-[15px] font-semibold tracking-tight text-[var(--sb-text)]">{group?.label ?? 'Menú'}</h2>
+          <header className="px-5 pb-4 pt-6">
+            <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--sb-text)]">Pantallas</p>
+            <h2 className="text-[15px] font-semibold tracking-tight text-[var(--sb-text-strong)]">{group?.label ?? 'Menú'}</h2>
             <p className="mt-0.5 text-xs leading-snug text-[var(--sb-text-muted)]">{group?.description ?? 'Opciones disponibles para tu perfil'}</p>
           </header>
 
           <ScrollArea axis="y" className="min-h-0 flex-1">
-            <ul aria-busy={menuLoading} onKeyDown={handleListKeyDown} className="space-y-0.5 px-3 pb-4">
+            <ul aria-busy={menuLoading} onKeyDown={handleListKeyDown} className="mx-3 space-y-0.5 pb-4">
               {menuLoading
                 ? [0, 1, 2, 3].map((index) => (
-                    <li key={index} className="flex h-9 items-center gap-3 px-3">
+                    <li key={index} className="flex h-10 items-center gap-3">
                       <span className="skeleton h-4 w-4 shrink-0 rounded" aria-hidden />
                       <span className="skeleton h-3 w-24 rounded" aria-hidden />
                     </li>
@@ -116,6 +120,22 @@ export function NavPanel({ group, activeIndex, collapsed, perfilId, onNavigate }
                     ))}
             </ul>
           </ScrollArea>
+
+          <footer className="shrink-0 border-t border-[var(--sb-border)] p-3">
+            <button
+              type="button"
+              onClick={() => setCommandOpen(true)}
+              aria-label="Buscar pantallas"
+              aria-keyshortcuts="Control+K Meta+K"
+              className="flex h-9 w-full items-center gap-2 rounded-lg border border-[var(--sb-border)] bg-[var(--sb-chip)] px-2.5 text-xs font-medium text-[var(--sb-text)] transition-colors duration-150 hover:bg-[var(--sb-hover)] hover:text-[var(--sb-text-strong)]"
+            >
+              <Search className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="flex-1 truncate text-left">Buscar pantallas…</span>
+              <kbd className="shrink-0 rounded border border-[var(--sb-border)] px-1.5 py-0.5 font-sans text-[10px] text-[var(--sb-text)]">
+                {isMac ? '⌘K' : 'Ctrl K'}
+              </kbd>
+            </button>
+          </footer>
         </motion.div>
       </AnimatePresence>
     </aside>

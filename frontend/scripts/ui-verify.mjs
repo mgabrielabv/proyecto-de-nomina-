@@ -2,7 +2,8 @@
 /**
  * Medición y capturas de los tres bloques de la última pasada de UI.
  * Requiere Vite en 5173 y la API en 3002.
- *   node scripts/ui-verify.mjs --out /tmp/opencode/onyx-ui/antes
+ *   node scripts/ui-verify.mjs --out /tmp/opencode/onyx-ui/final
+ *   node scripts/ui-verify.mjs --before-login --out /tmp/opencode/onyx-ui/antes
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -15,6 +16,7 @@ const BASE = process.env.UI_BASE ?? 'http://localhost:5173';
 const API = process.env.UI_API ?? 'http://localhost:3002';
 const CHROME = process.env.CHROME_BIN ?? '/usr/bin/google-chrome';
 const OUT = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : '/tmp/opencode/onyx-ui';
+const BEFORE_LOGIN = process.argv.includes('--before-login');
 const USER = process.env.UI_USER ?? 'admin_prueba';
 const PASS = process.env.UI_PASS ?? 'Password123';
 
@@ -31,6 +33,7 @@ const loginCheck = await fetch(`${API}/api/login`, {
 if (!loginCheck.ok) throw new Error(`login ${loginCheck.status}`);
 
 // --- Bloque 1: login, campo enfocado ---------------------------------------
+const sufijo = BEFORE_LOGIN ? '-antes' : '';
 for (const theme of ['light', 'dark']) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   await context.addInitScript((value) => localStorage.setItem('onyx-theme', value), theme);
@@ -40,6 +43,17 @@ for (const theme of ['light', 'dark']) {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
   await page.waitForSelector('#username');
+  if (BEFORE_LOGIN) {
+    // Reproduce la línea que se eliminó en el Bloque 1: un <span> real, no un
+    // pseudo-elemento. Permite comparar capturas "antes" y "después".
+    await page.evaluate(() => {
+      const input = document.querySelector('#username');
+      const line = document.createElement('span');
+      line.setAttribute('aria-hidden', 'true');
+      line.className = 'pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-center rounded-full bg-accent';
+      input.parentElement.appendChild(line);
+    });
+  }
   await page.focus('#username');
   await sleep(300);
   result.login[theme] = await page.evaluate(() => {
@@ -69,7 +83,7 @@ for (const theme of ['light', 'dark']) {
     };
   });
   result.login[theme].errors = errors;
-  await page.screenshot({ path: join(OUT, `login-focus-${theme}.png`) });
+  await page.screenshot({ path: join(OUT, `login-focus-${theme}${sufijo}.png`) });
 
   // Ambos campos vacíos + envío: solo errores de campo, sin banner.
   await page.getByRole('button', { name: 'Iniciar sesión' }).click();
@@ -78,7 +92,7 @@ for (const theme of ['light', 'dark']) {
     campo: Array.from(document.querySelectorAll('p[aria-live="polite"]')).map((el) => el.textContent),
     banner: Array.from(document.querySelectorAll('[role="alert"]')).map((el) => el.textContent),
   }));
-  await page.screenshot({ path: join(OUT, `login-empty-errors-${theme}.png`) });
+  await page.screenshot({ path: join(OUT, `login-empty-errors-${theme}${sufijo}.png`) });
 
   // Credenciales falsas: solo banner.
   await page.fill('#username', 'usuario_inexistente');
@@ -89,8 +103,14 @@ for (const theme of ['light', 'dark']) {
     campo: Array.from(document.querySelectorAll('p[aria-live="polite"]')).map((el) => el.textContent),
     banner: Array.from(document.querySelectorAll('[role="alert"]')).map((el) => el.textContent),
   }));
-  await page.screenshot({ path: join(OUT, `login-banner-${theme}.png`) });
+  await page.screenshot({ path: join(OUT, `login-banner-${theme}${sufijo}.png`) });
   await context.close();
+}
+
+if (BEFORE_LOGIN) {
+  await writeFile(join(OUT, 'mediciones.json'), JSON.stringify(result, null, 2));
+  await browser.close();
+  process.exit(0);
 }
 
 // --- Bloques 2 y 3: sesión iniciada ----------------------------------------
@@ -149,7 +169,7 @@ for (const theme of ['light', 'dark']) {
   await page.goto(`${BASE}/payroll/periodos`, { waitUntil: 'networkidle' });
   await sleep(500);
   await page.screenshot({ path: join(OUT, `sidebar-${theme}.png`) });
-  const toggle = page.getByRole('button', { name: 'Plegar panel' });
+  const toggle = page.getByRole('button', { name: /Plegar panel|Desplegar panel/ });
   if (await toggle.count()) {
     await toggle.click();
     await sleep(500);

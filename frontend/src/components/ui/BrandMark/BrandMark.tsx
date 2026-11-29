@@ -6,7 +6,7 @@ export interface BrandMarkProps {
   className?: string;
   /** Solo el emblema, para la barra lateral plegada. */
   compact?: boolean;
-  /** Usa el acento propio de la sidebar oscura. */
+  /** Emblema blanco con glifo oscuro, propio de la sidebar. */
   onDark?: boolean;
 }
 
@@ -14,9 +14,10 @@ export function BrandMark({ className, compact = false, onDark = false }: BrandM
   return (
     <div className={cn('flex items-center', className)} aria-label={AUTH_BRAND_NAME}>
       <span
+        data-sb-brand
         className={cn(
           'grid h-9 w-9 shrink-0 place-items-center rounded-[10px] shadow-sm',
-          onDark ? 'bg-[var(--sb-brand)] text-[var(--sb-brand-text)]' : 'bg-accent text-accent-text',
+          onDark ? 'bg-[var(--sb-text-strong)] text-[var(--sb-rail)]' : 'bg-accent text-accent-text',
         )}
       >
         <Command className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
