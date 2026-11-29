@@ -19,6 +19,7 @@ const OUT = process.argv.includes('--out') ? process.argv[process.argv.indexOf('
 const BEFORE_LOGIN = process.argv.includes('--before-login');
 const USER = process.env.UI_USER ?? 'admin_prueba';
 const PASS = process.env.UI_PASS ?? 'Password123';
+const SIZES = [[1920, 1080], [1440, 900], [1280, 720], [1024, 768], [390, 844]];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const result = { login: {}, periods: {}, sidebar: {} };
@@ -32,79 +33,121 @@ const loginCheck = await fetch(`${API}/api/login`, {
 });
 if (!loginCheck.ok) throw new Error(`login ${loginCheck.status}`);
 
-// --- Bloque 1: login, campo enfocado ---------------------------------------
+// --- Bloque A: login, campo enfocado ---------------------------------------
 const sufijo = BEFORE_LOGIN ? '-antes' : '';
 for (const theme of ['light', 'dark']) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   await context.addInitScript((value) => localStorage.setItem('onyx-theme', value), theme);
   const page = await context.newPage();
   const errors = [];
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
-  await page.waitForSelector('#username');
-  if (BEFORE_LOGIN) {
-    // Reproduce la línea que se eliminó en el Bloque 1: un <span> real, no un
-    // pseudo-elemento. Permite comparar capturas "antes" y "después".
-    await page.evaluate(() => {
+  for (const [width, height] of SIZES) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('#username');
+    if (BEFORE_LOGIN && width === 1440) {
+      // Reproduce la línea que se eliminó en el Bloque 1: un <span> real, no un
+      // pseudo-elemento. Permite comparar capturas "antes" y "después".
+      await page.evaluate(() => {
+        const input = document.querySelector('#username');
+        const line = document.createElement('span');
+        line.setAttribute('aria-hidden', 'true');
+        line.className = 'pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-center rounded-full bg-accent';
+        input.parentElement.appendChild(line);
+      });
+    }
+    await page.focus('#username');
+    await sleep(300);
+    const key = `${theme}-${width}`;
+    result.login[key] = await page.evaluate(() => {
+      const describe = (el) => {
+        const style = getComputedStyle(el);
+        const pseudo = (name) => {
+          const p = getComputedStyle(el, name);
+          return { content: p.content, width: p.width, height: p.height, background: p.backgroundColor, bottom: p.bottom };
+        };
+        return {
+          tag: el.tagName.toLowerCase(),
+          className: typeof el.className === 'string' ? el.className : '',
+          rect: (({ x, y, width, height }) => ({ x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) }))(el.getBoundingClientRect()),
+          outline: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`,
+          boxShadow: style.boxShadow,
+          borderBottom: `${style.borderBottomWidth} ${style.borderBottomStyle} ${style.borderBottomColor}`,
+          before: pseudo('::before'),
+          after: pseudo('::after'),
+        };
+      };
       const input = document.querySelector('#username');
-      const line = document.createElement('span');
-      line.setAttribute('aria-hidden', 'true');
-      line.className = 'pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-center rounded-full bg-accent';
-      input.parentElement.appendChild(line);
-    });
-  }
-  await page.focus('#username');
-  await sleep(300);
-  result.login[theme] = await page.evaluate(() => {
-    const describe = (el) => {
-      const style = getComputedStyle(el);
-      const pseudo = (name) => {
-        const p = getComputedStyle(el, name);
-        return { content: p.content, width: p.width, height: p.height, background: p.backgroundColor, bottom: p.bottom };
-      };
+      const shell = input.parentElement;
       return {
-        tag: el.tagName.toLowerCase(),
-        className: typeof el.className === 'string' ? el.className : '',
-        rect: (({ x, y, width, height }) => ({ x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) }))(el.getBoundingClientRect()),
-        outline: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`,
-        boxShadow: style.boxShadow,
-        borderBottom: `${style.borderBottomWidth} ${style.borderBottomStyle} ${style.borderBottomColor}`,
-        before: pseudo('::before'),
-        after: pseudo('::after'),
+        shell: describe(shell),
+        children: Array.from(shell.children).map(describe),
+        focusedElement: document.activeElement?.id,
       };
-    };
-    const input = document.querySelector('#username');
-    const shell = input.parentElement;
-    return {
-      shell: describe(shell),
-      children: Array.from(shell.children).map(describe),
-      focusedElement: document.activeElement?.id,
-    };
-  });
-  result.login[theme].errors = errors;
-  await page.screenshot({ path: join(OUT, `login-focus-${theme}${sufijo}.png`) });
+    });
+    result.login[key].errors = errors;
+    await page.screenshot({ path: join(OUT, `login-focus-${key}${sufijo}.png`) });
 
-  // Ambos campos vacíos + envío: solo errores de campo, sin banner.
-  await page.getByRole('button', { name: 'Iniciar sesión' }).click();
-  await sleep(400);
-  result.login[theme].erroresAlEnviarVacio = await page.evaluate(() => ({
-    campo: Array.from(document.querySelectorAll('p[aria-live="polite"]')).map((el) => el.textContent),
-    banner: Array.from(document.querySelectorAll('[role="alert"]')).map((el) => el.textContent),
-  }));
-  await page.screenshot({ path: join(OUT, `login-empty-errors-${theme}${sufijo}.png`) });
+    // Los errores de campo y el banner se comprueban una sola vez por tema:
+    // diez logins fallidos en quince minutos activan el límite del backend.
+    if (width === 1440) {
+      await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+      await sleep(400);
+      result.login[key].erroresAlEnviarVacio = await page.evaluate(() => ({
+        campo: Array.from(document.querySelectorAll('p[aria-live="polite"]')).map((el) => el.textContent),
+        banner: Array.from(document.querySelectorAll('[role="alert"]')).map((el) => el.textContent),
+      }));
+      await page.screenshot({ path: join(OUT, `login-empty-errors-${key}${sufijo}.png`) });
 
-  // Credenciales falsas: solo banner.
-  await page.fill('#username', 'usuario_inexistente');
-  await page.fill('#password', 'clave_inexistente');
-  await page.getByRole('button', { name: 'Iniciar sesión' }).click();
-  await sleep(900);
-  result.login[theme].erroresConCredencialesFalsas = await page.evaluate(() => ({
-    campo: Array.from(document.querySelectorAll('p[aria-live="polite"]')).map((el) => el.textContent),
-    banner: Array.from(document.querySelectorAll('[role="alert"]')).map((el) => el.textContent),
-  }));
-  await page.screenshot({ path: join(OUT, `login-banner-${theme}${sufijo}.png`) });
+      await page.fill('#username', 'usuario_inexistente');
+      await page.fill('#password', 'clave_inexistente');
+      await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+      await sleep(900);
+      result.login[key].erroresConCredencialesFalsas = await page.evaluate(() => ({
+        campo: Array.from(document.querySelectorAll('p[aria-live="polite"]')).map((el) => el.textContent),
+        banner: Array.from(document.querySelectorAll('[role="alert"]')).map((el) => el.textContent),
+      }));
+      await page.screenshot({ path: join(OUT, `login-banner-${key}${sufijo}.png`) });
+    }
+  }
   await context.close();
+}
+
+if (!BEFORE_LOGIN) {
+  // Esquinas del campo con valor (autocompletado simulado) a ×2.
+  for (const theme of ['light', 'dark']) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+    await context.addInitScript((value) => localStorage.setItem('onyx-theme', value), theme);
+    const page = await context.newPage();
+    await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
+    await page.fill('#username', 'admin_prueba');
+    await page.fill('#password', 'Password123');
+    await page.focus('#username');
+    await sleep(250);
+    const box = await page.locator('[data-field]').first().boundingBox();
+    result.login[`${theme}-corners`] = await page.evaluate(() => {
+      const shell = document.querySelector('[data-field]');
+      const input = shell.querySelector('input');
+      return {
+        shellRadius: getComputedStyle(shell).borderTopLeftRadius,
+        inputRadius: getComputedStyle(input).borderTopLeftRadius,
+        overflow: getComputedStyle(shell).overflow,
+      };
+    });
+    if (box) {
+      const esquinas = {
+        'top-left': [box.x, box.y],
+        'top-right': [box.x + box.width - 24, box.y],
+        'bottom-left': [box.x, box.y + box.height - 24],
+        'bottom-right': [box.x + box.width - 24, box.y + box.height - 24],
+      };
+      for (const [nombre, [x, y]] of Object.entries(esquinas)) {
+        await page.screenshot({ path: join(OUT, `login-corner-${nombre}-${theme}.png`), clip: { x, y, width: 24, height: 24 } });
+      }
+    }
+    await context.close();
+  }
 }
 
 if (BEFORE_LOGIN) {
@@ -125,7 +168,7 @@ for (const theme of ['light', 'dark']) {
       body: JSON.stringify({ username: 'admin_prueba', password: 'Password123' }),
     });
   }, API);
-  for (const [width, height] of [[1440, 900], [1280, 720], [1024, 768], [390, 844]]) {
+  for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     await page.goto(`${BASE}/payroll/periodos`, { waitUntil: 'networkidle' });
     await page.waitForSelector('table tbody tr', { state: 'attached', timeout: 20000 });

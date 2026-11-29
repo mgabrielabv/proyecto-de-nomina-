@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from 'framer-motion';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Check } from 'lucide-react';
 import {
   useEffect,
   useImperativeHandle,
@@ -144,7 +144,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(pro
     counterMax != null &&
     (showCounter === 'focus'
       ? focused
-      : showCounter === true || (showCounter === 'auto' && (focused || ratio >= 0.8 || Boolean(error))));
+      : showCounter === true || (showCounter === 'auto' && (ratio >= 0.8 || Boolean(error))));
   const counterTone = ratio >= 1 ? 'text-error' : ratio >= 0.9 ? 'text-warning' : 'text-text-muted';
 
   useEffect(() => {
@@ -184,6 +184,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(pro
   };
 
   const hasBelow = Boolean(error) || Boolean(hint) || showCounterEffective;
+  const successCheck = success && !focused && !error ? (
+    <Check className="h-4 w-4 text-[var(--color-success)]" aria-hidden />
+  ) : null;
+  const trailingSlot = trailing || successCheck;
 
   return (
     <div className="relative">
@@ -193,13 +197,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(pro
         initial="rest"
         animate={controls}
         className={cn(
-          'group/field relative h-14 rounded-xl border bg-[var(--color-surface-soft)] transition-[border-color,box-shadow] duration-150',
-          'hover:border-[var(--color-border-strong)]',
+          'group/field relative h-14 overflow-hidden rounded-xl border bg-[var(--color-surface-soft)]',
+          'transition-[border-color,box-shadow] duration-150',
           error
-            ? 'border-[var(--color-error)] focus-within:shadow-[0_0_0_3px_var(--color-error-soft)]'
+            ? 'border-[var(--color-error)] shadow-[inset_0_0_0_1px_var(--color-error)]'
             : cn(
-                success ? 'border-success' : 'border-border',
-                'focus-within:border-[var(--color-accent)] focus-within:shadow-[0_0_0_3px_var(--color-focus-ring)]',
+                'border-[var(--color-border-strong)] hover:border-[var(--color-text-muted)]',
+                'focus-within:border-[var(--color-accent)] focus-within:shadow-[inset_0_0_0_1px_var(--color-accent)]',
               ),
         )}
       >
@@ -237,13 +241,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(pro
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           className={cn(
-            'h-full w-full truncate bg-transparent pb-1.5 pl-4 pt-6 text-[15px] text-text caret-accent outline-none focus-visible:outline-none placeholder:text-text-secondary placeholder:text-ellipsis',
+            'h-full w-full rounded-[inherit] border-0 truncate bg-transparent pb-1.5 pl-4 pt-6 text-[15px] text-text caret-accent outline-none focus-visible:outline-none placeholder:text-text-secondary placeholder:text-ellipsis',
             'disabled:cursor-not-allowed disabled:text-text-muted',
-            trailing || showCounterEffective ? 'pr-16' : 'pr-4',
+            trailingSlot || showCounterEffective ? 'pr-16' : 'pr-4',
           )}
         />
-        {trailing && <div className="absolute inset-y-0 right-2.5 flex items-center">{trailing}</div>}
-        {showCounterEffective && !trailing && (
+        {trailingSlot && <div className="absolute inset-y-0 right-2.5 flex items-center">{trailingSlot}</div>}
+        {showCounterEffective && !trailingSlot && (
           <motion.span
             initial={{ opacity: 0, y: 2 }}
             animate={counterPulse && !reduce ? { opacity: 1, y: 0, scale: [1, 1.08, 1] } : { opacity: 1, y: 0, scale: 1 }}

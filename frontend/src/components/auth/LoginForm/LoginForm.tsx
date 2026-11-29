@@ -58,7 +58,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
             onChange={(value) => setField('username', value)}
             onBlurField={() => handleBlur('username')}
             error={errorUsuario}
-            success={values.username.length > 0 && !errorUsuario}
             maxLength={LIMITS.username.max}
           />
           <PasswordInput
@@ -71,7 +70,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
             onChange={(value) => setField('password', value)}
             onBlurField={() => handleBlur('password')}
             error={errorContrasena}
-            success={values.password.length > 0 && !errorContrasena}
           />
         </motion.div>
 
