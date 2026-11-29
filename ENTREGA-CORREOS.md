@@ -66,6 +66,31 @@ Script de verificación: `E2E_BASE` (Vite) y `E2E_REPORT_CORREOS` (ruta del
 reporte JSON). `e2e:nav` usa además `E2E_API`, `E2E_USER`, `E2E_PASS`,
 `E2E_PORT`, `CHROME_BIN` y `E2E_REPORT`.
 
+## Avisos colectivos
+
+Además del correo individual, `Employee.despedir` y `Period.pagar` encolan un
+aviso para **todas las personas activas con correo válido**, incluidos quienes
+tienen un perfil activo de `RRHH`, `Administrador` o `Superusuario`. La consulta
+`Payroll/queries.yaml → destinatariosAvisoColectivo` deduplica por correo
+normalizado; en el despido se excluye a la persona despedida, que ya recibe su
+notificación individual.
+
+- Despido: plantilla `AVISO_DESPIDO`, con nombre, motivo, fecha y observaciones.
+  Se guarda con `tipo = 'DESPIDO'` y `referencia_tipo = 'DESPIDO_AVISO'` para
+  distinguirlo del aviso personal.
+- Pago: plantilla `AVISO_PAGO`, con período y fecha; **sin montos ni datos por
+  empleado**. Se guarda con `tipo = 'RECIBO_PAGO'` y
+  `referencia_tipo = 'PERIODO'`, así no colisiona con los recibos individuales.
+- No hay cambio de esquema ni de permisos: los tipos ya existen y la columna
+  `referencia_tipo` es `varchar`. No requiere migración nueva.
+- `enviarCorreo: false` (despido) y `enviarCorreos: false` (pago) siguen
+  desactivando toda la correspondencia. También existe
+  `enviarAvisoColectivo: false` para enviar solo los avisos individuales.
+- Un fallo del aviso colectivo se registra en logs pero no revierte el despido
+  ni el pago; los mensajes quedan en la outbox para su reintento habitual.
+- Verificado con `pnpm test` (343/343) y con la consulta real contra la BD de
+  desarrollo (15 destinatarios, 3 gestores).
+
 ## Migración 024
 
 `backend/Payroll-Backend/db/migrations/024_metodos_correo_empleado.sql` siembra
