@@ -24,6 +24,7 @@ import { Select } from '../../components/ui/Select';
 import { useNavigate } from 'react-router-dom';
 import { useToastStore } from '../../store';
 import { ReporteFinalPeriodo } from '../../features/payroll/components/ReporteFinalPeriodo';
+import { PeriodTimeline } from '../../features/payroll/components/PeriodTimeline';
 import { SeguimientoCorreos } from '../../features/correos';
 import { CorreoService, type CorreoVistaPrevia } from '../../features/correos';
 import { isValidEmail } from '../../features/auth/validators';
@@ -551,6 +552,18 @@ export function PeriodsPage() {
             onSelect: () => void cargarDatosPago(row),
           });
         }
+        // Acción contextual del estado final: permite seguir la cola sin
+        // abrir antes el detalle completo del período.
+        if (estado === 'PAGADO') {
+          items.push({
+            label: 'Ver correos',
+            icon: Mail,
+            onSelect: () => {
+              setSelectedPeriod(row);
+              setCorreoOpen(true);
+            },
+          });
+        }
         if (estado !== 'PAGADO') {
           items.push({
             label: 'Anular período',
@@ -806,6 +819,17 @@ export function PeriodsPage() {
           </div>
         }
       >
+        {selectedPeriod && (
+          <div className="mb-5 rounded-xl border border-border bg-surface p-4">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-muted">
+              Avance del período
+            </p>
+            <PeriodTimeline
+              estado={selectedPeriod.estado as PeriodoEstado}
+              fechaProceso={selectedPeriod.fecha_proceso ? formatPeriodDate(selectedPeriod.fecha_proceso) : null}
+            />
+          </div>
+        )}
         <ReporteFinalPeriodo
           periodo={selectedPeriod}
           resumen={resumen}
