@@ -32,7 +32,7 @@ export function Topbar({ title, panelCollapsed = false, onToggleSidebar, onOpenD
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
   return (
-    <header className="topbar-surface sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b px-4 sm:gap-3 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-border bg-surface px-4 sm:gap-3 sm:px-6">
       <Tooltip content="Abrir menú">
         <button
           type="button"

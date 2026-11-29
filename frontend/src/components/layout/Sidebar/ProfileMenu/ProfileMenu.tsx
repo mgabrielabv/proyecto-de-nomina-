@@ -124,7 +124,7 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
       className={cn('relative', rail ? 'p-2' : 'border-t border-[var(--sb-border)] p-3')}
     >
       {rail ? (
-        <Tooltip content="Perfil y sesión" side="right" delay={150} arrow className="onyx-sidebar">
+        <Tooltip content="Perfil y sesión" side="right" delay={150} arrow>
           {trigger}
         </Tooltip>
       ) : (
@@ -142,7 +142,7 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
               animate={reduce || lowEnd ? undefined : 'show'}
               exit={reduce || lowEnd ? undefined : 'exit'}
               style={menuStyle}
-              className="onyx-sidebar menu-surface z-[60] overflow-hidden rounded-xl border border-[var(--sb-border)] bg-[var(--sb-chip)] p-1.5 shadow-popover"
+              className="onyx-sidebar menu-surface z-[60] overflow-hidden rounded-xl border border-[var(--sb-border)] bg-[var(--sb-panel)] p-1.5 shadow-popover"
             >
               <ScrollArea axis="y" className="max-h-[inherit]">
                 <div className="px-2.5 py-1.5">

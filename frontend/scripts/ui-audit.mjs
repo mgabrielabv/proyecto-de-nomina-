@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -14,6 +14,7 @@ const SHOTS = process.env.UI_SHOTS ?? join('/tmp/opencode/onyx-ui', 'audit-shots
 const USER = 'admin_prueba';
 const PASSWORD = 'Password123';
 const ROUTES = (process.env.UI_ROUTES?.split(',').filter(Boolean) ?? [
+  '/login',
   '/dashboard',
   '/profile',
   '/payroll',
@@ -24,14 +25,18 @@ const ROUTES = (process.env.UI_ROUTES?.split(',').filter(Boolean) ?? [
   '/admin/employees',
   '/admin/reports',
   '/admin/usuarios',
+  '/admin/perfiles',
   '/payroll/periodos',
+  '/payroll/pre-nomina',
   '/payroll/horas',
   '/payroll/novedades',
+  '/payroll/personas',
   '/payroll/prestamos',
   '/payroll/conceptos',
   '/payroll/reportes',
 ]);
 const SIZES = [
+  [1920, 1080],
   [1440, 900],
   [1280, 720],
   [1024, 768],
@@ -48,36 +53,75 @@ const ROUTES_CON_ITEM = new Set([
   '/payroll/reportes',
 ]);
 
-// Valores exactos del prompt para el sidebar oscuro propio. Se pasan como
-// argumento a evaluate(): la función se serializa y no puede ver constantes
-// del módulo (era la causa de que los checks viejos quedaran ciegos).
-const EXPECTED_SB_TOKENS = {
-  '--sb-rail': '#0B0B0C',
-  '--sb-panel': '#111113',
-  '--sb-border': '#1E1E22',
-  '--sb-text': '#A1A1AA',
-  '--sb-text-strong': '#FAFAFA',
-  '--sb-muted': '#71717A',
-  '--sb-hover': '#18181B',
-  '--sb-active': '#1F1F24',
-  '--sb-chip': '#17171A',
-  '--sb-brand': '#34D399',
-  '--sb-brand-soft': '#0E2B22',
-};
+// Paleta del sidebar por tema. Se pasa como argumento a evaluate(): la función
+// se serializa y no puede ver constantes del módulo.
 const EXPECTED_SB = {
-  rail: 'rgb(11, 11, 12)',
-  panel: 'rgb(17, 17, 19)',
-  border: 'rgb(30, 30, 34)',
-  text: 'rgb(161, 161, 170)',
-  strong: 'rgb(250, 250, 250)',
-  hover: 'rgb(24, 24, 27)',
-  active: 'rgb(31, 31, 36)',
-  chip: 'rgb(23, 23, 26)',
-  brand: 'rgb(52, 211, 153)',
-  brandSoft: 'rgb(14, 43, 34)',
+  light: {
+    tokens: {
+      '--sb-rail': '#EFEDEA',
+      '--sb-panel': '#FFFFFF',
+      '--sb-border': '#E3E0DC',
+      '--sb-text': '#57534E',
+      '--sb-text-strong': '#1C1917',
+      '--sb-muted': '#706A65',
+      '--sb-hover': '#F5F4F2',
+      '--sb-active': '#EFEDEA',
+      '--sb-chip': '#F5F4F2',
+      '--sb-brand': '#047857',
+      '--sb-brand-soft': '#DDF3E7',
+    },
+    colors: {
+      rail: 'rgb(239, 237, 234)',
+      panel: 'rgb(255, 255, 255)',
+      border: 'rgb(227, 224, 220)',
+      text: 'rgb(87, 83, 78)',
+      muted: 'rgb(112, 106, 101)',
+      strong: 'rgb(28, 25, 23)',
+      hover: 'rgb(245, 244, 242)',
+      active: 'rgb(239, 237, 234)',
+      chip: 'rgb(245, 244, 242)',
+      brand: 'rgb(4, 120, 87)',
+      brandSoft: 'rgb(221, 243, 231)',
+      tooltipBg: 'rgb(28, 25, 23)',
+      tooltipText: 'rgb(250, 250, 249)',
+    },
+  },
+  dark: {
+    tokens: {
+      '--sb-rail': '#0B0B0C',
+      '--sb-panel': '#111113',
+      '--sb-border': '#1E1E22',
+      '--sb-text': '#A1A1AA',
+      '--sb-text-strong': '#FAFAFA',
+      '--sb-muted': '#8E8E98',
+      '--sb-hover': '#18181B',
+      '--sb-active': '#1F1F24',
+      '--sb-chip': '#17171A',
+      '--sb-brand': '#34D399',
+      '--sb-brand-soft': '#0E2B22',
+    },
+    colors: {
+      rail: 'rgb(11, 11, 12)',
+      panel: 'rgb(17, 17, 19)',
+      border: 'rgb(30, 30, 34)',
+      text: 'rgb(161, 161, 170)',
+      muted: 'rgb(142, 142, 152)',
+      strong: 'rgb(250, 250, 250)',
+      hover: 'rgb(24, 24, 27)',
+      active: 'rgb(31, 31, 36)',
+      chip: 'rgb(23, 23, 26)',
+      brand: 'rgb(52, 211, 153)',
+      brandSoft: 'rgb(14, 43, 34)',
+      tooltipBg: 'rgb(250, 250, 249)',
+      tooltipText: 'rgb(14, 14, 15)',
+    },
+  },
 };
-const EXPECTED_FOCUS = { light: '#D6D3D1', dark: '#3A3A3F' };
+// El campo dibuja una línea de 2 px del color de acento: 1 px de borde más
+// 1 px de box-shadow inset, sin halo exterior.
+const EXPECTED_FOCUS = { light: '#1C1917', dark: '#FAFAF9' };
 const EXPECTED_BODY = { light: 'rgb(247, 246, 244)', dark: 'rgb(14, 14, 15)' };
+const EXPECTED_HEADER = { light: 'rgb(255, 255, 255)', dark: 'rgb(20, 20, 21)' };
 
 async function evaluate(cdp, expression, awaitPromise = false) {
   const { result, exceptionDetails } = await cdp.send('Runtime.evaluate', {
@@ -194,21 +238,37 @@ const focusScript = (selector) => `(async () => {
   const expected = ${JSON.stringify(EXPECTED_FOCUS)}[document.documentElement.classList.contains('dark') ? 'dark' : 'light'];
   const n = parseInt(expected.slice(1), 16);
   const expectedRgb = \`rgb(\${n >> 16}, \${(n >> 8) & 255}, \${n & 255})\`;
+  // Separa las capas respetando las comas dentro de rgb(...): Tailwind deja
+  // dos sombras placeholders de 0 px que no cuentan como halo exterior.
+  const capas = [];
+  let actual = '';
+  let depth = 0;
+  for (const ch of cs.boxShadow) {
+    if (ch === '(') depth += 1;
+    if (ch === ')') depth -= 1;
+    if (ch === ',' && depth === 0) { capas.push(actual); actual = ''; }
+    else actual += ch;
+  }
+  if (actual.trim()) capas.push(actual);
+  const anchos = (capa) => [...capa.matchAll(/(\\d+(?:\\.\\d+)?)px/g)].map((m) => Number(m[1]));
+  const interiores = capas.filter((c) => /\\binset\\b/i.test(c));
+  const exteriores = capas.filter((c) => !/\\binset\\b/i.test(c));
+  const insetMax = interiores.length ? Math.max(0, ...interiores.flatMap(anchos)) : 0;
+  const exteriorMax = exteriores.length ? Math.max(0, ...exteriores.flatMap(anchos)) : 0;
+  const borde = parseFloat(cs.borderTopWidth) || 0;
   const outlineActivo = cs.outlineStyle !== 'none';
-  const colors = [outlineActivo ? cs.outlineColor : '', cs.boxShadow].join(' ').toLowerCase();
-  const outlineWidth = outlineActivo ? parseFloat(cs.outlineWidth) || 0 : 0;
-  const shadowWidths = cs.boxShadow === 'none'
-    ? []
-    : [...cs.boxShadow.matchAll(/(\\d+(?:\\.\\d+)?)px/g)].map((m) => Number(m[1]));
-  const ringWidth = Math.max(outlineWidth, 0, ...shadowWidths);
-  const before = getComputedStyle(wrap, '::before').content;
-  const after = getComputedStyle(wrap, '::after').content;
   return {
-    colorOk: colors.includes(expectedRgb) || colors.includes(expected.toLowerCase()),
-    widthOk: Math.abs(ringWidth - 3) <= 0.6,
-    shapeOk: cs.boxShadow !== 'none' || outlineActivo,
-    pseudoOk: before === 'none' && after === 'none',
-    width: ringWidth,
+    colorOk: cs.borderBottomColor === expectedRgb &&
+      interiores.some((c) => c.toLowerCase().includes(expectedRgb)),
+    // 1 px de borde + 1 px de box-shadow inset = una línea de 2 px.
+    widthOk: Math.abs(borde - 1) <= 0.1 && Math.abs(insetMax - 1) <= 0.1,
+    shapeOk: exteriorMax === 0 && !outlineActivo,
+    pseudoOk: getComputedStyle(wrap, '::before').content === 'none' &&
+      getComputedStyle(wrap, '::after').content === 'none',
+    width: borde + insetMax,
+    border: borde,
+    inset: insetMax,
+    exterior: exteriorMax,
     expected,
     tag: wrap.tagName,
   };
@@ -266,7 +326,7 @@ async function auditSidebar(cdp, expected) {
         .find((el) => el.textContent.trim() === 'Pantallas');
       const search = document.querySelector('aside[data-sidebar-panel] button[aria-label="Buscar pantallas"]');
       const kbd = document.querySelector('aside[data-sidebar-panel] kbd');
-      const topbarSurface = document.querySelector('.topbar-surface');
+      const topbar = document.querySelector('header.sticky');
       const rows = [...document.querySelectorAll('[data-sb-row]')];
       const rowIndicators = [...document.querySelectorAll('[data-sb-row-indicator]')];
       const rowIcons = [...document.querySelectorAll('[data-sb-row-icon]')];
@@ -274,6 +334,8 @@ async function auditSidebar(cdp, expected) {
       const rowIconWraps = rows.map((r) => r.querySelector('[data-sb-row-icon-wrap]')?.getBoundingClientRect());
       const arrow = document.querySelector('[data-sb-tooltip-arrow]');
       const arrowCs = cs(arrow);
+      const tooltip = document.querySelector('[role="tooltip"]');
+      const tooltipCs = cs(tooltip);
       const collapseButton = document.querySelector('button[aria-label="Plegar panel"]');
       const expandButton = document.querySelector('button[aria-label="Desplegar panel"]');
       const toggleButton = collapseButton ?? expandButton;
@@ -357,8 +419,14 @@ async function auditSidebar(cdp, expected) {
           transform: arrowCs?.transform,
         },
         topbar: {
-          bg: cs(topbarSurface)?.backgroundColor,
-          blur: cs(topbarSurface)?.backdropFilter,
+          bg: cs(topbar)?.backgroundColor,
+          blur: cs(topbar)?.backdropFilter,
+        },
+        tooltip: {
+          present: Boolean(tooltip),
+          bg: tooltipCs?.backgroundColor,
+          color: tooltipCs?.color,
+          border: tooltipCs?.borderTopColor,
         },
         collapse: {
           present: Boolean(collapseButton ?? expandButton),
@@ -367,11 +435,13 @@ async function auditSidebar(cdp, expected) {
         },
         circleStroke: cs(circleSvg)?.strokeWidth,
         contrast: {
-          mutedPanel: contrast(expected.colors.text, expected.colors.panel),
-          mutedActive: contrast(expected.colors.text, expected.colors.active),
-          strong: contrast(expected.colors.strong, expected.colors.panel),
+          textPanel: contrast(expected.colors.text, expected.colors.panel),
+          mutedPanel: contrast(expected.colors.muted, expected.colors.panel),
+          mutedActive: contrast(expected.colors.muted, expected.colors.active),
+          strong: contrast(expected.colors.strong, expected.colors.active),
           brand: contrast(expected.colors.brand, expected.colors.panel),
           brandOnSoft: contrast(expected.colors.brand, expected.colors.brandSoft),
+          tooltip: contrast(expected.colors.tooltipText, expected.colors.tooltipBg),
         },
       };
     })()`,
@@ -498,8 +568,10 @@ const run = async () => {
               const panel = document.querySelector('aside[data-sidebar-panel]');
               const body = getComputedStyle(document.body);
               const main = document.querySelector('main');
-              const topbar = document.querySelector('.topbar-surface');
+              const topbar = document.querySelector('header.sticky');
               const topbarCs = topbar ? getComputedStyle(topbar) : null;
+              const railCs = rail ? getComputedStyle(rail) : null;
+              const panelCs = panel ? getComputedStyle(panel) : null;
               const heading = document.querySelector('main h1');
               const fields = [...document.querySelectorAll('main input, main textarea, main select')];
               const fieldRings = fields.map((f) => {
@@ -511,13 +583,21 @@ const run = async () => {
                   shadow: cs.boxShadow,
                 };
               });
-              const luminance = (rgb) => {
-                const parts = rgb.match(/[\\d.]+/g).slice(0, 3).map(Number).map((v) => {
+              const rgba = (color) => {
+                const nums = (color.match(/[\\d.]+/g) ?? []).map(Number);
+                return { r: nums[0] ?? 0, g: nums[1] ?? 0, b: nums[2] ?? 0, a: nums.length > 3 ? nums[3] : 1 };
+              };
+              const luminance = (color) => {
+                const { r, g, b } = rgba(color);
+                const parts = [r, g, b].map((v) => {
                   const s = v / 255;
                   return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
                 });
                 return parts[0] * 0.2126 + parts[1] * 0.7152 + parts[2] * 0.0722;
               };
+              const fondoOpaco = (cs) => cs?.backgroundColor && rgba(cs.backgroundColor).a >= 0.9
+                ? luminance(cs.backgroundColor)
+                : null;
               const contrast = (a, b) => {
                 const l1 = luminance(a), l2 = luminance(b);
                 return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
@@ -529,6 +609,30 @@ const run = async () => {
               const mutedColor = getComputedStyle(probe).color;
               probe.remove();
               const mutedContrast = contrast(mutedColor, body.backgroundColor);
+              // B.4: en claro no debe quedar ninguna superficie oscura grande.
+              // Se excluyen las excepciones permitidas: botón primario, avatares,
+              // insignias, tooltips inversos y velos de modal.
+              const excluido = (el) => Boolean(el.closest(
+                '[role="dialog"], [role="tooltip"], [data-sb-avatar], .rounded-full, .bg-accent, [class*="bg-black/"]',
+              ));
+              const oscurosClaro = [];
+              const themeDark = document.documentElement.classList.contains('dark');
+              if (!themeDark) {
+                for (const el of document.querySelectorAll('body *')) {
+                  const r = el.getBoundingClientRect();
+                  if (r.width <= 0 || r.height <= 0 || r.width * r.height <= 1500) continue;
+                  const estilo = getComputedStyle(el);
+                  if (estilo.visibility === 'hidden' || estilo.display === 'none') continue;
+                  const bg = estilo.backgroundColor;
+                  if (rgba(bg).a < 0.9 || luminance(bg) >= 0.2 || excluido(el)) continue;
+                  oscurosClaro.push({
+                    tag: el.tagName.toLowerCase(),
+                    cls: (typeof el.className === 'string' ? el.className : '').slice(0, 90),
+                    area: Math.round(r.width * r.height),
+                    bg,
+                  });
+                }
+              }
               const focusWrap = document.querySelector('main [data-field]');
               const focusWrapCs = focusWrap ? getComputedStyle(focusWrap) : null;
               const focusExpected = ${JSON.stringify(EXPECTED_FOCUS)}[document.documentElement.classList.contains('dark') ? 'dark' : 'light'];
@@ -546,6 +650,10 @@ const run = async () => {
                 topbarPresent: Boolean(topbar),
                 topbarBg: topbarCs?.backgroundColor ?? null,
                 topbarBlur: topbarCs?.backdropFilter ?? 'none',
+                railLum: fondoOpaco(railCs),
+                panelLum: fondoOpaco(panelCs),
+                headerLum: fondoOpaco(topbarCs),
+                oscurosClaro,
                 mutedContrast,
                 focusRingColorOk: focusColors.includes(focusExpectedRgb) || focusColors.includes(focusExpected.toLowerCase()),
                 fieldRings,
@@ -621,12 +729,26 @@ const run = async () => {
           );
           await sleep(600);
 
+          const tooltip = await evaluate(
+            cdp,
+            `(() => {
+              const tip = document.querySelector('[role="tooltip"]');
+              if (!tip) return null;
+              const estilo = getComputedStyle(tip);
+              const arrowEl = tip.querySelector('[data-sb-tooltip-arrow]');
+              return {
+                bg: estilo.backgroundColor,
+                color: estilo.color,
+                border: estilo.borderTopColor,
+                arrowBg: arrowEl ? getComputedStyle(arrowEl).backgroundColor : null,
+                text: tip.textContent.trim(),
+              };
+            })()`,
+          );
+
           // El panel se pliega por defecto por debajo de 1500 px; su geometría
           // interna se audita solo en los anchos donde está abierto (232 px).
-          const sidebar = await auditSidebar(cdp, {
-            tokens: EXPECTED_SB_TOKENS,
-            colors: EXPECTED_SB,
-          });
+          const sidebar = await auditSidebar(cdp, EXPECTED_SB[theme]);
 
           if ((route === '/payroll/periodos' || route === '/dashboard') && width === 1440) {
             const foco = await evaluate(
@@ -644,7 +766,7 @@ const run = async () => {
             cdp,
             `(() => {
               const rail = document.querySelector('nav[aria-label="Áreas"]');
-              const buttons = [...rail.querySelectorAll('button')];
+              const buttons = rail ? [...rail.querySelectorAll('button')] : [];
               return buttons.filter((b) => b.getAttribute('aria-current') === 'page').length;
             })()`,
           );
@@ -653,7 +775,7 @@ const run = async () => {
             cdp,
             `(() => {
               const rail = document.querySelector('nav[aria-label="Áreas"]');
-              const buttons = [...rail.querySelectorAll('button')];
+              const buttons = rail ? [...rail.querySelectorAll('button')] : [];
               const current = buttons.find((b) => ['true', 'page'].includes(b.getAttribute('aria-current')));
               const item = document.querySelector('aside[data-sidebar-panel] [data-sb-row][aria-current="page"]');
               const scroll = document.querySelector('aside[data-sidebar-panel] [data-overlayscrollbars="host"].os-theme-onyx');
@@ -676,12 +798,15 @@ const run = async () => {
           );
 
           total += 1;
+          const esperado = EXPECTED_SB[theme].colors;
           const problemas = [];
 
-          if (!metrics.current) problemas.push('no se cargó la página principal');
+          if (route !== '/login') {
+            if (!metrics.current) problemas.push('no se cargó la página principal');
+            if (!metrics.rail) problemas.push('falta nav[aria-label="Áreas"]');
+            if (metrics.h1Size !== '24px') problemas.push(`h1=${metrics.h1Size}`);
+          }
           if (consoleErrors.length) problemas.push(`consola: ${consoleErrors[0].slice(0, 120)}`);
-          if (!metrics.rail) problemas.push('falta nav[aria-label="Áreas"]');
-          if (metrics.h1Size !== '24px') problemas.push(`h1=${metrics.h1Size}`);
           if (metrics.mutedContrast < 4.5) problemas.push(`contraste=${metrics.mutedContrast}`);
           if (metrics.bodyOverflowX) problemas.push('scroll horizontal del body');
           if (metrics.theme !== theme) problemas.push(`tema=${metrics.theme}`);
@@ -710,27 +835,27 @@ const run = async () => {
             }
           }
 
-          if (sidebar && width >= 1024) {
+          if (sidebar && width >= 1024 && route !== '/login') {
             if (sidebar.railW !== 64) problemas.push(`riel=${sidebar.railW}`);
             if (![0, 232].includes(sidebar.panelW)) problemas.push(`panel=${sidebar.panelW}`);
             for (const [name, ok] of Object.entries(sidebar.tokens)) {
               if (name.endsWith('Ok') && !ok) problemas.push(`token ${name.replace('Ok', '')}=${sidebar.tokens[name.replace('Ok', '')]}`);
             }
-            if (sidebar.railBg !== EXPECTED_SB.rail || sidebar.panelBg !== EXPECTED_SB.panel) {
+            if (sidebar.railBg !== esperado.rail || sidebar.panelBg !== esperado.panel) {
               problemas.push(`fondo sidebar=${sidebar.railBg}/${sidebar.panelBg}`);
             }
-            if (sidebar.panelBorder !== EXPECTED_SB.border) {
+            if (sidebar.panelBorder !== esperado.border) {
               problemas.push(`borde sidebar=${sidebar.panelBorder}`);
             }
             if (sidebar.panelW === 232 && sidebar.panelBorderWidth !== '1px') {
               problemas.push(`ancho de borde del panel=${sidebar.panelBorderWidth}`);
             }
             if (sidebar.railBlur !== 'none' || sidebar.panelBlur !== 'none') problemas.push('blur en sidebar');
-            if (sidebar.brand.w !== 36 || sidebar.brand.h !== 36 || sidebar.brand.bg !== 'rgb(250, 250, 250)') {
+            if (sidebar.brand.w !== 36 || sidebar.brand.h !== 36 || sidebar.brand.bg !== esperado.strong) {
               problemas.push(`marca=${sidebar.brand.w}x${sidebar.brand.h} ${sidebar.brand.bg}`);
             }
             if (
-              sidebar.brand.glyph !== EXPECTED_SB.rail ||
+              sidebar.brand.glyph !== esperado.rail ||
               !sidebar.brand.glyphName.includes('command') ||
               parseFloat(sidebar.brand.glyphStroke) !== 2
             ) {
@@ -744,25 +869,26 @@ const run = async () => {
             }
             if (
               sidebar.indicator.w !== 3 || sidebar.indicator.h !== 22 ||
-              sidebar.indicator.bg !== EXPECTED_SB.brand || sidebar.indicator.left !== 0 ||
+              sidebar.indicator.bg !== esperado.brand || sidebar.indicator.left !== 0 ||
               sidebar.indicator.verticalCenter !== true
             ) {
               problemas.push(`indicador riel=${JSON.stringify(sidebar.indicator)}`);
             }
-            if (
-              metrics.topbarPresent &&
-              (sidebar.topbar.bg !== 'rgb(255, 255, 255)' || sidebar.topbar.blur !== 'none')
-            ) {
+            if (metrics.topbarPresent && (sidebar.topbar.bg !== EXPECTED_HEADER[theme] || sidebar.topbar.blur !== 'none')) {
               problemas.push(`topbar=${sidebar.topbar.bg}/${sidebar.topbar.blur}`);
             }
             if (!sidebar.arrow.present || sidebar.arrow.w !== 8 || sidebar.arrow.h !== 8) {
               problemas.push(`flecha tooltip=${JSON.stringify(sidebar.arrow)}`);
             }
             if (
-              sidebar.arrow.bg !== EXPECTED_SB.panel ||
-              !sidebar.arrow.transform.startsWith('matrix(')
+              sidebar.arrow.bg !== esperado.tooltipBg ||
+              sidebar.tooltip.bg !== esperado.tooltipBg ||
+              sidebar.tooltip.color !== esperado.tooltipText
             ) {
-              problemas.push(`flecha tooltip estilo=${sidebar.arrow.bg}/${sidebar.arrow.transform}`);
+              problemas.push(`tooltip=${sidebar.tooltip.bg}/${sidebar.tooltip.color}/${sidebar.arrow.bg}`);
+            }
+            if (sidebar.arrow.present && !sidebar.arrow.transform?.startsWith('matrix(')) {
+              problemas.push(`flecha tooltip transform=${sidebar.arrow.transform}`);
             }
             if (!sidebar.collapse.present || !/panel-left-(close|open)/.test(sidebar.collapse.icon)) {
               problemas.push(`toggle topbar=${sidebar.collapse.icon}`);
@@ -791,15 +917,35 @@ const run = async () => {
               if (sidebar.rows.indicatorSizes.some((s) => s !== '2x18')) {
                 problemas.push(`indicadores panel=${sidebar.rows.indicatorSizes.join('/')}`);
               }
-              if (
-                sidebar.rows.indicatorColor !== EXPECTED_SB.brand ||
-                ![EXPECTED_SB.text, EXPECTED_SB.strong].includes(sidebar.rows.iconColor)
-              ) {
-                problemas.push(`colores fila=${sidebar.rows.indicatorColor}/${sidebar.rows.iconColor}`);
+              if (sidebar.rows.indicatorColor && sidebar.rows.indicatorColor !== esperado.brand) {
+                problemas.push(`color indicador fila=${sidebar.rows.indicatorColor}`);
+              }
+              if (![esperado.text, esperado.strong].includes(sidebar.rows.iconColor)) {
+                problemas.push(`color icono fila=${sidebar.rows.iconColor}`);
               }
               if (!sidebar.search || !['⌘K', 'Ctrl K'].includes(sidebar.kbd)) {
                 problemas.push(`footer=${sidebar.search}/${sidebar.kbd}`);
               }
+            }
+          }
+
+          for (const [name, lum] of [['aside', metrics.panelLum], ['header', metrics.headerLum]]) {
+            if (lum === null) continue;
+            if (theme === 'light' && lum <= 0.85) problemas.push(`${name} no claro=${lum.toFixed(3)}`);
+            if (theme === 'dark' && lum >= 0.15) problemas.push(`${name} no oscuro=${lum.toFixed(3)}`);
+          }
+          if (theme === 'light' && metrics.oscurosClaro.length) {
+            problemas.push(`oscuros en claro=${JSON.stringify(metrics.oscurosClaro.slice(0, 4))}`);
+          }
+          if (route !== '/login' && width >= 1024) {
+            const colorsEsperados = EXPECTED_SB[theme].colors;
+            if (!tooltip) problemas.push('falta tooltip del riel');
+            else if (
+              tooltip.bg !== colorsEsperados.tooltipBg ||
+              tooltip.color !== colorsEsperados.tooltipText ||
+              tooltip.arrowBg !== colorsEsperados.tooltipBg
+            ) {
+              problemas.push(`tooltip=${JSON.stringify(tooltip)}`);
             }
           }
 
@@ -820,6 +966,7 @@ const run = async () => {
             ...metrics,
             tabla,
             sidebar,
+            tooltip,
             extra,
             consoleErrors,
             problemas,
@@ -859,10 +1006,7 @@ const run = async () => {
       await sleep(100);
     }
     await sleep(500);
-    const expandido = await auditSidebar(cdp, {
-      tokens: EXPECTED_SB_TOKENS,
-      colors: EXPECTED_SB,
-    });
+    const expandido = await auditSidebar(cdp, EXPECTED_SB.light);
     const problemasPanel = [];
     if (expandido.panelW !== 232) problemasPanel.push(`panel abierto=${expandido.panelW}`);
     if (expandido.panelBorderWidth !== '1px') problemasPanel.push(`borde panel=${expandido.panelBorderWidth}`);
@@ -876,8 +1020,8 @@ const run = async () => {
       problemasPanel.push(`indicadores=${expandido.rows.indicatorSizes.join('/')}`);
     }
     if (
-      expandido.rows.indicatorColor !== EXPECTED_SB.brand ||
-      ![EXPECTED_SB.text, EXPECTED_SB.strong].includes(expandido.rows.iconColor)
+      expandido.rows.indicatorColor !== EXPECTED_SB.light.colors.brand ||
+      ![EXPECTED_SB.light.colors.text, EXPECTED_SB.light.colors.strong].includes(expandido.rows.iconColor)
     ) {
       problemasPanel.push(`colores fila=${expandido.rows.indicatorColor}/${expandido.rows.iconColor}`);
     }
@@ -898,7 +1042,7 @@ const run = async () => {
       return el ? getComputedStyle(el).boxShadow : null;
     })()`);
     if (avatarAntes?.w !== 40 || avatarAntes?.h !== 40) problemasPanel.push(`avatar=${avatarAntes?.w}x${avatarAntes?.h}`);
-    if (!avatarAbierto?.includes('rgb(52, 211, 153)')) problemasPanel.push(`anillo avatar=${avatarAbierto}`);
+    if (!avatarAbierto?.includes('rgb(4, 120, 87)')) problemasPanel.push(`anillo avatar=${avatarAbierto}`);
 
     const pngPanel = await cdp.send('Page.captureScreenshot', { format: 'png' });
     await writeFile(join(SHOTS, 'panel-abierto-1440-light.png'), Buffer.from(pngPanel.data, 'base64'));
@@ -925,6 +1069,24 @@ const run = async () => {
       }
     }
 
+    // La transición de tema se comprueba en la fuente: el bucle inyecta un
+    // CSS que desactiva animaciones, así que allí no se puede medir.
+    const globalCss = await readFile(new URL('../src/styles/global.css', import.meta.url), 'utf8');
+    const transicionTema = [
+      'html.theme-transition,',
+      'html.theme-transition *',
+      'html.theme-transition *::before',
+      'html.theme-transition *::after',
+    ].every((selector) => globalCss.includes(selector));
+    if (!transicionTema) {
+      failures.push({
+        route: 'theme-transition',
+        width: 0,
+        theme: 'light+dark',
+        problemas: ['la transición de tema no cubre el riel y el panel'],
+      });
+    }
+
     const report = {
       generatedAt: new Date().toISOString(),
       base: BASE,
@@ -933,6 +1095,7 @@ const run = async () => {
       routes: ROUTES.length,
       sizes: SIZES.map(([w, h]) => `${w}x${h}`),
       themes: THEMES,
+      transicionTema,
       focoLogin,
       focoFormulario,
       failures,

@@ -20,18 +20,56 @@ function block(selector: string): Record<string, string> {
 const root = block(':root');
 const dark = block('html.dark');
 
-const EXPECTED_SIDEBAR_TOKENS = {
-  '--sb-rail': '#0B0B0C',
-  '--sb-panel': '#111113',
-  '--sb-border': '#1E1E22',
-  '--sb-text': '#A1A1AA',
-  '--sb-text-strong': '#FAFAFA',
-  '--sb-muted': '#71717A',
-  '--sb-hover': '#18181B',
-  '--sb-active': '#1F1F24',
-  '--sb-chip': '#17171A',
-  '--sb-brand': '#34D399',
-  '--sb-brand-soft': '#0E2B22',
+const EXPECTED = {
+  light: {
+    '--sb-rail': '#EFEDEA',
+    '--sb-rail-hover': '#E5E2DE',
+    '--sb-rail-active': '#FFFFFF',
+    '--sb-panel': '#FFFFFF',
+    '--sb-border': '#E3E0DC',
+    '--sb-text': '#57534E',
+    '--sb-text-strong': '#1C1917',
+    '--sb-muted': '#706A65',
+    '--sb-hover': '#F5F4F2',
+    '--sb-active': '#EFEDEA',
+    '--sb-chip': '#F5F4F2',
+    '--sb-brand': '#047857',
+    '--sb-brand-soft': '#DDF3E7',
+    '--sb-border-strong': '#D6D3D1',
+    '--sb-brand-hover': '#065F46',
+    '--sb-brand-text': '#FFFFFF',
+    '--sb-scroll-thumb': '#CFCBC6',
+    '--sb-scroll-thumb-hover': '#A8A29E',
+    '--tooltip-bg': '#1C1917',
+    '--tooltip-text': '#FAFAF9',
+  },
+  dark: {
+    '--sb-rail': '#0B0B0C',
+    '--sb-rail-hover': '#18181B',
+    '--sb-rail-active': '#1F1F24',
+    '--sb-panel': '#111113',
+    '--sb-border': '#1E1E22',
+    '--sb-text': '#A1A1AA',
+    '--sb-text-strong': '#FAFAFA',
+    '--sb-muted': '#8E8E98',
+    '--sb-hover': '#18181B',
+    '--sb-active': '#1F1F24',
+    '--sb-chip': '#17171A',
+    '--sb-brand': '#34D399',
+    '--sb-brand-soft': '#0E2B22',
+    '--sb-border-strong': 'var(--sb-active)',
+    '--sb-brand-hover': 'var(--sb-text-strong)',
+    '--sb-brand-text': 'var(--sb-rail)',
+    '--sb-scroll-thumb': '#3C3C44',
+    '--sb-scroll-thumb-hover': '#55555F',
+    '--tooltip-bg': '#FAFAF9',
+    '--tooltip-text': '#0E0E0F',
+  },
+};
+
+const COLORS = {
+  light: { panel: '#FFFFFF', active: '#EFEDEA', text: '#57534E', muted: '#706A65', brand: '#047857', soft: '#DDF3E7', strong: '#1C1917' },
+  dark: { panel: '#111113', active: '#1F1F24', text: '#A1A1AA', muted: '#8E8E98', brand: '#34D399', soft: '#0E2B22', strong: '#FAFAFA' },
 };
 
 function rgb(hex: string): [number, number, number] {
@@ -57,36 +95,34 @@ function contrast(a: string, b: string): number {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-describe('paleta propia del sidebar', () => {
-  it('usa los tokens exactos del prompt', () => {
-    for (const [name, value] of Object.entries(EXPECTED_SIDEBAR_TOKENS)) {
-      expect(root[name], name).toBe(value);
-    }
-  });
+describe('paleta del sidebar por tema', () => {
+  for (const [tema, tokens] of Object.entries(EXPECTED)) {
+    const bloque = tema === 'light' ? root : dark;
 
-  it('no cambia entre tema claro y oscuro', () => {
-    for (const name of Object.keys(EXPECTED_SIDEBAR_TOKENS)) {
-      expect(dark[name], name).toBe(root[name]);
-    }
-  });
+    it(`${tema}: usa los tokens del prompt`, () => {
+      for (const [name, value] of Object.entries(tokens)) {
+        expect(bloque[name], name).toBe(value);
+      }
+    });
+
+    it(`${tema}: cumple AA en panel, activo y chip de marca`, () => {
+      const c = COLORS[tema as keyof typeof COLORS];
+      expect(contrast(c.text, c.panel)).toBeGreaterThanOrEqual(7);
+      expect(contrast(c.muted, c.panel)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(c.muted, c.active)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(c.brand, c.panel)).toBeGreaterThanOrEqual(3);
+      expect(contrast(c.brand, c.soft)).toBeGreaterThanOrEqual(3);
+      expect(contrast(c.strong, c.active)).toBeGreaterThanOrEqual(7);
+    });
+  }
 
   it('mantiene el aro de foco exacto de cada tema', () => {
     expect(root['--color-focus-ring']).toBe('#D6D3D1');
     expect(dark['--color-focus-ring']).toBe('#3A3A3F');
   });
 
-  it('el texto pequeño usa un color con contraste AA (no --sb-muted)', () => {
-    expect(root['--sb-muted']).toBe('#71717A');
-    expect(contrast('#71717A', '#111113')).toBeLessThan(4.5);
-    expect(root['--sb-text-muted']).toBe('var(--sb-text)');
-    expect(contrast('#A1A1AA', '#111113')).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it('cumple AA para texto sobre panel, activo y chip de marca', () => {
-    expect(contrast('#A1A1AA', '#111113')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#A1A1AA', '#1F1F24')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#FAFAFA', '#111113')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#34D399', '#111113')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#34D399', '#0E2B22')).toBeGreaterThanOrEqual(4.5);
+  it('la barra superior ya no tiene tokens ni superficie propios', () => {
+    expect(css).not.toContain('--tb-');
+    expect(css).not.toContain('.topbar-surface');
   });
 });

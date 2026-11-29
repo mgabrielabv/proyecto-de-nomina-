@@ -35,8 +35,8 @@ export const NavRailItem = forwardRef<HTMLButtonElement, NavRailItemProps>(funct
       whileTap={reduce || lowEnd ? undefined : { scale: 0.94 }}
       className={cn(
         'relative flex h-11 w-11 items-center justify-center rounded-xl text-[var(--sb-text)] transition-colors duration-150',
-        'hover:bg-[var(--sb-hover)] hover:text-[var(--sb-text-strong)]',
-        active && 'bg-[var(--sb-active)] text-[var(--sb-text-strong)]',
+        'hover:bg-[var(--sb-rail-hover)] hover:text-[var(--sb-text-strong)]',
+        active && 'bg-[var(--sb-rail-active)] text-[var(--sb-text-strong)] shadow-[0_0_0_1px_var(--sb-border)]',
       )}
     >
       {active && (
@@ -53,7 +53,7 @@ export const NavRailItem = forwardRef<HTMLButtonElement, NavRailItemProps>(funct
 
   return (
     <li className="flex justify-center">
-      <Tooltip content={group.label} side="right" delay={150} arrow className="onyx-sidebar">
+      <Tooltip content={group.label} side="right" delay={150} arrow>
         {button}
       </Tooltip>
     </li>

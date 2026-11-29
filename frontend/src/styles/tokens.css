@@ -25,40 +25,36 @@
   --color-focus: #D6D3D1;
   --color-focus-ring: #D6D3D1;
   --color-spot: #EFEDEA;
-  /* Sidebar: paleta oscura propia, idéntica en claro y oscuro. */
-  --sb-rail: #0B0B0C;
-  --sb-panel: #111113;
-  --sb-border: #1E1E22;
-  --sb-text: #A1A1AA;
-  --sb-text-strong: #FAFAFA;
-  --sb-muted: #71717A;
-  --sb-hover: #18181B;
-  --sb-active: #1F1F24;
-  --sb-chip: #17171A;
-  --sb-brand: #34D399;
-  --sb-brand-soft: #0E2B22;
+  /* Sidebar: paleta clara, riel cálido y panel blanco. */
+  --sb-rail: #EFEDEA;
+  --sb-rail-hover: #E5E2DE;
+  --sb-rail-active: #FFFFFF;
+  --sb-panel: #FFFFFF;
+  --sb-border: #E3E0DC;
+  --sb-text: #57534E;
+  --sb-text-strong: #1C1917;
+  /* #716B66 daba 4.496:1 sobre --sb-active (#EFEDEA): un paso más oscuro
+     para cumplir AA (4.56:1) sin alterar el aspecto de la paleta clara. */
+  --sb-muted: #706A65;
+  --sb-hover: #F5F4F2;
+  --sb-active: #EFEDEA;
+  --sb-chip: #F5F4F2;
+  --sb-brand: #047857;
+  --sb-brand-soft: #DDF3E7;
   /* Alias de componentes: solo reenvían colores de la paleta anterior. */
   --sb-raised: var(--sb-chip);
   --sb-text-secondary: var(--sb-text);
-  /* --sb-muted es 3.90:1 sobre --sb-panel; el texto pequeño usa --sb-text
-     (7.36:1 sobre panel, 6.40:1 sobre activo) para cumplir AA. */
-  --sb-text-muted: var(--sb-text);
-  --sb-border-strong: var(--sb-active);
-  --sb-brand-hover: var(--sb-text-strong);
-  --sb-brand-text: var(--sb-rail);
-  --sb-error: #E08A85;
-  --sb-error-soft: #332325;
-  --sb-scroll-thumb: #3C3C44;
-  --sb-scroll-thumb-hover: #55555F;
-  /* Topbar: superficie clara y sólida en ambos temas. */
-  --tb-bg: #FFFFFF;
-  --tb-soft: #F5F4F2;
-  --tb-border: #E7E5E4;
-  --tb-border-strong: #D6D3D1;
-  --tb-text: #1C1917;
-  --tb-text-secondary: #78716C;
-  --tb-text-muted: #716B66;
-  --tb-accent: #1C1917;
+  --sb-text-muted: var(--sb-muted);
+  --sb-border-strong: #D6D3D1;
+  --sb-brand-hover: #065F46;
+  --sb-brand-text: #FFFFFF;
+  --sb-error: #A8514B;
+  --sb-error-soft: #FBEDEC;
+  --sb-scroll-thumb: #CFCBC6;
+  --sb-scroll-thumb-hover: #A8A29E;
+  /* Tooltip inverso al tema: chip oscuro sobre la interfaz clara. */
+  --tooltip-bg: #1C1917;
+  --tooltip-text: #FAFAF9;
   /* Scrollbar: pastilla fina sobre pista transparente. */
   --scroll-thumb: #C9C5C0;
   --scroll-thumb-hover: #A8A29E;
@@ -124,13 +120,15 @@ html.dark {
   --color-focus: #3F3F46;
   --color-focus-ring: #3A3A3F;
   --color-spot: #232326;
-  /* Sidebar y topbar conservan los mismos colores en ambos temas. */
+  /* Sidebar: la paleta oscura sigue al tema; el riel y el panel no son fijos. */
   --sb-rail: #0B0B0C;
+  --sb-rail-hover: #18181B;
+  --sb-rail-active: #1F1F24;
   --sb-panel: #111113;
   --sb-border: #1E1E22;
   --sb-text: #A1A1AA;
   --sb-text-strong: #FAFAFA;
-  --sb-muted: #71717A;
+  --sb-muted: #8E8E98;
   --sb-hover: #18181B;
   --sb-active: #1F1F24;
   --sb-chip: #17171A;
@@ -138,7 +136,8 @@ html.dark {
   --sb-brand-soft: #0E2B22;
   --sb-raised: var(--sb-chip);
   --sb-text-secondary: var(--sb-text);
-  --sb-text-muted: var(--sb-text);
+  /* #8E8E98 da 5.81:1 sobre panel y 5.06:1 sobre activo: cumple AA. */
+  --sb-text-muted: var(--sb-muted);
   --sb-border-strong: var(--sb-active);
   --sb-brand-hover: var(--sb-text-strong);
   --sb-brand-text: var(--sb-rail);
@@ -146,14 +145,9 @@ html.dark {
   --sb-error-soft: #332325;
   --sb-scroll-thumb: #3C3C44;
   --sb-scroll-thumb-hover: #55555F;
-  --tb-bg: #FFFFFF;
-  --tb-soft: #F5F4F2;
-  --tb-border: #E7E5E4;
-  --tb-border-strong: #D6D3D1;
-  --tb-text: #1C1917;
-  --tb-text-secondary: #78716C;
-  --tb-text-muted: #716B66;
-  --tb-accent: #1C1917;
+  /* Tooltip inverso al tema: chip claro sobre la interfaz oscura. */
+  --tooltip-bg: #FAFAF9;
+  --tooltip-text: #0E0E0F;
   /* Mismo grosor, contraste adaptado al fondo oscuro. */
   --scroll-thumb: #3F3F46;
   --scroll-thumb-hover: #5A5A63;
