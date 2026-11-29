@@ -45,6 +45,7 @@ export const MENU_GROUP_MAP: Record<string, { group: NavGroupId; order: number }
   Horas: { group: 'operacion', order: 2 },
   Novedades: { group: 'operacion', order: 3 },
   HorasExtras: { group: 'operacion', order: 4 },
+  Correos: { group: 'operacion', order: 5 },
 
   PreNomina: { group: 'finanzas', order: 1 },
   Prestamos: { group: 'finanzas', order: 2 },

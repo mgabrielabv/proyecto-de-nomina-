@@ -34,6 +34,7 @@ export const ROUTES = {
   payrollPersonas: '/payroll/personas',
   payrollDespidos: '/payroll/despidos',
   payrollReportes: '/payroll/reportes',
+  payrollCorreos: '/payroll/correos',
 } as const;
 
 export const PROTECTED_BASE = ROUTES.dashboard;
@@ -73,5 +74,6 @@ export const PAGE_TITLES: Record<string, string> = {
   [ROUTES.payrollPersonas]: 'Registro de personas',
   [ROUTES.payrollDespidos]: 'Despidos',
   [ROUTES.payrollReportes]: 'Reportes',
+  [ROUTES.payrollCorreos]: 'Centro de correos',
 };
 
