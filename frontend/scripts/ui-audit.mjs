@@ -763,6 +763,35 @@ const run = async () => {
             })()`,
           );
 
+          const espacios = await evaluate(
+            cdp,
+            `(() => {
+              const main = document.querySelector('main');
+              const header = document.querySelector('header.sticky');
+              if (!main) return null;
+              const mainCs = getComputedStyle(main);
+              const headerCs = header ? getComputedStyle(header) : null;
+              const content = main.firstElementChild;
+              const route = main.querySelector('[data-route]');
+              const hijos = [...(route?.children ?? [])].filter((el) => el.getBoundingClientRect().height > 0);
+              const gaps = hijos.slice(1).map((el, i) =>
+                Math.round(el.getBoundingClientRect().top - hijos[i].getBoundingClientRect().bottom),
+              );
+              const mainRect = main.getBoundingClientRect();
+              const contentRect = content?.getBoundingClientRect();
+              return {
+                mainPad: [parseFloat(mainCs.paddingLeft), parseFloat(mainCs.paddingRight)],
+                headerPad: headerCs ? [parseFloat(headerCs.paddingLeft), parseFloat(headerCs.paddingRight)] : null,
+                gaps,
+                contentAncho: contentRect ? Math.round(contentRect.width) : null,
+                mainAncho: Math.round(mainRect.width),
+                contentCentrado: contentRect
+                  ? Math.abs((contentRect.left - mainRect.left) - (mainRect.right - contentRect.right)) <= 1
+                  : false,
+              };
+            })()`,
+          );
+
           // Enfocamos un botón del riel para abrir su tooltip (150 ms) y poder
           // medir la flecha; el foco no cambia el estado de navegación.
           await evaluate(
@@ -1039,6 +1068,7 @@ const run = async () => {
             ...metrics,
             tabla,
             botones,
+            espacios,
             sidebar,
             tooltip,
             extra,
@@ -1161,6 +1191,24 @@ const run = async () => {
       });
     }
 
+    const layoutSource = await readFile(
+      new URL('../src/components/layout/DashboardLayout/DashboardLayout.tsx', import.meta.url),
+      'utf8',
+    );
+    const rejilla = [
+      'px-4 py-6 sm:px-6 lg:px-8',
+      'max-w-[1680px]',
+      'space-y-6',
+    ].every((patron) => layoutSource.includes(patron));
+    if (!rejilla) {
+      failures.push({
+        route: 'layout',
+        width: 0,
+        theme: 'light+dark',
+        problemas: ['el contenedor no usa márgenes lg:px-8, ancho 1680 y ritmo de 24 px'],
+      });
+    }
+
     const report = {
       generatedAt: new Date().toISOString(),
       base: BASE,
@@ -1170,6 +1218,7 @@ const run = async () => {
       sizes: SIZES.map(([w, h]) => `${w}x${h}`),
       themes: THEMES,
       transicionTema,
+      rejilla,
       focoLogin,
       focoFormulario,
       failures,

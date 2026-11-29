@@ -276,16 +276,16 @@ export function PeriodsPage() {
     }
   };
 
-  // Ancho mínimo de la tabla: 264 + 88 + 124×4 + 132 + 140 + 64 = 1184 px.
+  // Ancho mínimo de la tabla: 224 + 80 + 124×4 + 132 + 132 + 60 = 1124 px.
   // Con table-layout: fixed y width: 100%, el ancho sobrante se reparte entre
-  // las columnas; por debajo de 1184 px aparece scroll horizontal.
+  // las columnas; cabe en el contenido útil de 1152 px que queda a 1280 px.
   const columns: TableColumn<PeriodoConTotales>[] = [
     {
       key: 'periodo',
       header: 'Período',
       priority: 1,
       sticky: 'left',
-      widthPx: 264,
+      widthPx: 224,
       sortValue: (row) => row.fecha_inicio,
       render: (row) => {
         const descripcion = formatPeriodDescription(row.descripcion, row.fecha_inicio, row.fecha_fin);
@@ -307,7 +307,7 @@ export function PeriodsPage() {
       priority: 1,
       align: 'right',
       hideOnMobile: true,
-      widthPx: 88,
+      widthPx: 80,
       nowrap: true,
       render: (row) => (
         <span className={`num ${Number(row.personas) > 0 ? 'text-text-secondary' : 'text-text-muted'}`}>
@@ -400,7 +400,7 @@ export function PeriodsPage() {
       key: 'fecha_proceso',
       header: 'Procesado',
       priority: 1,
-      widthPx: 140,
+      widthPx: 132,
       nowrap: true,
       render: (row) =>
         row.fecha_proceso ? (
@@ -419,7 +419,7 @@ export function PeriodsPage() {
       headerSrOnly: true,
       priority: 1,
       sticky: 'right',
-      widthPx: 64,
+      widthPx: 60,
       align: 'center',
       render: (row) => {
         const estado = row.estado as PeriodoEstado;
