@@ -8,12 +8,20 @@ const EXECUTE_PATH = `${AUTH_BASE}/execute`;
 export class ApiError extends Error {
   readonly status: number;
   readonly retryAfter?: number;
+  /** Objeto estructurado del backend (p. ej. los conflictos del registro). */
+  readonly detalles?: unknown;
 
-  constructor(message: string, status: number, retryAfter?: number) {
+  constructor(
+    message: string,
+    status: number,
+    retryAfter?: number,
+    detalles?: unknown,
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.retryAfter = retryAfter;
+    this.detalles = detalles;
   }
 }
 
@@ -24,6 +32,7 @@ interface RequestOptions {
 
 interface ErrorBody {
   error?: unknown;
+  detalles?: unknown;
 }
 
 let refreshPromise: Promise<boolean> | null = null;
@@ -58,6 +67,11 @@ const errorMessageOf = (body: unknown): string | null => {
   }
   return null;
 };
+
+const detallesOf = (body: unknown): unknown =>
+  typeof body === 'object' && body !== null && 'detalles' in body
+    ? (body as ErrorBody).detalles
+    : undefined;
 
 // Retry-After puede venir en segundos o como fecha HTTP. Se normaliza a
 // segundos para que el front pueda mostrar un mensaje útil en el 429.
@@ -109,6 +123,7 @@ async function requestJson<T>(
       message ?? 'No se pudo completar la operación. Inténtalo de nuevo.',
       response.status,
       retryAfterOf(response.headers),
+      detallesOf(body),
     );
   }
 

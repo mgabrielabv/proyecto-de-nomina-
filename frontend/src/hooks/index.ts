@@ -12,3 +12,4 @@ export { useTheme } from './useTheme';
 export { useLowEndDevice } from './useLowEndDevice';
 export { usePageVisibility } from './usePageVisibility';
 export { usePauseAnimationsWhenHidden } from './usePauseAnimationsWhenHidden';
+export { usePolling, type UsePollingOptions, type UsePollingResult } from './usePolling';

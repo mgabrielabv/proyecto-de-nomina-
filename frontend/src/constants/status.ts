@@ -124,6 +124,35 @@ export const RECIBO_ESTADO_TONE: Record<ReciboEstado, BadgeTone> = {
   ANULADO: 'error',
 };
 
+/* ==============================================================================
+ * ESTADOS DE LA OUTBOX DE CORREOS
+ * `ENVIANDO` es transitorio: se pinta en ámbar para no confundirlo con un
+ * envío confirmado. El estado del servidor se muestra aparte del de la cola.
+ * ============================================================================== */
+
+export type CorreoEstadoFront = 'PENDIENTE' | 'ENVIANDO' | 'ENVIADO' | 'FALLIDO';
+
+export const CORREO_ESTADO_LABEL: Record<CorreoEstadoFront, string> = {
+  PENDIENTE: 'Pendiente',
+  ENVIANDO: 'Enviando',
+  ENVIADO: 'Enviado',
+  FALLIDO: 'Fallido',
+};
+
+export const CORREO_ESTADO_TONE: Record<CorreoEstadoFront, BadgeTone> = {
+  PENDIENTE: 'warning',
+  ENVIANDO: 'warning',
+  ENVIADO: 'success',
+  FALLIDO: 'error',
+};
+
+export const CORREO_TIPO_LABEL: Record<string, string> = {
+  RECIBO_PAGO: 'Recibo de pago',
+  DESPIDO: 'Notificación de despido',
+  RECUPERACION: 'Recuperación de contraseña',
+  AVISO: 'Aviso',
+};
+
 export const FRECUENCIA_LABEL = {
   SEMANAL: 'Semanal',
   QUINCENAL: 'Quincenal',
