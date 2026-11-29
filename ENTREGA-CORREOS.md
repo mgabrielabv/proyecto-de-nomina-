@@ -1,0 +1,100 @@
+# Entrega — correos reales, despido y validación temprana del registro
+
+## Alcance ejecutado
+
+- **Backend (Parte A)**: auditoría y cierre en un único commit propio,
+  `8fba6ce fix(correos): cierra lote, methods BO y validación temprana`
+  (repo anidado `backend/Payroll-Backend`). No se rehicieron los bloques A1…A7
+  ya presentes.
+- **Frontend**: otra sesión entregó B1…B4 en los commits `b5b658f`,
+  `0f08fc7`, `b84fdf5`, `e8d2a9e`, y tenía B5/B6 en curso (archivos
+  `Registration.tsx`, `PreNominaPage.tsx` y servicios de registro sin
+  commitear al cierre). Esta sesión, al detectar que B5 y B6 se estaban
+  escribiendo en vivo en los mismos archivos, se limitó a **B7 y B8** por
+  decisión del usuario.
+- Commits propios del front:
+  - `6fff3a5 feat(periodos): línea de tiempo y acción contextual de correos`
+  - `fd9b261 test(correos): verifying timeline, e2e ligero y checklist manual`
+
+## Archivos tocados por esta sesión
+
+**Backend** (`backend/Payroll-Backend/`): `src/services/CorreoWorker.js`,
+`src/bo/Payroll/Correo.js`, `src/bo/Payroll/Employee.js`,
+`src/bo/Payroll/Period.js`, `src/bo/Security/User.js` y
+`db/migrations/024_metodos_correo_empleado.sql`.
+
+**Frontend** (`frontend/`):
+`src/features/payroll/components/PeriodTimeline.tsx`,
+`src/pages/payroll/PeriodsPage.tsx`,
+`src/features/payroll/components/PeriodTimeline.test.tsx`,
+`scripts/e2e-correos.mjs`, `package.json` y
+`docs/CHECKLIST-MANUAL-CORREOS.md`.
+
+No se tocaron `apiClient.ts`, `constants/status.ts`, `usePolling.ts`,
+`features/correos/**`, `Registration.tsx`, `Stepper.tsx`, `PreNominaPage.tsx`
+ni los archivos que la otra sesión tenía sin commitear
+(`registrationService.ts`, `e2e-nav.mjs`, `pnpm-lock.yaml`).
+
+## Variables de entorno
+
+Backend (`backend/Payroll-Backend/.env.example`): las relevantes para este lote
+son `CORREO_PROVEEDOR` (`desactivado`, `consola`, `ethereal`, `smtp`, `http`),
+`CORREO_REMITENTE`, `CORREO_NOMBRE_REMITENTE`, `CORREO_INTERVALO_MS`,
+`CORREO_LOTE`, `CORREO_MAX_INTENTOS`, `CORREO_ADJUNTAR_PDF`,
+`EMPRESA_CONTACTO_RRHH`; con `smtp`: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`,
+`SMTP_USER`, `SMTP_PASS`; con `http`: `CORREO_API_URL`, `CORREO_API_KEY`.
+También aplican `DATABASE_URL`, `DATABASE_SSL`, `FRONTEND_URL`, `PORT`,
+`SESSION_SECRET` y `JWT_SECRET`.
+
+Frontend: `VITE_API_URL` (por defecto `http://localhost:3002`).
+
+Script de verificación: `E2E_BASE` (Vite) y `E2E_REPORT_CORREOS` (ruta del
+reporte JSON). `e2e:nav` usa además `E2E_API`, `E2E_USER`, `E2E_PASS`,
+`E2E_PORT`, `CHROME_BIN` y `E2E_REPORT`.
+
+## Migración 024
+
+`backend/Payroll-Backend/db/migrations/024_metodos_correo_empleado.sql` siembra
+los métodos del BO que el front invoca (`resumenPeriodo`,
+`estadoPorReferencia`, `vistaPreviaPagoPeriodo`, `vistaPreviaDespido`,
+`encolarRecibosPeriodo`, `enviarPendientes`, `reintentar`, `enviarPrueba`, `ver`)
+y sus permisos. El nombre de cada método coincide uno a uno con el código del
+BO; `e2e:correos` verifica esa correspondencia. Aplicar migrations con
+`./scripts/db-setup.sh` (o el mecanismo habitual del entorno) antes de probar.
+
+## Capturas
+
+Las capturas existentes quedan en `frontend/docs/captures/after/`,
+`frontend/docs/after-fase2/` y `frontend/docs/after-fase3/` (incluyen períodos,
+barra lateral y estados del sistema). No se generaron capturas nuevas de los
+paneles de correos: el checklist manual
+`frontend/docs/CHECKLIST-MANUAL-CORREOS.md` queda como paso previo para
+tomarlas con el worker activo y el proveedor configurado.
+
+## Hallazgos
+
+- Backend: `SQL_RECLAMAR` no aplicaba `LIMIT $1`; `verificarDisponibilidad` no
+  tenía límite de consultas; faltaban normalización y los retornos
+  `sinCorreo` / `correo`; `enviarCorreoDespido` usaba un UUID azaroso; y había
+  desajustes entre nombres de método del BO y la tabla `metodo`. Todo quedó
+  corregido y verificado en `8fba6ce`.
+- Front: al iniciar esta sesión el baseline estaba temporalmente roto por
+  cambios simultáneos en `features/correos` (1 test y `tsc` fallaban); la otra
+  sesión lo dejó en verde antes de los commits de cierre.
+- Conflicto de sesión: `Registration.tsx` y `PreNominaPage.tsx` empezaron a
+  cambiar mientras se editaban. Se revirtieron únicamente los cambios propios
+  sobre esos archivos para no sobrescribir el trabajo concurrente; no quedan
+  archivos nuevos huérfanos de ese intento.
+- `emptyAction` solo existe en la tabla de Períodos; Despidos y Correos son
+  propiedad de la otra sesión y no se modificaron.
+- Los commits son locales; no se hizo push. En el repo anidado del backend
+  `AGENTS.md` sigue modificado y no incluido en el commit propio.
+
+## Verificación final
+
+| Comando | Resultado |
+| --- | --- |
+| `cd backend/Payroll-Backend && pnpm test` | 341/341 en verde |
+| `cd frontend && ./node_modules/.bin/tsc --noEmit` | `EXIT:0` |
+| `cd frontend && pnpm test -- --run` | 90/90 en verde (20 archivos) |
+| `cd frontend && pnpm e2e:correos` | 15/15 comprobaciones OK |
