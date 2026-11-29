@@ -316,50 +316,54 @@ export function LoansPage() {
         const busy = actionBusy || approveBusyId === row.id || rejectBusyId === row.id;
         return (
           <div className="flex flex-wrap items-center justify-end gap-1.5">
-            <button
+            <Button
               type="button"
               disabled={busy}
               onClick={() => void handleVerSaldo(row.id)}
-              className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface-soft px-2.5 py-1 text-xs font-medium text-text transition hover:border-border-strong hover:bg-surface disabled:opacity-60"
+              variant="secondary"
+              size="sm"
             >
               <DollarSign className="h-3.5 w-3.5" aria-hidden />
               Ver saldo
-            </button>
+            </Button>
 
             {row.estado === 'SOLICITADO' && puedeGestionar && (
               <>
-                <button
+                <Button
                   type="button"
                   disabled={busy}
                   onClick={() => setAprobarLoan(row)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-success bg-success-soft px-2.5 py-1 text-xs font-medium text-success transition hover:bg-success-soft disabled:opacity-60"
+                  variant="success"
+                  size="sm"
                 >
                   <Check className="h-3.5 w-3.5" aria-hidden />
                   Aprobar
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   disabled={busy}
                   onClick={() => setRechazarLoan(row)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-error bg-error-soft px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error-soft disabled:opacity-60"
+                  variant="danger"
+                  size="sm"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden />
                   Rechazar
-                </button>
+                </Button>
               </>
             )}
 
             {row.estado === 'ACTIVO' && puedeGestionar && (
-              <button
+              <Button
                 type="button"
                 disabled={busy}
                 onClick={() => setAnularId(row.id)}
-                className="inline-flex items-center gap-1 rounded-lg border border-error bg-error-soft px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error-soft disabled:opacity-60"
                 title="Anular préstamo"
+                variant="danger"
+                size="sm"
               >
                 <Ban className="h-3.5 w-3.5" aria-hidden />
                 Anular
-              </button>
+              </Button>
             )}
           </div>
         );
@@ -477,14 +481,15 @@ export function LoansPage() {
         size="md"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => setCreateOpen(false)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button state={actionBusy ? 'loading' : 'idle'} onClick={handleCreate}>
               Otorgar préstamo
             </Button>
@@ -563,14 +568,15 @@ export function LoansPage() {
         size="md"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => setAprobarLoan(null)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button
               state={
                 approveBusyId === aprobarLoan?.id ? 'loading' : approveSuccessId === aprobarLoan?.id ? 'success' : 'idle'
@@ -621,14 +627,15 @@ export function LoansPage() {
         size="sm"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => setRechazarLoan(null)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button
               state={rejectBusyId === rechazarLoan?.id ? 'loading' : 'idle'}
               onClick={() => void handleRechazar()}
@@ -700,14 +707,15 @@ export function LoansPage() {
         size="sm"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => setAnularId(null)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button state={actionBusy ? 'loading' : 'idle'} onClick={() => void handleAnular()}>
               Sí, anular préstamo
             </Button>

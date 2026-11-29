@@ -1,3 +1,4 @@
+import { Button } from '../../components/ui/Button';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Home, ShieldAlert } from 'lucide-react';
@@ -34,22 +35,24 @@ export function ForbiddenPage({ fallback }: ForbiddenPageProps) {
           sección permitida.
         </p>
         <div className="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row">
-          <button
+          <Button
             type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex h-11 items-center justify-center rounded-button border border-border bg-surface px-5 text-sm font-medium text-text-secondary transition-colors duration-200 hover:border-border-strong hover:text-text"
+            variant="secondary"
+            size="md"
           >
             <ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden />
             Volver atrás
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => navigate(home, { replace: true })}
-            className="inline-flex h-11 items-center justify-center rounded-button border border-transparent bg-accent px-5 text-sm font-medium text-accent-text transition-colors duration-200 hover:bg-accent-hover"
+            variant="primary"
+            size="md"
           >
             <Home className="mr-1.5 h-4 w-4" aria-hidden />
             Ir al inicio
-          </button>
+          </Button>
         </div>
       </div>
     </div>

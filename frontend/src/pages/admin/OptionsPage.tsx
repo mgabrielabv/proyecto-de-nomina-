@@ -445,36 +445,39 @@ export function OptionsPage() {
         const busy = busyOpcionId === row.id;
         return (
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <button
+            <Button
               type="button"
               disabled={busy}
               onClick={() => abrirEditar(row)}
-              className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface-soft px-2.5 py-1 text-xs font-medium text-text transition hover:border-border-strong hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
+              variant="secondary"
+              size="sm"
             >
               <PencilLine className="h-3.5 w-3.5" />
               Editar
-            </button>
+            </Button>
             {row.activo ? (
-              <button
+              <Button
                 type="button"
                 disabled={busy || row.protegida}
                 onClick={() => setOpcionDesactivar(row)}
                 title={row.protegida ? 'Esta opción es protegida y no se puede desactivar' : undefined}
-                className="inline-flex items-center gap-1 rounded-lg border border-error bg-error-soft px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error-soft disabled:cursor-not-allowed disabled:opacity-40"
+                variant="danger"
+                size="sm"
               >
                 <PowerOff className="h-3.5 w-3.5" />
                 Desactivar
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
                 type="button"
                 disabled={busy}
                 onClick={() => void ejecutarCambioEstado(row, true)}
-                className="inline-flex items-center gap-1 rounded-lg border border-success bg-success-soft px-2.5 py-1 text-xs font-medium text-success transition hover:bg-success-soft disabled:cursor-not-allowed disabled:opacity-50"
+                variant="success"
+                size="sm"
               >
                 <Power className="h-3.5 w-3.5" />
                 Activar
-              </button>
+              </Button>
             )}
           </div>
         );
@@ -757,14 +760,15 @@ export function OptionsPage() {
         size="md"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={formBusy}
               onClick={cerrarModal}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text disabled:opacity-50"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button state={formBusy ? 'loading' : 'idle'} onClick={modal === 'crear' ? handleCrear : handleEditar}>
               {modal === 'crear' ? 'Crear opción' : 'Guardar cambios'}
             </Button>
@@ -841,14 +845,15 @@ export function OptionsPage() {
         size="sm"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={busyOpcionId === opcionDesactivar?.id}
               onClick={() => setOpcionDesactivar(null)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text disabled:opacity-50"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button
               state={busyOpcionId === opcionDesactivar?.id ? 'loading' : 'idle'}
               className="border-error bg-error text-white hover:bg-error"
@@ -888,14 +893,15 @@ export function OptionsPage() {
         size="sm"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={quitarPendiente ? busyOpciones.has(quitarPendiente.id) : false}
               onClick={() => setQuitarPendiente(null)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text disabled:opacity-50"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button
               state={quitarPendiente ? (busyOpciones.has(quitarPendiente.id) ? 'loading' : 'idle') : 'idle'}
               onClick={() => {

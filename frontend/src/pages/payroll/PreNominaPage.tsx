@@ -13,9 +13,11 @@ import {
 } from 'lucide-react';
 import { fadeUpItem } from '../../animations/variants';
 import { PageHeader } from '../../components/ui/PageHeader';
-import { Button } from '../../components/ui/Button';
+import { Button, IconButton } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { ResponsiveTable, type TableColumn } from '../../components/ui/Table';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { Modal } from '../../components/ui/Modal';
@@ -540,15 +542,14 @@ export function PreNominaPage() {
             onChange={(v) => updateLinea(reciboId, linea.id, { cantidadUnidades: v || null })}
           />
         </div>
-        <div className="flex items-end">
-          <button
-            type="button"
+        <div className="flex items-end justify-end">
+          <IconButton
+            label="Quitar línea editable"
+            icon={<Trash2 className="h-3.5 w-3.5" />}
+            variant="danger"
+            size="xs"
             onClick={() => removeLinea(reciboId, linea.id)}
-            title="Quitar línea editable"
-            className="h-8 w-8 shrink-0 rounded-md border border-error bg-error-soft text-error flex items-center justify-center hover:bg-error-soft"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-          </button>
+          />
         </div>
       </div>
     );
@@ -563,21 +564,22 @@ export function PreNominaPage() {
     }));
 
     return (
-      <div className="mt-3 rounded-xl border border-border bg-surface-soft p-3">
+      <div className="mt-3 border-t border-border pt-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Plus className="h-3.5 w-3.5 text-accent" />
             <span className="text-sm font-medium text-text">Agregar línea manual</span>
           </div>
           {!active && (
-            <button
+            <Button
               type="button"
               disabled={disponibles.length === 0 || actionBusy}
               onClick={() => setAddLine({ reciboId, conceptoId: '', monto: '', cantidadUnidades: '' })}
-              className="h-9 rounded-md border border-border bg-surface px-3 text-xs font-medium text-text-secondary transition hover:bg-surface-soft disabled:cursor-not-allowed disabled:opacity-50"
+              variant="secondary"
+              size="sm"
             >
               Agregar línea
-            </button>
+            </Button>
           )}
         </div>
 
@@ -610,15 +612,16 @@ export function PreNominaPage() {
               onChange={(v) => setAddLineField('cantidadUnidades', v)}
             />
             <div className="flex gap-2">
-              <button
+              <Button
                 type="button"
                 disabled={actionBusy}
                 onClick={() => setAddLine(null)}
-                className="h-11 flex-1 rounded-md border border-border bg-surface px-3 text-xs font-medium text-text-secondary transition hover:bg-surface-soft disabled:opacity-50"
+                variant="secondary"
+                className="flex-1"
               >
                 Cancelar
-              </button>
-              <Button onClick={handleAddLinea} size="lg" disabled={actionBusy}>
+              </Button>
+              <Button onClick={handleAddLinea} disabled={actionBusy}>
                 {actionBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                 Agregar
               </Button>
@@ -692,21 +695,21 @@ export function PreNominaPage() {
             <Copy className="h-4 w-4 shrink-0 text-text-muted" />
           </div>
         </div>
-        <div className="mt-4 pt-4 border-t border-border grid gap-3 sm:grid-cols-4">
-          <div className="rounded-lg border border-border bg-surface-soft p-3">
-            <span className="text-xs text-text-muted uppercase">Total asignaciones</span>
+        <div className="mt-4 grid gap-4 border-t border-border pt-4 sm:grid-cols-4">
+          <div className="sm:border-l sm:border-border sm:pl-4 sm:first:border-l-0 sm:first:pl-0">
+            <span className="text-xs uppercase text-text-muted">Total asignaciones</span>
             <p className="mt-1 font-semibold tabular-nums text-success">+{formatMoney(detalle?.preNomina.totalAsignaciones ?? '0')}</p>
           </div>
-          <div className="rounded-lg border border-border bg-surface-soft p-3">
-            <span className="text-xs text-text-muted uppercase">Total deducciones</span>
+          <div className="sm:border-l sm:border-border sm:pl-4">
+            <span className="text-xs uppercase text-text-muted">Total deducciones</span>
             <p className="mt-1 font-semibold tabular-nums text-error">−{formatMoney(detalle?.preNomina.totalDeducciones ?? '0')}</p>
           </div>
-          <div className="rounded-lg border border-border bg-surface-soft p-3">
-            <span className="text-xs text-text-muted uppercase">Neto a pagar</span>
+          <div className="sm:border-l sm:border-border sm:pl-4">
+            <span className="text-xs uppercase text-text-muted">Neto a pagar</span>
             <p className="mt-1 font-semibold tabular-nums text-text">{formatMoney(detalle?.preNomina.montoTotal ?? '0')}</p>
           </div>
-          <div className="rounded-lg border border-border bg-surface-soft p-3">
-            <span className="text-xs text-text-muted uppercase">Costo patronal (aparte)</span>
+          <div className="sm:border-l sm:border-border sm:pl-4">
+            <span className="text-xs uppercase text-text-muted">Costo patronal (aparte)</span>
             <p className="mt-1 font-semibold tabular-nums text-accent">{formatMoney(detalle?.preNomina.totalAportePatronal ?? '0')}</p>
           </div>
         </div>
@@ -730,53 +733,92 @@ export function PreNominaPage() {
       );
     }
     if (periods.length === 0) {
-      return <div className="rounded-xl border border-border bg-surface-soft p-8 text-center text-sm text-text-secondary">No hay períodos registrados.</div>;
+      return (
+        <Card padding="none">
+          <EmptyState variant="periodo" title="No hay períodos registrados" description="Crea un período desde la pantalla Períodos de nómina." />
+        </Card>
+      );
     }
 
+    const columnas: TableColumn<PeriodoNomina>[] = [
+      {
+        key: 'periodo',
+        header: 'Período',
+        priority: 1,
+        widthPx: 320,
+        render: (p) => (
+          <div className="flex flex-col leading-tight">
+            <span className="font-medium text-text">
+              {FRECUENCIA_LABEL[p.frecuencia] ?? p.frecuencia} · {p.descripcion || '—'}
+            </span>
+            <span className="text-xs text-text-secondary">
+              {formatFechaLocal(p.fecha_inicio)} — {formatFechaLocal(p.fecha_fin)}
+            </span>
+          </div>
+        ),
+      },
+      {
+        key: 'estado',
+        header: 'Estado',
+        priority: 1,
+        widthPx: 130,
+        nowrap: true,
+        render: (p) => (
+          <Badge tone={PERIODO_ESTADO_TONE[p.estado] ?? 'neutral'}>
+            {PERIODO_ESTADO_LABEL[p.estado]}
+          </Badge>
+        ),
+      },
+      {
+        key: 'borrador',
+        header: 'Borrador',
+        priority: 2,
+        widthPx: 150,
+        align: 'center',
+        nowrap: true,
+        render: (p) => p.preNominaId
+          ? <span className="num text-text-secondary">v{p.preNominaVersion ?? 0}</span>
+          : <span className="text-text-muted">—</span>,
+      },
+      {
+        key: 'acciones',
+        header: 'Acciones',
+        headerSrOnly: true,
+        priority: 1,
+        widthPx: 210,
+        align: 'right',
+        nowrap: true,
+        render: (p) => {
+          if (p.estado !== 'BORRADOR') return <span className="text-text-muted">—</span>;
+          return p.preNominaId ? (
+            <Button
+              onClick={() => void handleAbrir(p.preNominaId!)}
+              variant="secondary"
+              size="sm"
+            >
+              <ArrowRight className="h-3.5 w-3.5" />
+              Abrir
+            </Button>
+          ) : (
+            <Button onClick={() => void handleGenerar(p.id)} size="sm">
+              <Play className="h-3.5 w-3.5" />
+              Generar pre-nómina
+            </Button>
+          );
+        },
+      },
+    ];
+
     return (
-      <div className="space-y-3">
-        {periods.map((p) => (
-          <Card key={p.id} padding="sm" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-spot transition-colors cursor-default">
-            <div className="space-y-1">
-              <p className="font-medium text-text">
-                {FRECUENCIA_LABEL[p.frecuencia] ?? p.frecuencia} · {p.descripcion || '—'}
-              </p>
-              <p className="text-xs text-text-secondary">
-                {formatFechaLocal(p.fecha_inicio)} — {formatFechaLocal(p.fecha_fin)}
-              </p>
-              <span className="inline-flex items-center gap-1 mt-1 rounded-md border px-2 py-0.5 text-xs font-medium">
-                <Badge tone={PERIODO_ESTADO_TONE[p.estado] ?? 'neutral'}>
-                  {PERIODO_ESTADO_LABEL[p.estado]}
-                </Badge>
-                {p.preNominaId && (
-                  <span className="ml-1 h-5 shrink-0 rounded-md border border-border bg-surface-soft px-2 text-[10px] font-semibold text-text-secondary">
-                    Borrador v{p.preNominaVersion ?? 0}
-                  </span>
-                )}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              {p.estado === 'BORRADOR' && p.preNominaId ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => void handleAbrir(p.preNominaId!)}
-                    className="h-9 shrink-0 rounded-button border border-border bg-surface-soft px-3 text-xs font-medium text-text-secondary hover:text-text hover:bg-surface"
-                  >
-                    <ArrowRight className="mr-1.5 h-3.5 w-3.5" />
-                    Abrir
-                  </button>
-                </>
-              ) : p.estado === 'BORRADOR' ? (
-                <Button onClick={() => void handleGenerar(p.id)}>
-                  <Play className="mr-1.5 h-3.5 w-3.5" />
-                  Generar pre-nómina
-                </Button>
-              ) : null}
-            </div>
-          </Card>
-        ))}
-      </div>
+      <Card padding="none" className="overflow-hidden">
+        <ResponsiveTable
+          columns={columnas}
+          rows={periods}
+          rowKey={(p) => p.id}
+          caption="Períodos de nómina y estado de su pre-nómina"
+          fixedLayout
+        />
+      </Card>
     );
   };
 
@@ -798,21 +840,23 @@ export function PreNominaPage() {
           <div className="rounded-lg border border-warning bg-warning-soft p-3 text-sm text-warning">
             {regenOffer.message}
             <div className="mt-2 flex gap-2">
-              <button
+              <Button
                 type="button"
                 onClick={handleRegenerar}
                 disabled={actionBusy}
-                className="h-9 rounded-button border border-border bg-surface-soft px-3 text-xs font-medium text-text-secondary hover:text-text"
+                variant="secondary"
+                size="sm"
               >
                 Regenerar (eliminar + generar)
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => setRegenOffer(null)}
-                className="h-9 rounded-button border border-border bg-surface-soft px-3 text-xs font-medium text-text-secondary hover:text-text"
+                variant="secondary"
+                size="sm"
               >
                 Cerrar
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -823,7 +867,7 @@ export function PreNominaPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 md:flex-nowrap">
           <div className="flex flex-wrap gap-2">
-            <button
+            <Button
               type="button"
               disabled={actionBusy || detailLoading}
               onClick={() => {
@@ -831,28 +875,31 @@ export function PreNominaPage() {
                 setError(null);
                 void loadPeriods();
               }}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text disabled:opacity-50"
+              variant="secondary"
+              size="md"
             >
               Volver a períodos
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               disabled={actionBusy || detailLoading || !touchedRecibos.size}
               onClick={handleGuardar}
-              className="h-11 rounded-button border border-transparent bg-accent text-accent-text hover:bg-accent-hover px-4 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+              variant="primary"
+              size="md"
             >
               {actionBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
               Guardar borrador
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               disabled={actionBusy || detailLoading}
               onClick={() => setDeleteTarget({ id: detalle.preNomina.id, periodoId: detalle.preNomina.periodoId })}
-              className="h-11 rounded-button border border-error bg-error-soft px-4 text-sm font-medium text-error hover:bg-error-soft disabled:opacity-50"
+              variant="danger"
+              size="md"
             >
               <Trash2 className="mr-1.5 h-4 w-4" />
               Eliminar borrador
-            </button>
+            </Button>
             <Button
               state={actionBusy ? 'loading' : 'idle'}
               disabled={actionBusy || detailLoading}
@@ -893,18 +940,19 @@ export function PreNominaPage() {
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-text">Períodos de nómina</h2>
               {periods.length > 0 && (
-                <button
+                <Button
                   type="button"
                   disabled={periodsLoading || actionBusy}
                   onClick={() => {
                     setError(null);
                     void loadPeriods();
                   }}
-                  className="h-9 rounded-button border border-border bg-surface-soft px-3 text-xs font-medium text-text-secondary hover:text-text disabled:opacity-50"
+                  variant="secondary"
+                  size="sm"
                 >
                   <Loader2 className={periodsLoading ? 'mr-2 h-3.5 w-3.5 animate-spin' : 'mr-2 h-3.5 w-3.5'} />
                   Refrescar
-                </button>
+                </Button>
               )}
             </div>
             {error && (
@@ -928,14 +976,15 @@ export function PreNominaPage() {
         size="sm"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => setDeleteTarget(null)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button state={actionBusy ? 'loading' : 'idle'} onClick={handleEliminar}>
               Sí, eliminar borrador
             </Button>
@@ -955,14 +1004,15 @@ export function PreNominaPage() {
         size="sm"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => setConfirmTarget(null)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button state={actionBusy ? 'loading' : 'idle'} onClick={handleConfirmar}>
               Sí, generar nómina final
             </Button>

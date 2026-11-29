@@ -1,3 +1,4 @@
+import { Button } from '../../../components/ui/Button';
 import { motion } from 'framer-motion';
 import { Download } from 'lucide-react';
 import { fadeUpItem, staggerContainer } from '../../../animations/variants';
@@ -99,19 +100,20 @@ export function ReporteFinalPeriodo({
             header: 'PDF',
             align: 'right' as const,
             render: (row: ReciboItem) => (
-              <button
+              <Button
                 type="button"
                 disabled={pdfBusyId === row.id}
                 onClick={(event) => {
                   event.stopPropagation();
                   onDescargarPdf(row);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-soft px-2.5 py-1 text-xs font-medium text-text transition hover:border-border-strong hover:bg-surface disabled:cursor-not-allowed disabled:opacity-60"
                 title="Descargar el recibo en PDF"
+                variant="secondary"
+                size="sm"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden />
                 {pdfBusyId === row.id ? 'Generando...' : 'PDF'}
-              </button>
+              </Button>
             ),
           },
         ]

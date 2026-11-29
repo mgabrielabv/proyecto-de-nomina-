@@ -1,31 +1,46 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check } from 'lucide-react';
-import { useLayoutEffect, useRef, useState, type ButtonHTMLAttributes } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes } from 'react';
 import { buttonVariants, contentSwapVariants, successCheckVariants } from '../../../animations/variants';
 import { useLowEndDevice } from '../../../hooks';
 import { cn } from '../../../utils';
 import { Spinner } from './Spinner';
 
 export type ButtonState = 'idle' | 'loading' | 'success';
-export type ButtonSize = 'md' | 'lg';
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
+export type ButtonVariant = 'primary' | 'secondary' | 'success' | 'danger';
 
 export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onAnimationStart' | 'onDrag' | 'onDragEnd' | 'onDragStart'> {
   state?: ButtonState;
   size?: ButtonSize;
+  variant?: ButtonVariant;
   fullWidth?: boolean;
   successLabel?: string;
   shimmer?: boolean;
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
+  xs: 'h-8 px-2.5 text-xs',
+  sm: 'h-9 px-3 text-xs',
   md: 'h-11 px-5 text-sm',
   lg: 'h-12 px-6 text-[15px]',
 };
+
+const variantClasses: Record<ButtonVariant, string> = {
+  primary: 'border border-transparent bg-accent text-accent-text hover:bg-accent-hover',
+  secondary: 'border border-border bg-surface-soft text-text-secondary hover:border-border-strong hover:text-text',
+  success: 'border border-success bg-success-soft text-success hover:border-success',
+  danger: 'border border-error bg-error-soft text-error hover:border-error',
+};
+
+// Evita el aviso de useLayoutEffect al renderizar en servidor (tests estáticos).
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export function Button(props: ButtonProps) {
   const {
     state = 'idle',
     size = 'md',
+    variant = 'primary',
     fullWidth = false,
     successLabel = 'Listo',
     shimmer = true,
@@ -43,7 +58,7 @@ export function Button(props: ButtonProps) {
   const innerRef = useRef<HTMLSpanElement | null>(null);
   const [minWidth, setMinWidth] = useState<number | undefined>(undefined);
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (state === 'idle' && innerRef.current && !fullWidth) {
       setMinWidth(innerRef.current.offsetWidth + 2);
     }
@@ -62,9 +77,7 @@ export function Button(props: ButtonProps) {
       style={{ ...(style || {}), minWidth: !fullWidth && minWidth ? `${minWidth}px` : undefined }}
       className={cn(
         'group relative inline-flex items-center justify-center overflow-hidden rounded-button font-medium tracking-tight transition-colors duration-200',
-        state === 'success'
-          ? 'border border-success bg-success-soft text-success'
-          : 'border border-transparent bg-accent text-accent-text hover:bg-accent-hover',
+        state === 'success' ? variantClasses.success : variantClasses[variant],
         sizeClasses[size],
         fullWidth && 'w-full',
         (disabled || isBusy) && 'cursor-default opacity-90',

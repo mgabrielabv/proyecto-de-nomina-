@@ -732,6 +732,37 @@ const run = async () => {
             })()`,
           );
 
+          const botones = await evaluate(
+            cdp,
+            `(() => {
+              const main = document.querySelector('main');
+              if (!main) return null;
+              const visibles = [...main.querySelectorAll('button')]
+                .filter((b) => b.getBoundingClientRect().width > 0);
+              // Solo los botones de acción (Button/IconButton) llevan esta clase;
+              // pestañas, calendarios y conmutadores usan otras superficies.
+              const acciones = visibles.filter((b) => b.classList.contains('rounded-button'));
+              const opaco = (color) => {
+                const nums = (color.match(/[\\d.]+/g) ?? []).map(Number);
+                return nums.length < 4 || nums[3] >= 0.9;
+              };
+              const cards = [...main.querySelectorAll('.glass-card')];
+              return {
+                total: visibles.length,
+                alturas: [...new Set(acciones.map((b) => Math.round(b.getBoundingClientRect().height)))].sort((a, b) => a - b),
+                radios: [...new Set(acciones.map((b) => getComputedStyle(b).borderTopLeftRadius))],
+                sinFondo: acciones
+                  .filter((b) => !opaco(getComputedStyle(b).backgroundColor))
+                  .map((b) => b.textContent.trim().slice(0, 30)),
+                cardsAnidadas: cards.filter((c) => c.querySelector('.glass-card')).length,
+                tablaColumnas: (() => {
+                  const t = main.querySelector('table');
+                  return t ? t.querySelectorAll('thead th').length : null;
+                })(),
+              };
+            })()`,
+          );
+
           // Enfocamos un botón del riel para abrir su tooltip (150 ms) y poder
           // medir la flecha; el foco no cambia el estado de navegación.
           await evaluate(
@@ -848,6 +879,19 @@ const run = async () => {
               problemas.push(`borde de insignia=${tabla.bordesInsignias.join('|')}`);
             }
           }
+          // D: alturas de botón consistentes, superficies sólidas y sin cajas anidadas.
+          if (botones && route !== '/login') {
+            if (botones.sinFondo.length) problemas.push(`botones sin fondo=${JSON.stringify(botones.sinFondo.slice(0, 4))}`);
+            if (botones.cardsAnidadas) problemas.push(`tarjetas anidadas=${botones.cardsAnidadas}`);
+            const alturasRaras = botones.alturas.filter((h) => ![32, 36, 44, 48].includes(h));
+            if (alturasRaras.length && route === '/payroll/pre-nomina') {
+              problemas.push(`alturas de botón=${alturasRaras.join('/')}`);
+            }
+          }
+          if (route === '/payroll/pre-nomina' && width >= 1280 && botones?.tablaColumnas !== null && botones?.tablaColumnas !== 4) {
+            problemas.push(`columnas pre-nómina=${botones?.tablaColumnas}`);
+          }
+
           // Las nueve columnas y las medidas de fila son exclusivas de Períodos.
           if (tabla.visible && route === '/payroll/periodos' && width >= 1024) {
             if (tabla.columnas !== 9 || tabla.layout !== 'fixed') problemas.push(`columnas/layout=${tabla.columnas}/${tabla.layout}`);
@@ -994,6 +1038,7 @@ const run = async () => {
             route,
             ...metrics,
             tabla,
+            botones,
             sidebar,
             tooltip,
             extra,

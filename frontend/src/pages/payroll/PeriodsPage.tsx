@@ -483,24 +483,26 @@ export function PeriodsPage() {
             Este período tiene una pre-nómina sin confirmar. Confírmala o elimínala antes de procesar.
           </p>
           <div className="mt-2 flex gap-2">
-            <button
+            <Button
               type="button"
               onClick={() => {
                 setProcesar409(null);
                 void navigate(ROUTES.payrollPreNomina);
               }}
-              className="h-9 rounded-button border border-border bg-surface-soft px-3 text-xs font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="sm"
             >
               <ArrowRight className="mr-1.5 h-3.5 w-3.5" />
               Abrir borrador de pre-nómina
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={() => setProcesar409(null)}
-              className="h-9 rounded-button border border-border bg-surface-soft px-3 text-xs font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="sm"
             >
               Cerrar
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -547,14 +549,15 @@ export function PeriodsPage() {
         size="md"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => setCreateOpen(false)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button state={actionBusy ? 'loading' : 'idle'} onClick={handleCreate}>
               Crear período
             </Button>
@@ -647,15 +650,16 @@ export function PeriodsPage() {
 
               {selectedPeriod?.estado === 'PROCESADO' && (
                 <>
-                  <button
+                  <Button
                     type="button"
                     disabled={actionBusy}
                     onClick={() => setAnularOpen(true)}
-                    className="inline-flex h-11 items-center gap-1.5 rounded-button border border-error bg-error-soft px-4 text-sm font-medium text-error transition hover:bg-error-soft disabled:opacity-50"
+                    variant="danger"
+                    size="md"
                   >
                     <RotateCcw className="h-4 w-4" />
                     Anular a borrador
-                  </button>
+                  </Button>
                   <Button
                     state={actionBusy ? 'loading' : 'idle'}
                     onClick={() => setPayOpen(true)}
@@ -674,13 +678,14 @@ export function PeriodsPage() {
                 </Button>
               )}
 
-              <button
+              <Button
                 type="button"
                 onClick={() => setDetailOpen(false)}
-                className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+                variant="secondary"
+                size="md"
               >
                 Cerrar
-              </button>
+              </Button>
             </div>
           </div>
         }
@@ -704,13 +709,14 @@ export function PeriodsPage() {
         size="lg"
         footer={
           <>
-            <button
+            <Button
               type="button"
               onClick={() => setReporteOpen(false)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cerrar
-            </button>
+            </Button>
             <Button onClick={handleImprimirReporte}>
               <Printer className="mr-1.5 h-4 w-4" />
               Imprimir / guardar PDF
@@ -738,14 +744,15 @@ export function PeriodsPage() {
         size="sm"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => setPayOpen(false)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button state={actionBusy ? 'loading' : 'idle'} onClick={handlePagar}>
               Confirmar pago
             </Button>
@@ -801,14 +808,15 @@ export function PeriodsPage() {
         size="sm"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => setAnularOpen(false)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button
               state={actionBusy ? 'loading' : 'idle'}
               onClick={handleAnular}

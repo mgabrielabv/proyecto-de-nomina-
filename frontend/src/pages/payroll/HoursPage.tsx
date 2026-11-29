@@ -229,15 +229,16 @@ export function HoursPage() {
       header: 'Acciones',
       align: 'right',
       render: (row) => (
-        <button
+        <Button
           type="button"
           onClick={() => setDeleteId(row.id)}
-          className="inline-flex items-center gap-1 rounded-lg border border-error bg-error-soft px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error-soft"
           title="Eliminar registro"
+          variant="danger"
+          size="sm"
         >
           <Trash2 className="h-3.5 w-3.5" />
           Eliminar
-        </button>
+        </Button>
       ),
     },
   ];
@@ -310,14 +311,15 @@ export function HoursPage() {
         size="md"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => setCreateOpen(false)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button state={actionBusy ? 'loading' : 'idle'} onClick={handleRegister}>
               Guardar horas
             </Button>
@@ -391,14 +393,15 @@ export function HoursPage() {
         size="sm"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => setDeleteId(null)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button
               state={actionBusy ? 'loading' : 'idle'}
               onClick={handleDelete}

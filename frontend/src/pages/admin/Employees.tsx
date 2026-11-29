@@ -217,23 +217,27 @@ export function AdminEmployees() {
             </dl>
 
             <div className="flex flex-col gap-2.5 border-t border-border pt-4 sm:flex-row">
-              <button
+              <Button
                 type="button"
                 disabled={busy}
                 onClick={() => void handleToggle(selected)}
-                className="h-11 flex-1 rounded-button border border-border bg-surface-soft text-sm font-medium text-text-secondary transition-colors duration-200 hover:border-border-strong hover:text-text disabled:cursor-default disabled:opacity-60"
+                variant="secondary"
+                size="md"
+                className="flex-1"
               >
                 {selected.status === 'active' ? 'Desactivar' : 'Activar'}
-              </button>
+              </Button>
               {selected.id !== currentUser?.id && (
-                <button
+                <Button
                   type="button"
                   disabled={busy}
                   onClick={() => setConfirmRemove(selected)}
-                  className="h-11 flex-1 rounded-button border border-error bg-error-soft text-sm font-medium text-error transition-colors duration-200 hover:border-error disabled:cursor-default disabled:opacity-60"
+                  variant="danger"
+                  size="md"
+                  className="flex-1"
                 >
                   Eliminar
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -248,13 +252,14 @@ export function AdminEmployees() {
         onClose={() => setConfirmRemove(null)}
         footer={
           <>
-            <button
+            <Button
               type="button"
               onClick={() => setConfirmRemove(null)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-5 text-sm font-medium text-text-secondary transition-colors duration-200 hover:border-border-strong hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button state={busy ? 'loading' : 'idle'} disabled={!canRemove} onClick={() => void handleRemove()}>
               Eliminar
             </Button>

@@ -290,16 +290,17 @@ export function ReportsPage() {
       header: 'PDF',
       align: 'right',
       render: (row) => (
-        <button
+        <Button
           type="button"
           disabled={pdfBusyId === row.id}
           onClick={() => void handleDescargarPdf(row)}
           title="Descargar el recibo en PDF"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-soft px-2.5 py-1 text-xs font-medium text-text transition hover:border-border-strong hover:bg-surface disabled:cursor-not-allowed disabled:opacity-60"
+          variant="secondary"
+          size="sm"
         >
           <Download className="h-3.5 w-3.5" aria-hidden />
           {pdfBusyId === row.id ? 'Generando...' : 'PDF'}
-        </button>
+        </Button>
       ),
     },
   ];

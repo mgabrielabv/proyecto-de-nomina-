@@ -107,15 +107,17 @@ export function UserAttendance() {
                   Registrar entrada
                 </span>
               </Button>
-              <button
+              <Button
                 type="button"
                 disabled={clockBusy || !hasCheckIn || hasCheckOut}
                 onClick={() => void handleClockOut()}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-button border border-border bg-surface-soft text-sm font-medium text-text-secondary transition-colors duration-200 hover:border-border-strong hover:text-text disabled:cursor-default disabled:opacity-50"
+                variant="secondary"
+                size="md"
+                className="flex-1"
               >
                 <LogOut className="h-4 w-4" aria-hidden />
                 Salida
-              </button>
+              </Button>
             </div>
           </Card>
 

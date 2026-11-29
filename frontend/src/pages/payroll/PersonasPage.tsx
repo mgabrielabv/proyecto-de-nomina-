@@ -264,29 +264,31 @@ export function PersonasPage() {
           !row.despido_id;
         return (
           <div className="flex items-center justify-end gap-2">
-            <button
+            <Button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 void abrirDetalle(row);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-soft px-2.5 py-1 text-xs font-medium text-text transition hover:border-border-strong hover:bg-surface"
+              variant="secondary"
+              size="sm"
             >
               <Eye className="h-3.5 w-3.5" />
               Detalle
-            </button>
+            </Button>
             {puedeDespedir && (
-              <button
+              <Button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   void abrirDespido(row);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-error bg-error-soft px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error-soft"
+                variant="danger"
+                size="sm"
               >
                 <UserMinus className="h-3.5 w-3.5" />
                 Despedir
-              </button>
+              </Button>
             )}
           </div>
         );
@@ -515,14 +517,15 @@ export function PersonasPage() {
             <Button onClick={cerrarDespido}>Entendido</Button>
           ) : (
             <>
-              <button
+              <Button
                 type="button"
                 disabled={actionBusy}
                 onClick={cerrarDespido}
-                className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+                variant="secondary"
+                size="md"
               >
                 Cancelar
-              </button>
+              </Button>
               <Button state={actionBusy ? 'loading' : 'idle'} onClick={handleDespedir}>
                 Registrar despido
               </Button>

@@ -557,17 +557,18 @@ export function AdminRegistration() {
               </motion.div>
 
               <div className="flex items-center justify-between gap-3 border-t border-border pt-5">
-                <button
+                <Button
                   type="button"
                   onClick={() => {
                     setErrors({});
                     setStep((current) => Math.max(current - 1, 0));
                   }}
                   disabled={step === 0}
-                  className="h-11 rounded-button border border-border bg-surface-soft px-5 text-sm font-medium text-text-secondary transition-colors duration-200 hover:border-border-strong hover:text-text disabled:cursor-default disabled:opacity-50"
+                  variant="secondary"
+                  size="md"
                 >
                   Anterior
-                </button>
+                </Button>
                 {step < STEPS.length - 1 ? (
                   <Button onClick={next}>Siguiente</Button>
                 ) : (

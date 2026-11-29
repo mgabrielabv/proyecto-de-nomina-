@@ -264,17 +264,18 @@ export function PermissionsPage() {
         title="Asignación de Permisos por Método"
         description="Control granular de permisos de ejecución en caliente para los métodos del sistema."
         actions={
-          <button
+          <Button
             type="button"
             onClick={() => {
               if (selectedPerfilId) void loadPermisos(selectedPerfilId);
             }}
             disabled={loadingMetodos || !selectedPerfilId}
-            className="inline-flex h-11 items-center justify-center rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary transition hover:border-border-strong hover:text-text disabled:cursor-not-allowed disabled:opacity-50"
+            variant="secondary"
+            size="md"
           >
             <RotateCw className={cn('mr-1.5 h-4 w-4', loadingMetodos && 'animate-spin')} />
             Recargar
-          </button>
+          </Button>
         }
       />
 
@@ -522,14 +523,15 @@ export function PermissionsPage() {
         size="sm"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={Boolean(pendingRevokeMethod && busyIds.has(pendingRevokeMethod.id))}
               onClick={() => setPendingRevokeMethod(null)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary transition hover:border-border-strong hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button
               className="border-error bg-error text-white hover:bg-error"
               state={pendingRevokeMethod && busyIds.has(pendingRevokeMethod.id) ? 'loading' : 'idle'}

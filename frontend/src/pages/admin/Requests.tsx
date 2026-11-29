@@ -240,14 +240,16 @@ export function AdminRequests() {
               <Button state={busy ? 'loading' : 'idle'} onClick={() => void applyDecision('aprobada')} className="flex-1">
                 Aprobar
               </Button>
-              <button
+              <Button
                 type="button"
                 disabled={busy}
                 onClick={() => void applyDecision('rechazada')}
-                className="h-11 flex-1 rounded-button border border-border bg-surface-soft text-sm font-medium text-text-secondary transition-colors duration-200 hover:border-border-strong hover:text-text disabled:cursor-default disabled:opacity-60"
+                variant="secondary"
+                size="md"
+                className="flex-1"
               >
                 Rechazar
-              </button>
+              </Button>
             </div>
           </div>
         )}

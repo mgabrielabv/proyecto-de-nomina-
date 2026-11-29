@@ -303,14 +303,15 @@ export function ConceptsPage() {
           return <span className="text-xs text-text-muted">Cerrado</span>;
         }
         return (
-          <button
+          <Button
             type="button"
             onClick={() => setQuitarId(row.id)}
-            className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface-soft px-2.5 py-1 text-xs font-medium text-text transition hover:border-border-strong hover:bg-surface"
+            variant="secondary"
+            size="sm"
           >
             <Clock className="h-3.5 w-3.5" />
             Cerrar vigencia
-          </button>
+          </Button>
         );
       },
     },
@@ -426,14 +427,15 @@ export function ConceptsPage() {
         size="md"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => setAssignOpen(false)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button state={actionBusy ? 'loading' : 'idle'} onClick={handleAssign}>
               Asignar concepto
             </Button>
@@ -516,14 +518,15 @@ export function ConceptsPage() {
         size="sm"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => setQuitarId(null)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button state={actionBusy ? 'loading' : 'idle'} onClick={handleQuitar}>
               Cerrar vigencia
             </Button>

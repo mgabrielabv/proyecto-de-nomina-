@@ -226,13 +226,14 @@ export function AdminDepartments() {
         onClose={() => setDept(emptyDept)}
         footer={
           <>
-            <button
+            <Button
               type="button"
               onClick={() => setDept(emptyDept)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-5 text-sm font-medium text-text-secondary transition-colors duration-200 hover:border-border-strong hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button onClick={() => void saveDept()}>Guardar</Button>
           </>
         }
@@ -261,13 +262,14 @@ export function AdminDepartments() {
         onClose={() => setPos(emptyPos)}
         footer={
           <>
-            <button
+            <Button
               type="button"
               onClick={() => setPos(emptyPos)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-5 text-sm font-medium text-text-secondary transition-colors duration-200 hover:border-border-strong hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button onClick={() => void savePos()}>Guardar</Button>
           </>
         }

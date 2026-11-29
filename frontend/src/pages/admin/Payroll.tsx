@@ -193,7 +193,7 @@ export function AdminPayroll() {
               : `${receipts.length} recibos en el período`}
           </p>
           <div className="flex flex-wrap gap-2.5">
-            <button
+            <Button
               type="button"
               disabled={statusBusy || receipts.length === 0}
               onClick={() =>
@@ -204,11 +204,12 @@ export function AdminPayroll() {
                   TOAST_MESSAGES.payrollApproved,
                 )
               }
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary transition-colors duration-200 hover:border-border-strong hover:text-text disabled:cursor-default disabled:opacity-60"
+              variant="secondary"
+              size="md"
             >
               Aprobar
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               disabled={statusBusy || receipts.length === 0}
               onClick={() =>
@@ -219,11 +220,12 @@ export function AdminPayroll() {
                   TOAST_MESSAGES.payrollPaid,
                 )
               }
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary transition-colors duration-200 hover:border-border-strong hover:text-text disabled:cursor-default disabled:opacity-60"
+              variant="secondary"
+              size="md"
             >
               Marcar como pagada
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               disabled={statusBusy || receipts.length === 0}
               onClick={() =>
@@ -234,10 +236,11 @@ export function AdminPayroll() {
                   TOAST_MESSAGES.payrollGenerated,
                 )
               }
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary transition-colors duration-200 hover:border-border-strong hover:text-text disabled:cursor-default disabled:opacity-60"
+              variant="secondary"
+              size="md"
             >
               Regenerar
-            </button>
+            </Button>
           </div>
         </motion.div>
 
@@ -267,14 +270,15 @@ export function AdminPayroll() {
         }}
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={statusBusy}
               onClick={() => setPendingStatus(null)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-5 text-sm font-medium text-text-secondary transition-colors duration-200 hover:border-border-strong hover:text-text disabled:cursor-default disabled:opacity-60"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button
               state={statusBusy ? 'loading' : 'idle'}
               disabled={!pendingStatus}

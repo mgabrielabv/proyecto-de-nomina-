@@ -279,26 +279,28 @@ export function NovedadesPage() {
         }
         return (
           <div className="flex items-center justify-end gap-1.5">
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => void handleAprobar(row.id)}
-              className="inline-flex items-center gap-1 rounded-lg border border-success bg-success-soft px-2.5 py-1 text-xs font-medium text-success transition hover:bg-success-soft disabled:opacity-50"
               title="Aprobar novedad"
+              variant="success"
+              size="sm"
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
               Aprobar
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => void handleRechazar(row.id)}
-              className="inline-flex items-center gap-1 rounded-lg border border-error bg-error-soft px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error-soft disabled:opacity-50"
               title="Rechazar novedad"
+              variant="danger"
+              size="sm"
             >
               <XCircle className="h-3.5 w-3.5" />
               Rechazar
-            </button>
+            </Button>
           </div>
         );
       },
@@ -378,14 +380,15 @@ export function NovedadesPage() {
         size="md"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => setCreateOpen(false)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button state={actionBusy ? 'loading' : 'idle'} onClick={handleRegister}>
               Registrar novedad
             </Button>

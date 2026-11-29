@@ -110,14 +110,15 @@ export function CargosPage() {
       header: 'Acciones',
       align: 'right',
       render: (row) => (
-        <button
+        <Button
           type="button"
           onClick={() => openEdit(row)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-soft px-3 py-1.5 text-xs font-medium text-text transition hover:border-border-strong hover:bg-surface"
+          variant="secondary"
+          size="sm"
         >
           <Edit2 className="h-3.5 w-3.5" />
           Editar tarifa
-        </button>
+        </Button>
       ),
     },
   ];
@@ -156,14 +157,15 @@ export function CargosPage() {
         size="sm"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => setEditCargo(null)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button state={actionBusy ? 'loading' : 'idle'} onClick={handleUpdate}>
               Guardar tarifa
             </Button>

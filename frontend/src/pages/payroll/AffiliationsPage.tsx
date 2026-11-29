@@ -212,14 +212,15 @@ export function AffiliationsPage() {
           return <span className="text-xs text-text-muted">Baja procesada</span>;
         }
         return (
-          <button
+          <Button
             type="button"
             onClick={() => setBajaId(row.id)}
-            className="inline-flex items-center gap-1 rounded-lg border border-error bg-error-soft px-2.5 py-1 text-xs font-medium text-error transition hover:bg-error-soft"
+            variant="danger"
+            size="sm"
           >
             <UserX className="h-3.5 w-3.5" />
             Dar de baja
-          </button>
+          </Button>
         );
       },
     },
@@ -296,14 +297,15 @@ export function AffiliationsPage() {
         size="md"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => setCreateOpen(false)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button state={actionBusy ? 'loading' : 'idle'} onClick={handleRegister}>
               Registrar afiliación
             </Button>
@@ -354,14 +356,15 @@ export function AffiliationsPage() {
         size="sm"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={actionBusy}
               onClick={() => setBajaId(null)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button state={actionBusy ? 'loading' : 'idle'} onClick={handleDarDeBaja}>
               Confirmar baja
             </Button>

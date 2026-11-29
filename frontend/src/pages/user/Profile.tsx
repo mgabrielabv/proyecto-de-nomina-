@@ -70,14 +70,15 @@ export function UserProfile() {
         actions={
           edit ? (
             <div className="flex flex-wrap gap-2.5">
-              <button
+              <Button
                 type="button"
                 onClick={() => setEdit(false)}
                 disabled={busy}
-                className="h-11 rounded-button border border-border bg-surface-soft px-5 text-sm font-medium text-text-secondary transition-colors duration-200 hover:border-border-strong hover:text-text disabled:cursor-default disabled:opacity-60"
+                variant="secondary"
+                size="md"
               >
                 Cancelar
-              </button>
+              </Button>
               <Button state={busy ? 'loading' : 'idle'} onClick={() => void handleSave()}>
                 Guardar
               </Button>

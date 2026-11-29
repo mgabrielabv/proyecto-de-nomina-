@@ -311,14 +311,15 @@ export function UsersPage() {
       render: (row) => {
         if (!puedeListarPerfiles) return <span className="text-xs text-text-muted">Sin acciones</span>;
         return (
-          <button
+          <Button
             type="button"
             onClick={() => void abrirPerfiles(row)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-soft px-3 py-1.5 text-xs font-medium text-text transition hover:border-border-strong hover:bg-surface"
+            variant="secondary"
+            size="sm"
           >
             <UserCog className="h-3.5 w-3.5" />
             {esSuperusuario ? 'Gestionar perfiles' : 'Ver perfiles'}
-          </button>
+          </Button>
         );
       },
     },
@@ -415,13 +416,14 @@ export function UsersPage() {
               {seleccion.size} {seleccion.size === 1 ? 'perfil seleccionado' : 'perfiles seleccionados'}
             </span>
             <div className="flex flex-wrap items-center gap-2.5">
-              <button
+              <Button
                 type="button"
                 onClick={cerrarModal}
-                className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+                variant="secondary"
+                size="md"
               >
                 Cerrar
-              </button>
+              </Button>
               {esSuperusuario && (
                 <Button
                   state={modalBusy ? 'loading' : 'idle'}
@@ -522,14 +524,15 @@ export function UsersPage() {
         size="sm"
         footer={
           <>
-            <button
+            <Button
               type="button"
               disabled={modalBusy}
               onClick={() => setConfirmarGuardar(false)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text disabled:opacity-50"
+              variant="secondary"
+              size="md"
             >
               Cancelar
-            </button>
+            </Button>
             <Button state={modalBusy ? 'loading' : 'idle'} onClick={guardarPerfiles}>
               Confirmar cambios
             </Button>

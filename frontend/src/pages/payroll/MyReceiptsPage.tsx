@@ -160,30 +160,32 @@ export function MyReceiptsPage() {
       align: 'right',
       render: (row) => (
         <div className="flex items-center justify-end gap-2">
-          <button
+          <Button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               void handleVerDesglose(row);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-soft px-3 py-1.5 text-xs font-medium text-text transition hover:border-border-strong hover:bg-surface"
+            variant="secondary"
+            size="sm"
           >
             <Eye className="h-3.5 w-3.5" />
             Ver recibo
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             disabled={pdfBusyId === row.id}
             onClick={(e) => {
               e.stopPropagation();
               void handleDescargarPdf(row);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-soft px-3 py-1.5 text-xs font-medium text-text transition hover:border-border-strong hover:bg-surface disabled:cursor-not-allowed disabled:opacity-60"
             title="Descargar el recibo en PDF"
+            variant="secondary"
+            size="sm"
           >
             <Download className="h-3.5 w-3.5" />
             {pdfBusyId === row.id ? 'Generando...' : 'PDF'}
-          </button>
+          </Button>
         </div>
       ),
     },
@@ -233,13 +235,14 @@ export function MyReceiptsPage() {
         size="lg"
         footer={
           <div className="flex w-full items-center justify-end gap-2">
-            <button
+            <Button
               type="button"
               onClick={() => setDesgloseOpen(false)}
-              className="h-11 rounded-button border border-border bg-surface-soft px-4 text-sm font-medium text-text-secondary hover:text-text"
+              variant="secondary"
+              size="md"
             >
               Cerrar
-            </button>
+            </Button>
             <Button
               state={selectedReceipt && pdfBusyId === selectedReceipt.id ? 'loading' : 'idle'}
               onClick={() => {
