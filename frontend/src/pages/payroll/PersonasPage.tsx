@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Eye, ShieldAlert, UserMinus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, Mail, ShieldAlert, UserMinus } from 'lucide-react';
 import { staggerContainer, fadeUpItem } from '../../animations/variants';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { ResponsiveTable, type TableColumn } from '../../components/ui/Table';
 import { Modal } from '../../components/ui/Modal';
+import { CorreoEstadoBadge } from '../../components/ui/CorreoEstadoBadge';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { Textarea } from '../../components/ui/Textarea';
@@ -19,7 +20,13 @@ import {
   type ResultadoDespido,
   type MotivoDespido,
 } from '../../features/payroll/services';
-import { formatFechaLocal, hasAnyProfile, toISODate, mensajeCorreoEnCola } from '../../utils';
+import {
+  CorreoService,
+  SeguimientoCorreos,
+  type CorreoVistaPrevia,
+} from '../../features/correos';
+import { isValidEmail } from '../../features/auth/validators';
+import { formatFechaLocal, hasAnyProfile, toISODate } from '../../utils';
 import { FRECUENCIA_LABEL, LIMITS } from '../../constants';
 
 // Registro de personas: pantalla de RRHH y Superusuario. Administrador
@@ -33,6 +40,14 @@ const motivoLabel = (motivo: string) =>
     .replace(/_/g, ' ')
     .toLowerCase()
     .replace(/^./, (c) => c.toUpperCase());
+
+// El BO devuelve un estado de negocio (no el de la outbox) cuando decide no
+// encolar. Se humaniza aquí para no mostrar constantes al usuario.
+const CORREO_DESPIDO_LABEL: Record<string, string> = {
+  NO_SOLICITADO: 'No solicitado',
+  ENCOLADO: 'En cola para envío',
+  OMITIDO_SIN_CORREO: 'Omitido: la persona no tiene correo',
+};
 
 const contratoTone = (estado: string | null) => {
   if (estado === 'VIGENTE') return 'success' as const;
@@ -65,6 +80,14 @@ export function PersonasPage() {
   const [resultado, setResultado] = useState<ResultadoDespido | null>(null);
   const [actionBusy, setActionBusy] = useState(false);
 
+  // Despido en dos pasos: primero los datos laborales y después la vista
+  // previa del correo con el destinatario ya editable.
+  const [paso, setPaso] = useState<1 | 2>(1);
+  const [emailDestino, setEmailDestino] = useState('');
+  const [correoPreview, setCorreoPreview] = useState<CorreoVistaPrevia | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+
   const loadPersonas = async (filtro: typeof estado) => {
     setLoading(true);
     try {
@@ -86,6 +109,43 @@ export function PersonasPage() {
     // `pushToast` es estable en el store; el filtro es la dependencia real.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [puedeGestionar, estado]);
+
+  // La plantilla la construye el backend: la vista previa y el correo real
+  // usan el mismo texto, sin que el front tenga que replicarlo.
+  useEffect(() => {
+    if (paso !== 2 || !despidoTarget || !motivo || !fecha) return;
+    let vivo = true;
+    setPreviewLoading(true);
+    setPreviewError(null);
+    // Se pasan los valores crudos (enum y fecha ISO) para que la vista previa
+    // coincida con el texto que `Employee.despedir` pone en la outbox.
+    CorreoService.vistaPrevia('DESPIDO', {
+      nombre: [despidoTarget.primer_nombre, despidoTarget.primer_apellido]
+        .filter(Boolean)
+        .join(' '),
+      motivo,
+      fecha,
+      nota: descripcion.trim(),
+      contacto: 'Departamento de Recursos Humanos',
+    })
+      .then((vista) => {
+        if (vivo) setCorreoPreview(vista);
+      })
+      .catch((err: unknown) => {
+        if (vivo) {
+          setCorreoPreview(null);
+          setPreviewError(
+            err instanceof Error ? err.message : 'No se pudo generar la vista previa.',
+          );
+        }
+      })
+      .finally(() => {
+        if (vivo) setPreviewLoading(false);
+      });
+    return () => {
+      vivo = false;
+    };
+  }, [paso, despidoTarget, motivo, fecha, descripcion]);
 
   const filtradas = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -119,6 +179,10 @@ export function PersonasPage() {
     setDescripcion('');
     setDespidoError(null);
     setResultado(null);
+    setPaso(1);
+    setEmailDestino(persona.email ?? '');
+    setCorreoPreview(null);
+    setPreviewError(null);
     if (motivos.length === 0) {
       try {
         const lista = await EmployeeService.listarMotivos();
@@ -133,6 +197,24 @@ export function PersonasPage() {
     setDespidoTarget(null);
     setResultado(null);
     setDespidoError(null);
+    setPaso(1);
+    setEmailDestino('');
+    setCorreoPreview(null);
+    setPreviewError(null);
+  };
+
+  const avanzarPaso = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!motivo) {
+      setDespidoError('Selecciona un motivo de despido');
+      return;
+    }
+    if (!fecha) {
+      setDespidoError('Indica la fecha del despido');
+      return;
+    }
+    setDespidoError(null);
+    setPaso(2);
   };
 
   const handleDespedir = async (e: React.FormEvent) => {
@@ -140,12 +222,9 @@ export function PersonasPage() {
     if (!despidoTarget) return;
     setDespidoError(null);
 
-    if (!motivo) {
-      setDespidoError('Selecciona un motivo de despido');
-      return;
-    }
-    if (!fecha) {
-      setDespidoError('Indica la fecha del despido');
+    const correo = emailDestino.trim();
+    if (correo && !isValidEmail(correo)) {
+      setDespidoError('Revisa el correo destinatario: no tiene un formato válido.');
       return;
     }
 
@@ -156,11 +235,13 @@ export function PersonasPage() {
         motivo as MotivoDespido,
         fecha,
         descripcion.trim() || null,
+        { enviarCorreo: true, emailDestino: correo || null },
       );
       setResultado(res);
       pushToast('Despido registrado. El contrato quedó cerrado.', 'success');
-      const cola = mensajeCorreoEnCola(res.correoEncolado);
-      if (cola) pushToast(cola, 'info');
+      if (res.correo?.estado === 'ENCOLADO') {
+        pushToast('La notificación quedó en cola para envío.', 'info');
+      }
       await loadPersonas(estado);
     } catch (err: any) {
       setDespidoError(err?.message ?? 'No se pudo registrar el despido');
@@ -510,12 +591,12 @@ export function PersonasPage() {
         open={Boolean(despidoTarget)}
         onClose={cerrarDespido}
         title="Registrar despido"
-        description="Esta acción cierra el contrato, marca a la persona como inactiva y desactiva su usuario. No se puede deshacer desde la interfaz."
-        size="md"
+        description="Dos pasos: confirma los datos laborales y revisa la notificación antes de cerrar el contrato."
+        size="lg"
         footer={
           resultado ? (
             <Button onClick={cerrarDespido}>Entendido</Button>
-          ) : (
+          ) : paso === 1 ? (
             <>
               <Button
                 type="button"
@@ -526,15 +607,36 @@ export function PersonasPage() {
               >
                 Cancelar
               </Button>
-              <Button state={actionBusy ? 'loading' : 'idle'} onClick={handleDespedir}>
-                Registrar despido
+              <Button type="submit" form="despido-paso-1">
+                Continuar
+                <ArrowRight className="ml-1.5 h-4 w-4" />
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                type="button"
+                disabled={actionBusy}
+                onClick={() => setPaso(1)}
+                variant="secondary"
+                size="md"
+              >
+                <ArrowLeft className="mr-1.5 h-4 w-4" />
+                Volver
+              </Button>
+              <Button
+                type="submit"
+                form="despido-paso-2"
+                state={actionBusy ? 'loading' : 'idle'}
+              >
+                Confirmar despido
               </Button>
             </>
           )
         }
       >
         {resultado ? (
-          <div className="space-y-3 text-sm text-text-secondary">
+          <div className="space-y-4 text-sm text-text-secondary">
             <p className="font-medium text-text">Despido registrado correctamente.</p>
             <ul className="space-y-1">
               <li>
@@ -557,10 +659,36 @@ export function PersonasPage() {
                 revocados:{' '}
                 <span className="font-medium text-text">{resultado.tokensRevocados}</span>.
               </li>
+              <li className="flex flex-wrap items-center gap-2">
+                Correo de despido:
+                <CorreoEstadoBadge estado={resultado.correo?.estado ?? 'NO_SOLICITADO'} />
+                <span className="text-xs text-text-muted">
+                  {CORREO_DESPIDO_LABEL[resultado.correo?.estado ?? 'NO_SOLICITADO']}
+                </span>
+              </li>
             </ul>
+            {resultado.correo?.notificacionId && despidoTarget && (
+              <div className="rounded-xl border border-border bg-surface-soft p-4">
+                <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text">
+                  <Mail className="h-4 w-4" />
+                  Seguimiento de la notificación
+                </h3>
+                <SeguimientoCorreos
+                  personaId={despidoTarget.id}
+                  tipo="DESPIDO"
+                  correoIds={[resultado.correo.notificacionId]}
+                  titulo="Estado del correo de despido"
+                  intervaloMs={8000}
+                />
+              </div>
+            )}
           </div>
-        ) : (
-          <form onSubmit={handleDespedir} className="space-y-4">
+        ) : paso === 1 ? (
+          <form id="despido-paso-1" onSubmit={avanzarPaso} className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <Badge tone="neutral">Paso 1 de 2</Badge>
+              <span className="text-xs text-text-muted">Datos laborales</span>
+            </div>
             {despidoError && (
               <div className="rounded-lg border border-error bg-error-soft p-3 text-sm text-error">
                 {despidoError}
@@ -606,6 +734,61 @@ export function PersonasPage() {
               showCounter="focus"
               hint="Detalle del motivo o del acta. Máximo 250 caracteres."
             />
+          </form>
+        ) : (
+          <form id="despido-paso-2" onSubmit={handleDespedir} className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <Badge tone="warning">Paso 2 de 2</Badge>
+              <span className="text-xs text-text-muted">Revisa el correo</span>
+            </div>
+            {despidoError && (
+              <div className="rounded-lg border border-error bg-error-soft p-3 text-sm text-error">
+                {despidoError}
+              </div>
+            )}
+
+            <div className="rounded-xl border border-border bg-surface-soft p-3 text-sm">
+              <p className="font-medium text-text">
+                {despidoTarget?.primer_nombre} {despidoTarget?.primer_apellido}
+              </p>
+              <p className="text-xs text-text-muted">
+                {motivo ? motivoLabel(motivo) : '—'} · {formatFechaLocal(fecha)}
+              </p>
+            </div>
+
+            <Input
+              name="emailDestino"
+              label="Correo destinatario"
+              type="email"
+              value={emailDestino}
+              onChange={setEmailDestino}
+              maxLength={LIMITS.email.max}
+              error={emailDestino.trim() && !isValidEmail(emailDestino.trim()) ? 'Correo no válido' : null}
+              hint="Prefijado con el correo registrado. Vacío: se usa el registrado o se omite el aviso si no hay uno."
+            />
+
+            <section className="rounded-xl border border-border bg-surface p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-text">Vista previa del correo</h3>
+                {previewLoading && <span className="text-xs text-text-muted">Actualizando…</span>}
+              </div>
+              {previewError ? (
+                <p className="mt-3 rounded-lg border border-error bg-error-soft px-3 py-2 text-xs text-error">
+                  {previewError}
+                </p>
+              ) : correoPreview ? (
+                <div className="mt-3 space-y-2">
+                  <span className="block text-xs text-text-muted">Asunto</span>
+                  <p className="break-words text-sm font-medium text-text">{correoPreview.asunto}</p>
+                  <span className="block text-xs text-text-muted">Mensaje</span>
+                  <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-lg border border-border bg-surface-soft p-3 font-sans text-sm leading-relaxed text-text-secondary">
+                    {correoPreview.texto}
+                  </pre>
+                </div>
+              ) : (
+                <p className="mt-3 text-sm text-text-muted">Cargando vista previa…</p>
+              )}
+            </section>
           </form>
         )}
       </Modal>

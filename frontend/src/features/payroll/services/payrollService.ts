@@ -189,6 +189,12 @@ export interface ResultadoDespido {
   sesionesCerradas: number;
   tokensRevocados: number;
   correoEncolado?: boolean;
+  correo?: {
+    estado: 'NO_SOLICITADO' | 'ENCOLADO' | 'OMITIDO_SIN_CORREO';
+    destinatario: string | null;
+    notificacionId: string | null;
+    despidoId: string;
+  };
 }
 
 // 1. Cargo
@@ -845,12 +851,14 @@ export const EmployeeService = {
     motivo: MotivoDespido,
     fecha: string,
     descripcion: string | null = null,
+    opciones: { enviarCorreo?: boolean; emailDestino?: string | null } = {},
   ) =>
     execute<ResultadoDespido>('Payroll', 'Employee', 'despedir', [
       personaId,
       motivo,
       fecha,
       descripcion,
+      opciones,
     ]),
 
   listarDespidos: () =>
