@@ -9,6 +9,7 @@ import {
   ArrowRight,
   FileText,
   Printer,
+  Mail,
 } from 'lucide-react';
 import { staggerContainer, fadeUpItem } from '../../animations/variants';
 import { PageHeader } from '../../components/ui/PageHeader';
@@ -23,6 +24,9 @@ import { Select } from '../../components/ui/Select';
 import { useNavigate } from 'react-router-dom';
 import { useToastStore } from '../../store';
 import { ReporteFinalPeriodo } from '../../features/payroll/components/ReporteFinalPeriodo';
+import { SeguimientoCorreos } from '../../features/correos';
+import { CorreoService, type CorreoVistaPrevia } from '../../features/correos';
+import { isValidEmail } from '../../features/auth/validators';
 import {
   PeriodService,
   ReceiptService,
@@ -45,6 +49,7 @@ import {
   formatPeriodDescription,
 } from '../../utils';
 import {
+  METODO_PAGO_LABEL,
   PERIODO_ESTADO_LABEL,
   PERIODO_ESTADO_TONE,
   ROUTES,
@@ -89,6 +94,17 @@ export function PeriodsPage() {
   const [referenciaPago, setReferenciaPago] = useState('');
   const [payError, setPayError] = useState<string | null>(null);
 
+  // Vista previa y edición de destinatarios antes de pagar. Los correos se
+  // escriben en la BD en este momento: `Period.pagar` toma `persona.email`.
+  const [correoPreview, setCorreoPreview] = useState<CorreoVistaPrevia | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [edicionesCorreo, setEdicionesCorreo] = useState<Record<string, string>>({});
+
+  // Seguimiento de la outbox después del pago. El componente sondea mientras
+  // esté montado; aquí solo se monta dentro de este modal.
+  const [correoOpen, setCorreoOpen] = useState(false);
+
   // Modal Anular Período
   const [anularOpen, setAnularOpen] = useState(false);
 
@@ -117,6 +133,46 @@ export function PeriodsPage() {
   useEffect(() => {
     void loadPeriods();
   }, []);
+
+  // La vista previa se pide al backend: es la misma plantilla que usará el
+  // worker, con los datos reales del período. Así no hay dos textos que
+  // puedan divergir entre el modal y el correo entregado.
+  useEffect(() => {
+    if (!payOpen || !selectedPeriod) return;
+    let vivo = true;
+    setPreviewLoading(true);
+    setPreviewError(null);
+    const primera = periodReceipts[0];
+    const nombre = primera
+      ? [primera.primer_nombre, primera.primer_apellido].filter(Boolean).join(' ')
+      : 'empleado/a';
+    CorreoService.vistaPrevia('RECIBO_PAGO', {
+      nombre,
+      periodo: formatPeriodDescription(
+        selectedPeriod.descripcion,
+        selectedPeriod.fecha_inicio,
+        selectedPeriod.fecha_fin,
+      ),
+      fechaPago,
+      monto: resumen ? formatMoney(resumen.totales.total_neto) : '—',
+      metodoPago: METODO_PAGO_LABEL[metodoPago],
+    })
+      .then((vista) => {
+        if (vivo) setCorreoPreview(vista);
+      })
+      .catch((err: unknown) => {
+        if (vivo) {
+          setCorreoPreview(null);
+          setPreviewError(err instanceof Error ? err.message : 'No se pudo generar la vista previa.');
+        }
+      })
+      .finally(() => {
+        if (vivo) setPreviewLoading(false);
+      });
+    return () => {
+      vivo = false;
+    };
+  }, [payOpen, selectedPeriod, fechaPago, metodoPago, resumen, periodReceipts]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -159,6 +215,32 @@ export function PeriodsPage() {
       pushToast(err?.message ?? 'Error al cargar detalle del período', 'error');
     } finally {
       setDetailLoading(false);
+      setResumenLoading(false);
+    }
+  };
+
+  // La acción del menú de filas abre el pago sin abrir el detalle: carga los
+  // recibos y el resumen para que la vista previa use datos reales.
+  const cargarDatosPago = async (periodo: PeriodoNomina) => {
+    setSelectedPeriod(periodo);
+    setPayError(null);
+    setPreviewError(null);
+    setEdicionesCorreo({});
+    setPeriodReceipts([]);
+    setResumen(null);
+    setResumenLoading(true);
+    setPayOpen(true);
+    try {
+      const [res, resumenData] = await Promise.all([
+        PeriodService.ver(periodo.id),
+        PeriodService.resumen(periodo.id),
+      ]);
+      setSelectedPeriod(res.periodo ?? periodo);
+      setPeriodReceipts(res.recibos ?? []);
+      setResumen(resumenData ?? null);
+    } catch (err: unknown) {
+      pushToast(err instanceof Error ? err.message : 'Error al preparar el pago', 'error');
+    } finally {
       setResumenLoading(false);
     }
   };
@@ -232,12 +314,36 @@ export function PeriodsPage() {
     await procesarPeriodo(selectedPeriod);
   };
 
+  const handleAbrirPago = () => {
+    if (selectedPeriod) void cargarDatosPago(selectedPeriod);
+  };
+
+  // Los cambios de destinatario se escriben antes de pagar: `Period.pagar`
+  // lee `persona.email` al encolar. Un campo vacío conserva el correo actual.
+  const guardarEdicionesCorreo = async () => {
+    const cambios = Object.entries(edicionesCorreo)
+      .map(([personaId, correo]) => [personaId, correo.trim()] as const)
+      .filter(([, correo]) => correo.length > 0);
+    if (cambios.some(([, correo]) => !isValidEmail(correo))) {
+      setPayError('Revisa los correos: alguno no tiene un formato válido.');
+      return false;
+    }
+    for (const [personaId, correo] of cambios) {
+      await CorreoService.actualizarEmail(personaId, correo);
+    }
+    if (cambios.length > 0) {
+      setEdicionesCorreo({});
+    }
+    return true;
+  };
+
   const handlePagar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPeriod) return;
     setPayError(null);
     setActionBusy(true);
     try {
+      if (!(await guardarEdicionesCorreo())) return;
       const res = await PeriodService.pagar(
         selectedPeriod.id,
         fechaPago,
@@ -253,6 +359,7 @@ export function PeriodsPage() {
       setPayOpen(false);
       await loadPeriods();
       await handleVerDetalle({ ...selectedPeriod, estado: 'PAGADO' });
+      setCorreoOpen(true);
     } catch (err: any) {
       setPayError(err?.message ?? 'Error al registrar pago');
     } finally {
@@ -441,10 +548,7 @@ export function PeriodsPage() {
           items.push({
             label: 'Registrar pago',
             icon: CreditCard,
-            onSelect: () => {
-              setSelectedPeriod(row);
-              setPayOpen(true);
-            },
+            onSelect: () => void cargarDatosPago(row),
           });
         }
         if (estado !== 'PAGADO') {
@@ -662,12 +766,24 @@ export function PeriodsPage() {
                   </Button>
                   <Button
                     state={actionBusy ? 'loading' : 'idle'}
-                    onClick={() => setPayOpen(true)}
+                    onClick={handleAbrirPago}
                   >
                     <CreditCard className="mr-1.5 h-4 w-4" />
                     Pagar período
                   </Button>
                 </>
+              )}
+
+              {selectedPeriod?.estado === 'PAGADO' && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="md"
+                  onClick={() => setCorreoOpen(true)}
+                >
+                  <Mail className="mr-1.5 h-4 w-4" />
+                  Ver correos
+                </Button>
               )}
 
               {(selectedPeriod?.estado === 'PROCESADO' ||
@@ -740,8 +856,8 @@ export function PeriodsPage() {
         open={payOpen}
         onClose={() => setPayOpen(false)}
         title="Registrar pago del período"
-        description="Marca todos los recibos procesados como pagados registrando el método y fecha de pago."
-        size="sm"
+        description="Marca los recibos como pagados, revisa el correo que se enviará y corrige destinatarios antes de confirmar."
+        size="lg"
         footer={
           <>
             <Button
@@ -753,40 +869,46 @@ export function PeriodsPage() {
             >
               Cancelar
             </Button>
-            <Button state={actionBusy ? 'loading' : 'idle'} onClick={handlePagar}>
-              Confirmar pago
+            <Button
+              type="submit"
+              form="pago-periodo-form"
+              state={actionBusy ? 'loading' : 'idle'}
+            >
+              Guardar correos y pagar
             </Button>
           </>
         }
       >
-        <form onSubmit={handlePagar} className="space-y-4">
+        <form id="pago-periodo-form" onSubmit={handlePagar} className="space-y-4">
           {payError && (
             <div className="rounded-lg border border-error bg-error-soft p-3 text-sm text-error">
               {payError}
             </div>
           )}
 
-          <Input
-            type="date"
-            name="fechaPago"
-            label="Fecha de pago"
-            value={fechaPago}
-            onChange={(val) => setFechaPago(val)}
-            required
-          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input
+              type="date"
+              name="fechaPago"
+              label="Fecha de pago"
+              value={fechaPago}
+              onChange={(val) => setFechaPago(val)}
+              required
+            />
 
-          <Select
-            name="metodoPago"
-            label="Método de pago"
-            value={metodoPago}
-            onChange={(val) => setMetodoPago(val as 'TRANSFERENCIA' | 'PAGO_MOVIL' | 'EFECTIVO' | 'CHEQUE')}
-            options={[
-              { value: 'TRANSFERENCIA', label: 'Transferencia bancaria' },
-              { value: 'PAGO_MOVIL', label: 'Pago móvil' },
-              { value: 'EFECTIVO', label: 'Efectivo' },
-              { value: 'CHEQUE', label: 'Cheque' },
-            ]}
-          />
+            <Select
+              name="metodoPago"
+              label="Método de pago"
+              value={metodoPago}
+              onChange={(val) => setMetodoPago(val as 'TRANSFERENCIA' | 'PAGO_MOVIL' | 'EFECTIVO' | 'CHEQUE')}
+              options={[
+                { value: 'TRANSFERENCIA', label: 'Transferencia bancaria' },
+                { value: 'PAGO_MOVIL', label: 'Pago móvil' },
+                { value: 'EFECTIVO', label: 'Efectivo' },
+                { value: 'CHEQUE', label: 'Cheque' },
+              ]}
+            />
+          </div>
 
           <Input
             name="referenciaPago"
@@ -796,7 +918,92 @@ export function PeriodsPage() {
             onChange={(val) => setReferenciaPago(val)}
           />
 
+          <section className="rounded-xl border border-border bg-surface-soft p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-text">Vista previa del correo</h3>
+              {previewLoading && (
+                <span className="text-xs text-text-muted">Actualizando…</span>
+              )}
+            </div>
+            {previewError ? (
+              <p className="mt-3 rounded-lg border border-error bg-error-soft px-3 py-2 text-xs text-error">
+                {previewError}
+              </p>
+            ) : correoPreview ? (
+              <div className="mt-3 space-y-2">
+                <span className="block text-xs text-text-muted">Asunto</span>
+                <p className="break-words text-sm font-medium text-text">
+                  {correoPreview.asunto}
+                </p>
+                <span className="block text-xs text-text-muted">Mensaje</span>
+                <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-lg border border-border bg-surface p-3 font-sans text-sm leading-relaxed text-text-secondary">
+                  {correoPreview.texto}
+                </pre>
+              </div>
+            ) : (
+              <p className="mt-3 text-sm text-text-muted">Cargando vista previa…</p>
+            )}
+          </section>
+
+          <section className="rounded-xl border border-border bg-surface-soft p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold text-text">Destinatarios</h3>
+                <p className="text-xs leading-relaxed text-text-muted">
+                  Deja el campo vacío para conservar el correo registrado. Los cambios se guardan
+                  al confirmar el pago.
+                </p>
+              </div>
+              <Badge tone="neutral">{periodReceipts.length} recibos</Badge>
+            </div>
+            {periodReceipts.length === 0 ? (
+              <p className="mt-3 text-sm text-text-muted">
+                No hay recibos cargados para mostrar los destinatarios.
+              </p>
+            ) : (
+              <div className="mt-3 max-h-64 space-y-3 overflow-y-auto pr-1">
+                {periodReceipts.map((recibo) => {
+                  const nombre = [recibo.primer_nombre, recibo.primer_apellido]
+                    .filter(Boolean)
+                    .join(' ');
+                  const valor = edicionesCorreo[recibo.persona_id] ?? '';
+                  const invalido = valor.length > 0 && !isValidEmail(valor);
+                  return (
+                    <Input
+                      key={recibo.id}
+                      name={`correo-${recibo.id}`}
+                      label={`Correo de ${nombre || 'empleado/a'}`}
+                      type="email"
+                      value={valor}
+                      onChange={(texto) =>
+                        setEdicionesCorreo((actuales) => ({
+                          ...actuales,
+                          [recibo.persona_id]: texto,
+                        }))
+                      }
+                      error={invalido ? 'Correo no válido' : null}
+                      maxLength={120}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </section>
         </form>
+      </Modal>
+
+      {/* Seguimiento de la cola después del pago */}
+      <Modal
+        open={correoOpen}
+        onClose={() => setCorreoOpen(false)}
+        title="Correos del período"
+        description="Estado real de la cola de envío. El proveedor configurado y el worker determinan cuándo se entregan."
+        size="lg"
+        footer={
+          <Button onClick={() => setCorreoOpen(false)}>Cerrar</Button>
+        }
+      >
+        {selectedPeriod && <SeguimientoCorreos periodoId={selectedPeriod.id} />}
       </Modal>
 
       {/* Modal Confirmar Anular Periodo */}
