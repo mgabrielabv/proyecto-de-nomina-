@@ -91,6 +91,23 @@ notificación individual.
 - Verificado con `pnpm test` (343/343) y con la consulta real contra la BD de
   desarrollo (15 destinatarios, 3 gestores).
 
+## Estado para entrega
+
+El código está conmutado y listo para subir. El envío **real** a Gmail queda
+pendiente de credenciales SMTP: el `.env` local sigue con
+`CORREO_PROVEEDOR=consola`, así que los mensajes se imprimen en la terminal del
+backend y no llegan a ninguna bandeja. Para entregar correo de verdad hay que
+reemplazar esa variable por `smtp` y completar `SMTP_HOST`, `SMTP_PORT`,
+`SMTP_SECURE`, `SMTP_USER` y `SMTP_PASS` (contraseña de aplicación), y reiniciar
+el backend.
+
+La prueba de la outbox con `mgabrielabvgs@gmail.com` quedó `ENVIADO` con
+proveedor `consola` (ID `e559341a-6bd9-4549-95b3-918e3203c79d`). Durante esa
+verificación se corrigió un fallo real del worker: `SQL_MARCAR` no casteaba el
+parámetro del enum `estado_notificacion` y PostgreSQL respondía `42P08`, por lo
+que ningún correo podía pasar a `ENVIADO` aunque el proveedor lo entregara.
+Corregido en el commit `26a8c80` del repo anidado.
+
 ## Migración 024
 
 `backend/Payroll-Backend/db/migrations/024_metodos_correo_empleado.sql` siembra
