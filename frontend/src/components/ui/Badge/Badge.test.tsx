@@ -18,4 +18,13 @@ describe('Badge', () => {
     expect(html).toContain('w-1.5');
     expect(html).not.toContain('lucide-clock');
   });
+
+  it('no dibuja un borde de color alrededor de la insignia', () => {
+    for (const tono of ['success', 'warning', 'error'] as const) {
+      const marcado = renderToStaticMarkup(<Badge tone={tono}>{tono}</Badge>);
+      expect(marcado, tono).toContain('border-transparent');
+      expect(marcado, tono).not.toMatch(/border-(success|warning|error)/);
+    }
+    expect(renderToStaticMarkup(<Badge>Neutral</Badge>)).toContain('border-border');
+  });
 });

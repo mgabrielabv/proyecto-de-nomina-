@@ -276,9 +276,9 @@ export function PeriodsPage() {
     }
   };
 
-  // Anchos fijos de la tabla: 264 + 88 + 124×4 + 132 + 140 + 64 = 1184 px.
-  // El panel se pliega automáticamente por debajo de 1500 px para que estas
-  // nueve columnas quepan completas a 1280 y 1440 sin scroll horizontal.
+  // Ancho mínimo de la tabla: 264 + 88 + 124×4 + 132 + 140 + 64 = 1184 px.
+  // Con table-layout: fixed y width: 100%, el ancho sobrante se reparte entre
+  // las columnas; por debajo de 1184 px aparece scroll horizontal.
   const columns: TableColumn<PeriodoConTotales>[] = [
     {
       key: 'periodo',
@@ -290,7 +290,7 @@ export function PeriodsPage() {
       render: (row) => {
         const descripcion = formatPeriodDescription(row.descripcion, row.fecha_inicio, row.fecha_fin);
         return (
-          <div className="flex h-[55px] flex-col justify-center gap-0.5 text-left">
+          <div className="flex flex-col justify-center gap-0.5 py-2 text-left">
             <span className="whitespace-nowrap font-semibold tabular-nums text-text">
               {formatPeriodRange(row.fecha_inicio, row.fecha_fin)}
             </span>
@@ -416,11 +416,11 @@ export function PeriodsPage() {
     {
       key: 'acciones',
       header: 'Acciones',
-      headerClassName: '!px-0 !text-center !text-[10px] !tracking-normal',
+      headerSrOnly: true,
       priority: 1,
       sticky: 'right',
       widthPx: 64,
-      align: 'right',
+      align: 'center',
       render: (row) => {
         const estado = row.estado as PeriodoEstado;
         const items: ActionMenuItem[] = [

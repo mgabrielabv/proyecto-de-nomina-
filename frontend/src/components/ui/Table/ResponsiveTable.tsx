@@ -37,6 +37,8 @@ export interface TableColumn<T> {
   truncate?: string;
   /** Ajuste puntual de la cabecera (p. ej. columnas de icono muy estrechas). */
   headerClassName?: string;
+  /** La cabecera solo se anuncia a lectores de pantalla (columna de acciones). */
+  headerSrOnly?: boolean;
   sticky?: 'left' | 'right';
   /** Desplazamiento de una columna fija derecha, p. ej. 'right-[104px]'. */
   stickyOffset?: string;
@@ -118,8 +120,6 @@ function SkeletonRows({
                   'h-14 bg-surface',
                   padded,
                   !lastRow && 'border-b border-border',
-                  lastRow && colIndex === 0 && 'rounded-bl-[var(--radius-card)]',
-                  lastRow && colIndex === columns - 1 && 'rounded-br-[var(--radius-card)]',
                 )}
               >
                 <span
@@ -194,7 +194,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
   // y celdas: las cifras y los encabezados quedan alineados sin recortes.
   const cellPad = tieneColgroup ? 'px-4 py-0' : padded;
   const thBase = cn(
-    'sticky top-0 z-20 h-11 bg-[var(--color-surface-soft)] text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-secondary shadow-[0_1px_0_0_var(--color-border)]',
+    'sticky top-0 z-20 h-11 border-b border-border bg-[var(--color-surface-soft)] text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-secondary',
     tieneColgroup ? 'px-4' : cn(padded, 'whitespace-nowrap'),
   );
 
@@ -245,9 +245,9 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
         <table
           className={cn(
             'border-separate border-spacing-0 text-sm',
-            tieneColgroup ? 'onyx-table min-w-[1120px] table-fixed' : 'w-max min-w-full',
+            tieneColgroup ? 'onyx-table table-fixed' : 'w-max min-w-full',
           )}
-          style={tieneColgroup ? ({ width: `${anchoTotal}px`, minWidth: `${anchoTotal}px` } as CSSProperties) : undefined}
+          style={tieneColgroup ? ({ width: '100%', minWidth: `${anchoTotal}px` } as CSSProperties) : undefined}
           data-scrolled-left={shadows.left}
           data-scrolled-right={shadows.right}
         >
@@ -263,7 +263,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
           <thead>
             <tr>
               {selectable && (
-                <th scope="col" className={cn(thBase, 'z-30 w-12 rounded-tl-[var(--radius-card)]')}>
+                <th scope="col" className={cn(thBase, 'z-30 w-12')}>
                   <input
                     type="checkbox"
                     aria-label="Seleccionar todas las filas"
@@ -276,10 +276,13 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                   />
                 </th>
               )}
-              {visibleColumns.map((column, colIndex) => {
+              {visibleColumns.map((column) => {
                 const active = sortKey === column.key;
-                const isFirst = !selectable && colIndex === 0;
-                const isLast = colIndex === visibleColumns.length - 1;
+                const header = column.headerSrOnly ? (
+                  <span className="sr-only">{column.header}</span>
+                ) : (
+                  column.header
+                );
                 return (
                   <th
                     key={column.key}
@@ -292,8 +295,6 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                       !tieneColgroup && column.width,
                       column.sticky && 'z-30',
                       stickyOf(column),
-                      isFirst && 'rounded-tl-[var(--radius-card)]',
-                      isLast && 'rounded-tr-[var(--radius-card)]',
                     )}
                   >
                     {onSort && column.sortValue ? (
@@ -302,7 +303,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                         onClick={() => onSort(column.key)}
                         className="inline-flex items-center gap-1.5 rounded transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                       >
-                        {column.header}
+                        {header}
                         <span
                           className={cn(
                             'inline-flex transition-transform duration-200',
@@ -313,7 +314,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                         </span>
                       </button>
                     ) : (
-                      column.header
+                      header
                     )}
                   </th>
                 );
@@ -329,7 +330,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
               <SkeletonRows columns={totalColumns} padded={cellPad} paused={!animar} />
             ) : rows.length === 0 ? (
               <tr>
-                <td colSpan={totalColumns} className="rounded-b-[var(--radius-card)] bg-surface p-0">
+                <td colSpan={totalColumns} className="bg-surface p-0">
                   <EmptyState
                     title={emptyTitle}
                     description={emptyMessage}
@@ -366,7 +367,6 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                             'h-14 bg-surface',
                             cellPad,
                             !lastRow && 'border-b border-border',
-                            lastRow && 'rounded-bl-[var(--radius-card)]',
                             'group-hover:bg-[var(--color-hover)]',
                             selected && 'bg-[var(--color-surface-soft)]',
                           )}
@@ -382,7 +382,6 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                         </td>
                       )}
                       {visibleColumns.map((column, colIndex) => {
-                        const isLastCol = colIndex === visibleColumns.length - 1;
                         const isFirstCol = !selectable && colIndex === 0;
                         return (
                           <td
@@ -395,8 +394,6 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                               stickyOf(column),
                               column.nowrap && 'whitespace-nowrap tabular-nums',
                               !lastRow && 'border-b border-border',
-                              lastRow && isFirstCol && 'rounded-bl-[var(--radius-card)]',
-                              lastRow && isLastCol && 'rounded-br-[var(--radius-card)]',
                               'group-hover:bg-[var(--color-hover)]',
                               selected && 'bg-[var(--color-surface-soft)]',
                               selected && isFirstCol && 'border-l-2 border-l-[var(--color-accent)]',

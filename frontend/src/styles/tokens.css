@@ -10,7 +10,9 @@
   --color-border: #E7E5E4;
   --color-border-strong: #D6D3D1;
   --color-text: #1C1917;
-  --color-text-secondary: #78716C;
+  /* #78716C daba 4.36:1 sobre --color-surface-soft; con #736D68 las
+     insignias neutras y el texto atenuado llegan a 4.64:1 (AA). */
+  --color-text-secondary: #736D68;
   --color-text-muted: #716B66;
   --color-accent: #1C1917;
   --color-accent-hover: #292524;
@@ -18,9 +20,11 @@
   --color-accent-soft: #E6EEFB;
   --color-error: #A8514B;
   --color-error-soft: #FBEDEC;
-  --color-success: #4F7A4F;
+  /* Colores de insignia ajustados a AA sobre sus fondos suaves:
+     success 5.55:1 sobre #EEF4EE, warning 4.67:1 sobre #F8F1DE. */
+  --color-success: #3F6B3F;
   --color-success-soft: #EEF4EE;
-  --color-warning: #8A6A1F;
+  --color-warning: #87671D;
   --color-warning-soft: #F8F1DE;
   --color-focus: #D6D3D1;
   --color-focus-ring: #D6D3D1;

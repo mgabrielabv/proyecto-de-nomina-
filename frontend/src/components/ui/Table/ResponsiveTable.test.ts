@@ -1,5 +1,7 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { filterColumnsByPriority, type TableColumn } from './ResponsiveTable';
+import { filterColumnsByPriority, ResponsiveTable, type TableColumn } from './ResponsiveTable';
 
 const columns: TableColumn<{ id: string }>[] = [
   { key: 'a', header: 'A', render: () => null, priority: 1 },
@@ -28,5 +30,34 @@ describe('filterColumnsByPriority', () => {
       (c) => c.key,
     );
     expect(keys).toEqual(['a', 'b', 'c', 'd']);
+  });
+});
+
+describe('ResponsiveTable en modo fixedLayout', () => {
+  type Fila = { id: string };
+  const fijas: TableColumn<Fila>[] = [
+    { key: 'a', header: 'A', render: () => null, widthPx: 264 },
+    { key: 'b', header: 'Acciones', headerSrOnly: true, render: () => null, widthPx: 64 },
+  ];
+  const marcado = () => renderToStaticMarkup(
+    createElement(ResponsiveTable<Fila>, {
+      columns: fijas,
+      rows: [{ id: '1' }],
+      rowKey: (row: Fila) => row.id,
+      caption: 'Prueba',
+      fixedLayout: true,
+    }),
+  );
+
+  it('usa width 100% y la suma de anchos como min-width', () => {
+    const html = marcado();
+    expect(html).toContain('width:100%');
+    expect(html).toContain('min-width:328px');
+    expect(html).not.toContain('min-w-[1120px]');
+    expect(html).toContain('table-fixed');
+  });
+
+  it('oculta la cabecera de acciones solo visualmente', () => {
+    expect(marcado()).toContain('<span class="sr-only">Acciones</span>');
   });
 });

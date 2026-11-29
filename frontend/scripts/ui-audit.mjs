@@ -676,8 +676,28 @@ const run = async () => {
               const rangeCell = [...tabla.querySelectorAll('tbody td')].find((td) => td.textContent.includes('–'));
               const zeroCells = celdas.filter((td) => /^0(,0+)?$/.test(td.textContent.trim()));
               const viewport = scroll.querySelector('[data-overlayscrollbars-viewport]');
+              const hexRgb = (hex) => {
+                const n = parseInt(hex.trim().slice(1), 16);
+                return \`rgb(\${n >> 16}, \${(n >> 8) & 255}, \${n & 255})\`;
+              };
+              const bordesPermitidos = [
+                hexRgb(getComputedStyle(document.documentElement).getPropertyValue('--color-border')),
+                'rgba(0, 0, 0, 0)',
+              ];
+              const thAcciones = [...tabla.querySelectorAll('thead th')]
+                .find((th) => th.textContent.trim() === 'Acciones');
               return {
                 visible: true,
+                anchoTabla: Math.round(tabla.getBoundingClientRect().width),
+                anchoContenedor: viewport?.clientWidth ?? 0,
+                bordesInsignias: [...tabla.querySelectorAll('tbody .rounded-full')]
+                  .map((b) => getComputedStyle(b).borderTopColor)
+                  .filter((color) => !bordesPermitidos.includes(color)),
+                cabeceraAcciones: thAcciones ? {
+                  size: getComputedStyle(thAcciones).fontSize,
+                  srOnly: Boolean(thAcciones.querySelector('.sr-only')),
+                  text: thAcciones.textContent.trim(),
+                } : null,
                 desborda: viewport ? viewport.scrollWidth - viewport.clientWidth : 0,
                 columnas: colgroup?.children.length ?? 0,
                 anchos: widths,
@@ -819,7 +839,16 @@ const run = async () => {
           if (tabla.visible && tabla.celdasCortadas.length) {
             problemas.push(`celdas cortadas: ${tabla.celdasCortadas.slice(0, 3).join(' | ')}`);
           }
-          // Las cotas de 9 columnas / 1184 px son exclusivas de Períodos.
+          // C: la tabla llena la tarjeta y las insignias no llevan borde de color.
+          if (tabla.visible && width >= 1024) {
+            if (tabla.anchoTabla < tabla.anchoContenedor - 1) {
+              problemas.push(`tabla no llena=${tabla.anchoTabla}/${tabla.anchoContenedor}`);
+            }
+            if (tabla.bordesInsignias.length) {
+              problemas.push(`borde de insignia=${tabla.bordesInsignias.join('|')}`);
+            }
+          }
+          // Las nueve columnas y las medidas de fila son exclusivas de Períodos.
           if (tabla.visible && route === '/payroll/periodos' && width >= 1024) {
             if (tabla.columnas !== 9 || tabla.layout !== 'fixed') problemas.push(`columnas/layout=${tabla.columnas}/${tabla.layout}`);
             if (tabla.altoCabecera !== 44 || tabla.altoFila !== 56 || tabla.altoPie !== 44) {
@@ -830,8 +859,8 @@ const run = async () => {
               problemas.push(`fondo sticky=${tabla.stickyBg}`);
             }
             if (tabla.stickyBlur !== 'none') problemas.push(`blur sticky=${tabla.stickyBlur}`);
-            if (width >= 1280 && tabla.anchos.reduce((a, b) => a + b, 0) !== 1184) {
-              problemas.push(`anchos=${tabla.anchos.join('/')}`);
+            if (!tabla.cabeceraAcciones?.srOnly || tabla.cabeceraAcciones.size !== '11.5px') {
+              problemas.push(`cabecera acciones=${JSON.stringify(tabla.cabeceraAcciones)}`);
             }
           }
 

@@ -13,9 +13,9 @@ export interface BadgeProps {
 
 const toneClasses: Record<BadgeTone, string> = {
   neutral: 'border-border bg-surface-soft text-text-secondary',
-  success: 'border-success bg-success-soft text-success',
-  warning: 'border-warning bg-warning-soft text-warning',
-  error: 'border-error bg-error-soft text-error',
+  success: 'border-transparent bg-success-soft text-success',
+  warning: 'border-transparent bg-warning-soft text-warning',
+  error: 'border-transparent bg-error-soft text-error',
 };
 
 const dotClasses: Record<BadgeTone, string> = {
