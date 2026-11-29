@@ -8,28 +8,33 @@
  *   - sin errores de consola;
  *   - riel de áreas accesible (nav[aria-label="Áreas"]);
  *   - ningún texto visible "periodo/periodos" sin tilde;
- *   - barra superior sin backdrop-filter;
- *   - h1 a 24 px y texto atenuado con contraste AA.
+ *   - barra superior clara y sin backdrop-filter;
+ *   - h1 a 24 px y texto atenuado con contraste AA;
+ *   - /login: aro de foco único, sin subrayado y atributos de autocompletado;
+ *   - /payroll/periodos y /payroll/novedades: tabla fija, legible y con
+ *     ScrollArea en vez de scrollbar nativa;
+ *   - sidebar oscura en ambos temas, con un solo acento y navegación por teclado.
  *
  * Uso:
  *   node scripts/ui-audit.mjs
- *   E2E_BASE=http://localhost:5173 E2E_API=http://localhost:3002 node scripts/ui-audit.mjs
+ *   E2E_BASE=http://localhost:5174 E2E_API=http://localhost:3002 node scripts/ui-audit.mjs
+ *   UI_ROUTES=/login,/payroll/periodos,/payroll/novedades node scripts/ui-audit.mjs
  */
 import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-const BASE = process.env.UI_BASE ?? process.env.E2E_BASE ?? 'http://localhost:5173';
+const BASE = process.env.UI_BASE ?? process.env.E2E_BASE ?? 'http://localhost:5174';
 const API = process.env.UI_API ?? process.env.E2E_API ?? 'http://localhost:3002';
-const CHROME = process.env.CHROME_BIN ?? '/opt/google/chrome/chrome';
+const CHROME = process.env.CHROME_BIN ?? '/usr/bin/google-chrome';
 const PORT = Number(process.env.UI_PORT ?? 9444);
 const REPORT = process.env.UI_REPORT ?? '/tmp/opencode/ui-audit-report.json';
 const SHOTS = process.env.UI_SHOTS ?? '/tmp/opencode/ui-audit-shots';
 const USER = process.env.UI_USER ?? 'admin_prueba';
 const PASS = process.env.UI_PASS ?? 'Password123';
 
-const ROUTES = [
+const ROUTES = (process.env.UI_ROUTES?.split(',').filter(Boolean) ?? [
   '/dashboard',
   '/profile',
   '/payroll',
@@ -46,7 +51,7 @@ const ROUTES = [
   '/payroll/prestamos',
   '/payroll/conceptos',
   '/payroll/reportes',
-];
+]);
 const SIZES = [
   [1440, 900],
   [1280, 720],
@@ -54,6 +59,16 @@ const SIZES = [
   [390, 844],
 ];
 const THEMES = ['dark', 'light'];
+/** Rutas con entrada confirmada en el menú del perfil de prueba. */
+const ROUTES_CON_ITEM = new Set([
+  '/admin/usuarios',
+  '/payroll/periodos',
+  '/payroll/horas',
+  '/payroll/novedades',
+  '/payroll/prestamos',
+  '/payroll/conceptos',
+  '/payroll/reportes',
+]);
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -164,17 +179,92 @@ const auditLoginFocus = () => {
   };
 };
 
-/** Bloque 2: ancho fijo sin scroll a 1280+ y celdas sin texto cortado. */
+/** Bloque 1: aro único de 3 px, sin subrayado y campos con autocompletado. */
+const auditLoginForm = async () => {
+  const input = document.querySelector('#username');
+  if (!input) return { encontrado: false };
+  input.focus();
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const shell = input.parentElement;
+  const ring = Array.from(shell.querySelectorAll('span')).filter((span) => {
+    const s = getComputedStyle(span);
+    const r = span.getBoundingClientRect();
+    return s.position === 'absolute' && r.width > 80 && r.height <= 4 && r.bottom >= shell.getBoundingClientRect().bottom - 2;
+  });
+  return {
+    encontrado: true,
+    autoComplete: input.getAttribute('autocomplete'),
+    autoCapitalize: input.getAttribute('autocapitalize'),
+    autoCorrect: input.getAttribute('autocorrect'),
+    spellCheck: input.getAttribute('spellcheck'),
+    ringShadow: getComputedStyle(shell).boxShadow,
+    ringWidth: Math.max(
+      0,
+      ...Array.from(
+        getComputedStyle(shell).boxShadow.matchAll(/0px 0px 0px ([\d.]+)px/g),
+        (match) => Number(match[1]),
+      ),
+    ),
+    lineasInferiores: ring.length,
+    bannerVisible: Boolean(document.querySelector('[role="alert"]')),
+  };
+};
+
+/** Bloque 2: ancho fijo, celdas legibles y scroll propietario. */
 const auditTable = () => {
-  const area = document.querySelector('.table-scroll [data-overlayscrollbars-viewport]');
-  if (!area) return { visible: false, desborda: 0, celdasCortadas: [] };
-  const celdas = Array.from(area.querySelectorAll('td'));
+  const tabla = document.querySelector('table.onyx-table');
+  const area = tabla?.closest('.table-scroll')?.querySelector('[data-overlayscrollbars-viewport]');
+  if (!area || !tabla) return { visible: false, desborda: 0, celdasCortadas: [] };
+  const celdas = Array.from(tabla.querySelectorAll('td'));
+  const cabeceras = Array.from(tabla.querySelectorAll('thead th'));
+  const sticky = tabla?.querySelector('tbody .onyx-sticky-left');
+  const pie = area.closest('.table-scroll')?.parentElement?.querySelector('.h-11.border-t');
   return {
     visible: true,
     desborda: area.scrollWidth - area.clientWidth,
+    viewportW: area.clientWidth,
+    tableW: tabla.scrollWidth,
     celdasCortadas: celdas
       .filter((cell) => cell.scrollWidth > cell.clientWidth + 1)
       .map((cell) => cell.innerText.slice(0, 40)),
+    columnas: cabeceras.length,
+    cabeceras: cabeceras.map((th) => th.innerText.trim()),
+    altoCabecera: Math.round(cabeceras[0]?.getBoundingClientRect().height ?? 0),
+    altoFila: Math.round(tabla?.querySelector('tbody tr')?.getBoundingClientRect().height ?? 0),
+    altoPie: Math.round(pie?.getBoundingClientRect().height ?? 0),
+    badgeVisible: Boolean(tabla?.querySelector('tbody .rounded-full')),
+    scrollHost: Boolean(area.closest('[data-overlayscrollbars="host"]')?.classList.contains('os-theme-onyx')),
+    nativeWidth: getComputedStyle(area).scrollbarWidth,
+    stickyBg: sticky ? getComputedStyle(sticky).backgroundColor : null,
+    stickyBlur: sticky ? getComputedStyle(sticky).backdropFilter : null,
+  };
+};
+
+/** Bloque 3: sidebar oscura en ambos temas y barra superior clara. */
+const auditSidebar = () => {
+  const rail = document.querySelector('nav[aria-label="Áreas"]');
+  const panel = document.querySelector('aside.onyx-sidebar > aside');
+  const header = document.querySelector('header.topbar-surface');
+  const activo = rail?.querySelector('[aria-current]');
+  const style = (element) => {
+    if (!element) return null;
+    const s = getComputedStyle(element);
+    return {
+      w: Math.round(element.getBoundingClientRect().width),
+      bg: s.backgroundColor,
+      color: s.color,
+      blur: s.backdropFilter,
+    };
+  };
+  return {
+    rail: style(rail),
+    panel: style(panel),
+    topbar: style(header),
+    brand: getComputedStyle(document.documentElement).getPropertyValue('--sb-brand').trim(),
+    currentRail: activo?.getAttribute('aria-current') ?? null,
+    currentItem: document.querySelector('.onyx-sidebar [aria-current="page"]')?.innerText.trim() ?? null,
+    tabbableRail: document.querySelectorAll('nav[aria-label="Áreas"] button[tabindex="0"]').length,
+    panelScrollHost: Boolean(panel?.querySelector('[data-overlayscrollbars="host"].os-theme-onyx')),
   };
 };
 
@@ -198,15 +288,17 @@ const auditPage = () => {
     const y = luminance(b);
     return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
   };
-  const header = document.querySelector('header');
+  const header = document.querySelector('header.topbar-surface');
+  const h1 = document.querySelector('h1');
 
   return {
     h1: document.querySelectorAll('h1').length,
-    h1Size: getComputedStyle(document.querySelector('h1')).fontSize,
+    h1Size: h1 ? getComputedStyle(h1).fontSize : null,
     overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     rail: Boolean(document.querySelector('nav[aria-label="Áreas"]')),
     periodosSinTilde: [...new Set(body.match(/\bperiodos?\b/gi) ?? [])],
     topbarBlur: header ? getComputedStyle(header).backdropFilter : 'sin header',
+    topbarBg: header ? getComputedStyle(header).backgroundColor : null,
     mutedContrast: Number(contrast(muted, getComputedStyle(document.body).backgroundColor).toFixed(2)),
     title: document.title,
   };
@@ -270,6 +362,7 @@ const run = async () => {
 
     await navigate(`${BASE}/login`);
     const focoLogin = await evaluate(auditLoginFocus);
+    const focoFormulario = await evaluate(auditLoginForm);
     const login = await evaluate(async (api, username, password) => {
       const response = await fetch(`${api}/api/login`, {
         method: 'POST',
@@ -286,9 +379,21 @@ const run = async () => {
     const checks = [];
     let total = 0;
 
+    const problemasLogin = [];
     if (!focoLogin.encontrado || focoLogin.pseudos.some((pseudo) => pseudo.after !== 'none' || pseudo.before !== 'none')) {
-      failures.push({ route: '/login', width: 1440, theme: 'light', problemas: ['pseudo-elemento de foco bajo el campo'] });
-      console.error('[ui-audit] /login: pseudo-elemento de foco bajo el campo');
+      problemasLogin.push('pseudo-elemento de foco bajo el campo');
+    }
+    if (focoFormulario.autoComplete !== 'username') problemasLogin.push('falta autocomplete="username"');
+    if (focoFormulario.autoCapitalize !== 'none') problemasLogin.push('falta autocapitalize="none"');
+    if (focoFormulario.autoCorrect !== 'off') problemasLogin.push('falta autocorrect="off"');
+    if (focoFormulario.spellCheck !== 'false') problemasLogin.push('falta spellCheck={false}');
+    if (focoFormulario.lineasInferiores !== 0) problemasLogin.push('subrayado de foco bajo el campo');
+    if (!focoFormulario.ringWidth || Math.abs(focoFormulario.ringWidth - 3) > 0.05) {
+      problemasLogin.push(`aro de foco=${focoFormulario.ringShadow}`);
+    }
+    if (problemasLogin.length) {
+      failures.push({ route: '/login', width: 1440, theme: 'light', problemas: problemasLogin });
+      console.error(`[ui-audit] /login: ${problemasLogin.join('; ')}`);
       process.exitCode = 1;
     }
 
@@ -304,10 +409,29 @@ const run = async () => {
         for (const route of ROUTES) {
           consoleErrors = [];
           await navigate(`${BASE}${route}`);
+          if (route !== '/login') {
+            await waitFor(
+              (r, conItem) =>
+                document.querySelectorAll('nav[aria-label="Áreas"] button').length >= 4 &&
+                Boolean(document.querySelector('nav[aria-label="Áreas"] [aria-current]')) &&
+                (!conItem.includes(r) || Boolean(document.querySelector('.onyx-sidebar [aria-current="page"]'))),
+              { timeout: 12000, args: [route, [...ROUTES_CON_ITEM]] },
+            );
+          }
+          if (width >= 768 && ['/payroll/periodos', '/payroll/novedades'].includes(route)) {
+            await waitFor(
+              () => {
+                const tabla = document.querySelector('table');
+                return Boolean(tabla?.querySelector('tbody tr')) && Boolean(tabla?.querySelector('tbody .rounded-full'));
+              },
+              { timeout: 12000 },
+            );
+          }
           const metrics = await evaluate(auditPage);
           const tabla = ['/payroll/periodos', '/payroll/novedades'].includes(route)
             ? await evaluate(auditTable)
             : null;
+          const sidebar = route === '/login' ? null : await evaluate(auditSidebar);
           total += 1;
           const problemas = [];
           if (metrics.h1 !== 1) problemas.push(`h1=${metrics.h1}`);
@@ -316,13 +440,48 @@ const run = async () => {
           if (!metrics.rail) problemas.push('falta nav[aria-label="Áreas"]');
           if (metrics.periodosSinTilde.length) problemas.push(`sin tilde: ${metrics.periodosSinTilde.join(',')}`);
           if (metrics.topbarBlur !== 'none') problemas.push(`backdrop-filter=${metrics.topbarBlur}`);
+          if (metrics.topbarBg !== 'rgb(255, 255, 255)') problemas.push(`topbar=${metrics.topbarBg}`);
           if (metrics.h1Size !== '24px') problemas.push(`h1=${metrics.h1Size}`);
           if (metrics.mutedContrast < 4.5) problemas.push(`contraste=${metrics.mutedContrast}`);
-          if (tabla?.visible && width >= 1280 && tabla.desborda > 0) {
-            problemas.push(`scroll horizontal de tabla=${tabla.desborda}px`);
+          // A 390 px la tabla de escritorio está oculta; solo se audita desde md.
+          if (tabla?.visible && width >= 768) {
+            if (width >= 1280 && tabla.desborda > 0) {
+              problemas.push(`scroll horizontal de tabla=${tabla.desborda}px`);
+            }
+            if (tabla.celdasCortadas.length) {
+              problemas.push(`celdas cortadas: ${tabla.celdasCortadas.slice(0, 3).join(' | ')}`);
+            }
+            if (width >= 1024 && tabla.columnas !== 9) problemas.push(`columnas=${tabla.columnas}`);
+            if (
+              width >= 1024 &&
+              (tabla.altoCabecera !== 44 || tabla.altoFila !== 56 || tabla.altoPie !== 44)
+            ) {
+              problemas.push(`alturas=${tabla.altoCabecera}/${tabla.altoFila}/${tabla.altoPie}`);
+            }
+            if (!tabla.badgeVisible) problemas.push('badge de estado no visible');
+            if (!tabla.scrollHost || tabla.nativeWidth !== 'none') problemas.push('scroll nativo en la tabla');
+            if (tabla.stickyBg !== 'rgb(255, 255, 255)' && tabla.stickyBg !== 'rgb(20, 20, 21)') {
+              problemas.push(`fondo sticky=${tabla.stickyBg}`);
+            }
+            if (tabla.stickyBlur !== 'none') problemas.push(`blur sticky=${tabla.stickyBlur}`);
           }
-          if (tabla?.visible && tabla.celdasCortadas.length) {
-            problemas.push(`celdas cortadas: ${tabla.celdasCortadas.slice(0, 3).join(' | ')}`);
+          if (sidebar && width >= 1024) {
+            if (sidebar.rail?.w !== 64 || ![0, 232].includes(sidebar.panel?.w)) {
+              problemas.push(`sidebar=${sidebar.rail?.w}/${sidebar.panel?.w}`);
+            }
+            if (sidebar.rail?.bg !== 'rgb(18, 18, 20)' || sidebar.panel?.bg !== 'rgb(25, 25, 28)') {
+              problemas.push(`fondo sidebar=${sidebar.rail?.bg}/${sidebar.panel?.bg}`);
+            }
+            if (sidebar.brand !== '#D8C6A4') problemas.push(`acento=${sidebar.brand}`);
+            if (sidebar.currentRail !== 'true') problemas.push(`aria-current del riel=${sidebar.currentRail}`);
+            if (ROUTES_CON_ITEM.has(route) && !sidebar.currentItem) {
+              problemas.push(`falta aria-current del panel para ${route}`);
+            }
+            if (route === '/payroll/periodos' && sidebar.currentItem !== 'Períodos') {
+              problemas.push(`aria-current de Períodos=${sidebar.currentItem}`);
+            }
+            if (sidebar.tabbableRail !== 1) problemas.push(`tabindex riel=${sidebar.tabbableRail}`);
+            if (!sidebar.panelScrollHost) problemas.push('panel sin ScrollArea');
           }
 
           const png = await cdp.send('Page.captureScreenshot', { format: 'png' });
@@ -331,7 +490,7 @@ const run = async () => {
             Buffer.from(png.data, 'base64'),
           );
 
-          const entrada = { width, theme, route, ...metrics, tabla, consoleErrors, problemas };
+          const entrada = { width, theme, route, ...metrics, tabla, sidebar, consoleErrors, problemas };
           checks.push(entrada);
           if (problemas.length) failures.push(entrada);
         }
@@ -347,6 +506,7 @@ const run = async () => {
       sizes: SIZES.map(([w, h]) => `${w}x${h}`),
       themes: THEMES,
       focoLogin,
+      focoFormulario,
       failures,
       checks,
     };

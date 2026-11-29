@@ -29,7 +29,7 @@ export function Sidebar({ collapsed = false, variant = 'desktop', onNavigate }: 
 
   if (variant === 'mobile') {
     return (
-      <div className="flex h-full w-full flex-col bg-surface">
+      <div className="onyx-sidebar flex h-full w-full flex-col bg-surface">
         <div className="min-h-0 flex-1 py-2">
           <SidebarNav perfilId={user.activeProfile.id} onNavigate={onNavigate} />
         </div>
@@ -39,7 +39,7 @@ export function Sidebar({ collapsed = false, variant = 'desktop', onNavigate }: 
   }
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden lg:flex">
+    <aside className="onyx-sidebar fixed inset-y-0 left-0 z-40 hidden lg:flex">
       <NavRail
         groups={groups}
         activeId={activeId}

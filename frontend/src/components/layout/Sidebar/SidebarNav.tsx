@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import { MenuIcon, RotateCw } from 'lucide-react';
 import type { NavGroupId } from '../../../constants';
@@ -31,6 +31,23 @@ export function SidebarNav({ perfilId, onNavigate }: SidebarNavProps) {
     void fetchMenu(perfilId);
   }, [fetchMenu, perfilId]);
 
+  /** Misma navegación por flechas que el riel y el panel de escritorio. */
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (!['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+    const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not([disabled])'));
+    if (buttons.length === 0) return;
+    event.preventDefault();
+    const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const forward = event.key === 'ArrowDown' || event.key === 'ArrowRight';
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? buttons.length - 1
+          : (index + (forward ? 1 : -1) + buttons.length) % buttons.length;
+    buttons[next].focus();
+  };
+
   const pending = loading || menuPerfilId !== perfilId;
   const groupFromRoute = groupForPath(groups, location.pathname);
   const group =
@@ -42,7 +59,7 @@ export function SidebarNav({ perfilId, onNavigate }: SidebarNavProps) {
   return (
     <nav aria-label="Navegación principal" aria-busy={pending} className="flex h-full min-h-0 flex-col">
       <ScrollArea axis="x" className="sidebar-chips shrink-0 px-1 pb-3 pt-1">
-        <div className="flex snap-x snap-mandatory gap-2">
+        <div className="flex snap-x snap-mandatory gap-2" onKeyDown={handleKeyDown}>
           {pending
             ? [0, 1, 2, 3].map((index) => (
                 <span key={index} className="skeleton h-9 w-24 shrink-0 rounded-lg" aria-hidden />
@@ -58,10 +75,9 @@ export function SidebarNav({ perfilId, onNavigate }: SidebarNavProps) {
                     aria-pressed={active}
                     className={cn(
                       'flex h-9 shrink-0 snap-start items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors',
-                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                       active
-                        ? 'border-accent bg-accent text-accent-text'
-                        : 'border-border bg-surface text-text-secondary hover:bg-surface-soft hover:text-text',
+                        ? 'border-[var(--sb-brand)] bg-[var(--sb-brand)] text-[var(--sb-brand-text)]'
+                        : 'border-[var(--sb-border)] bg-[var(--sb-panel)] text-[var(--sb-text-secondary)] hover:bg-[var(--sb-hover)] hover:text-[var(--sb-text)]',
                     )}
                   >
                     <Icon className="h-4 w-4" aria-hidden />
@@ -83,23 +99,23 @@ export function SidebarNav({ perfilId, onNavigate }: SidebarNavProps) {
             ))}
           </ul>
         ) : !group ? (
-          <div className="rounded-xl border border-border p-4 text-center">
+          <div className="rounded-xl border border-[var(--sb-border)] p-4 text-center">
             {error ? (
-              <RotateCw className="mx-auto mb-2 h-5 w-5 text-error" aria-hidden />
+              <RotateCw className="mx-auto mb-2 h-5 w-5 text-[var(--sb-error)]" aria-hidden />
             ) : (
-              <MenuIcon className="mx-auto mb-2 h-5 w-5 text-text-muted" aria-hidden />
+              <MenuIcon className="mx-auto mb-2 h-5 w-5 text-[var(--sb-text-muted)]" aria-hidden />
             )}
-            <p className="text-xs font-semibold text-text">
+            <p className="text-xs font-semibold text-[var(--sb-text)]">
               {error ? 'Menú no disponible' : 'Sin opciones de menú'}
             </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-text-muted">
+            <p className="mt-1 text-[11px] leading-relaxed text-[var(--sb-text-muted)]">
               {error ?? 'Tu perfil no tiene opciones de menú asignadas.'}
             </p>
             {error && (
               <button
                 type="button"
                 onClick={() => void fetchMenu(perfilId, true)}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-soft px-3 py-1.5 text-[11px] font-medium text-text"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[var(--sb-border)] bg-[var(--sb-active)] px-3 py-1.5 text-[11px] font-medium text-[var(--sb-text)]"
               >
                 <RotateCw className="h-3 w-3" />
                 Reintentar
@@ -108,10 +124,10 @@ export function SidebarNav({ perfilId, onNavigate }: SidebarNavProps) {
           </div>
         ) : (
           <>
-            <p className="px-3 pb-2 pt-1 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-text-secondary">
+            <p className="px-3 pb-2 pt-1 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[var(--sb-text-secondary)]">
               {group.label}
             </p>
-            <ul className="space-y-0.5">
+            <ul className="space-y-0.5" onKeyDown={handleKeyDown}>
               {group.items.map((item, index) => (
                 <SidebarItem key={item.path} item={item} rowIndex={index} onNavigate={onNavigate} />
               ))}

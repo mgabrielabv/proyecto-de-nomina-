@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { MenuIcon, RotateCw } from 'lucide-react';
 import { DURATION, EASE, SIDEBAR_PANEL_WIDTH } from '../../../constants';
@@ -36,6 +36,18 @@ export function NavPanel({ group, activeIndex, collapsed, perfilId, onNavigate }
     if (asideRef.current) asideRef.current.inert = collapsed;
   }, [collapsed]);
 
+  /** Flechas y Home/End recorren las pantallas del grupo activo. */
+  const handleListKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not([disabled])'));
+    if (buttons.length === 0) return;
+    event.preventDefault();
+    const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : (index + step + buttons.length) % buttons.length;
+    buttons[next].focus();
+  };
+
   const contentVariants = {
     initial: { opacity: 0, y: simple ? 0 : dir * 8 },
     animate: { opacity: 1, y: 0, transition: { duration: simple ? DURATION.instant : 0.16, ease: EASE.out } },
@@ -44,23 +56,23 @@ export function NavPanel({ group, activeIndex, collapsed, perfilId, onNavigate }
 
   const renderEstado = () => (
     <li className="py-1">
-      <div className="rounded-xl border border-border p-4 text-center">
+      <div className="rounded-xl border border-[var(--sb-border)] p-4 text-center">
         {menuError ? (
-          <RotateCw className="mx-auto mb-2 h-5 w-5 text-error" aria-hidden />
+          <RotateCw className="mx-auto mb-2 h-5 w-5 text-[var(--sb-error)]" aria-hidden />
         ) : (
-          <MenuIcon className="mx-auto mb-2 h-5 w-5 text-text-muted" aria-hidden />
+          <MenuIcon className="mx-auto mb-2 h-5 w-5 text-[var(--sb-text-muted)]" aria-hidden />
         )}
-        <p className="text-xs font-semibold text-text">
+        <p className="text-xs font-semibold text-[var(--sb-text)]">
           {menuError ? 'Menú no disponible' : 'Sin opciones de menú'}
         </p>
-        <p className="mt-1 text-[11px] leading-relaxed text-text-muted">
+        <p className="mt-1 text-[11px] leading-relaxed text-[var(--sb-text-muted)]">
           {menuError ?? 'Tu perfil no tiene opciones de menú asignadas.'}
         </p>
         {menuError && (
           <button
             type="button"
             onClick={() => perfilId !== null && void fetchMenu(perfilId, true)}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-soft px-3 py-1.5 text-[11px] font-medium text-text transition hover:border-border-strong hover:bg-surface"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[var(--sb-border)] bg-[var(--sb-active)] px-3 py-1.5 text-[11px] font-medium text-[var(--sb-text)] transition hover:border-[var(--sb-border-strong)] hover:bg-[var(--sb-hover)]"
           >
             <RotateCw className="h-3 w-3" />
             Reintentar
@@ -76,20 +88,20 @@ export function NavPanel({ group, activeIndex, collapsed, perfilId, onNavigate }
       aria-label={group?.label ?? 'Menú'}
       aria-hidden={collapsed}
       className={cn(
-        'relative flex h-full shrink-0 flex-col overflow-hidden bg-surface transition-[width] duration-300 ease-sidebar',
-        collapsed ? 'pointer-events-none border-r-0' : 'pointer-events-auto border-r border-border',
+        'relative flex h-full shrink-0 flex-col overflow-hidden bg-[var(--sb-panel)] transition-[width] duration-300 ease-sidebar',
+        collapsed ? 'pointer-events-none border-r-0' : 'pointer-events-auto border-r border-[var(--sb-border)]',
       )}
       style={{ width: collapsed ? 0 : SIDEBAR_PANEL_WIDTH }}
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={group?.id ?? 'estado'} variants={contentVariants} initial="initial" animate="animate" exit="exit" className="flex h-full min-h-0 flex-col">
           <header className="px-5 pb-3 pt-5">
-            <h2 className="text-[15px] font-semibold tracking-tight text-text">{group?.label ?? 'Menú'}</h2>
-            <p className="mt-0.5 text-xs leading-snug text-text-muted">{group?.description ?? 'Opciones disponibles para tu perfil'}</p>
+            <h2 className="text-[15px] font-semibold tracking-tight text-[var(--sb-text)]">{group?.label ?? 'Menú'}</h2>
+            <p className="mt-0.5 text-xs leading-snug text-[var(--sb-text-muted)]">{group?.description ?? 'Opciones disponibles para tu perfil'}</p>
           </header>
 
           <ScrollArea axis="y" className="min-h-0 flex-1">
-            <ul aria-busy={menuLoading} className="space-y-0.5 px-3 pb-4">
+            <ul aria-busy={menuLoading} onKeyDown={handleListKeyDown} className="space-y-0.5 px-3 pb-4">
               {menuLoading
                 ? [0, 1, 2, 3].map((index) => (
                     <li key={index} className="flex h-9 items-center gap-3 px-3">

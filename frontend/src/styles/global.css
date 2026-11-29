@@ -248,6 +248,7 @@
      Reasignar los alias permite que todos sus componentes hereden los tokens
      --sb-* sin repetir colores por archivo. */
   .onyx-sidebar {
+    color: var(--sb-text);
     --color-surface: var(--sb-panel);
     --color-surface-soft: var(--sb-active);
     --color-surface-raised: var(--sb-raised);

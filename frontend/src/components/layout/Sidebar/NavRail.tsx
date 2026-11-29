@@ -54,9 +54,12 @@ export function NavRail({ groups, activeId, activeIndex, onSelect, loading = fal
   };
 
   return (
-    <nav aria-label="Áreas" className="flex h-full w-16 shrink-0 flex-col items-center border-r border-border bg-[var(--color-rail)] py-3">
+    <nav
+      aria-label="Áreas"
+      className="flex h-full w-16 shrink-0 flex-col items-center border-r border-[var(--sb-border)] bg-[var(--sb-rail)] py-3"
+    >
       <div className="mb-4 flex h-11 items-center justify-center">
-        <BrandMark compact />
+        <BrandMark compact onDark />
       </div>
 
       <ul role="list" onKeyDown={handleKeyDown} className="flex flex-1 flex-col items-center gap-1.5">

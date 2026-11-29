@@ -16,9 +16,10 @@ export interface DrawerProps {
   children: ReactNode;
   side?: DrawerSide;
   width?: string;
+  className?: string;
 }
 
-export function Drawer({ open, title, onClose, children, side = 'right', width = '440px' }: DrawerProps) {
+export function Drawer({ open, title, onClose, children, side = 'right', width = '440px', className }: DrawerProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const reduce = useReducedMotion();
@@ -86,6 +87,7 @@ export function Drawer({ open, title, onClose, children, side = 'right', width =
             className={cn(
               'absolute inset-y-0 flex max-w-[92vw] flex-col border-border bg-surface outline-none',
               side === 'left' ? 'left-0 border-r' : 'right-0 border-l',
+              className,
             )}
             {...dragProps}
           >

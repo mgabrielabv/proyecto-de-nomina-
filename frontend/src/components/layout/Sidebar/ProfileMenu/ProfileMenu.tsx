@@ -88,21 +88,21 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
       aria-haspopup="menu"
       aria-label={rail ? 'Perfil y sesión' : undefined}
       className={cn(
-        'flex items-center rounded-xl border border-transparent text-left transition-colors duration-200 hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
+        'flex items-center rounded-xl border border-transparent text-left transition-colors duration-200 hover:bg-[var(--sb-hover)]',
         rail ? 'h-10 w-10 justify-center p-0' : 'w-full px-2.5 py-2.5',
-        open && 'bg-surface-soft',
+        open && 'bg-[var(--sb-active)]',
       )}
     >
       <Avatar name={user.name} size="sm" className={rail ? 'h-10 w-10' : undefined} />
       {!rail && (
         <>
           <div className="ml-3 min-w-0 flex-1 overflow-hidden whitespace-nowrap text-left">
-            <p className="truncate text-sm font-semibold text-text">{user.name}</p>
-            <p className="truncate text-xs text-text-muted">{user.activeProfile.nombre}</p>
+            <p className="truncate text-sm font-semibold text-[var(--sb-text)]">{user.name}</p>
+            <p className="truncate text-xs text-[var(--sb-text-muted)]">{user.activeProfile.nombre}</p>
           </div>
           <ChevronRight
             className={cn(
-              'h-4 w-4 shrink-0 text-text-muted transition-transform duration-200 ease-sidebar',
+              'h-4 w-4 shrink-0 text-[var(--sb-text-muted)] transition-transform duration-200 ease-sidebar',
               open && 'rotate-90',
             )}
             aria-hidden
@@ -113,9 +113,13 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
   );
 
   return (
-    <div ref={menuRef} onKeyDown={handleMenuKeyDown} className={cn('relative', rail ? 'p-2' : 'border-t border-border p-3')}>
+    <div
+      ref={menuRef}
+      onKeyDown={handleMenuKeyDown}
+      className={cn('relative', rail ? 'p-2' : 'border-t border-[var(--sb-border)] p-3')}
+    >
       {rail ? (
-        <Tooltip content="Perfil y sesión" side="right" delay={120}>
+        <Tooltip content="Perfil y sesión" side="right" delay={120} className="onyx-sidebar">
           {trigger}
         </Tooltip>
       ) : (
@@ -126,24 +130,24 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
         <AnimatePresence>
           {open && (
             <motion.div
-            role="menu"
-            aria-label="Perfil y sesión"
-            variants={menuVariants}
-            initial={reduce || lowEnd ? false : 'hidden'}
-            animate={reduce || lowEnd ? undefined : 'show'}
-            exit={reduce || lowEnd ? undefined : 'exit'}
-            style={menuStyle}
-            className="menu-surface z-[60] overflow-hidden rounded-xl border border-border bg-surface-raised p-1.5 shadow-popover"
-          >
-            <ScrollArea axis="y" className="max-h-[inherit]">
-              <div className="px-2.5 py-1.5">
-                <p className="truncate text-sm font-semibold text-text">{user.name}</p>
-                <p className="truncate text-xs text-text-muted">{user.activeProfile.nombre}</p>
-              </div>
-              <div className="my-1 h-px bg-border" />
+              role="menu"
+              aria-label="Perfil y sesión"
+              variants={menuVariants}
+              initial={reduce || lowEnd ? false : 'hidden'}
+              animate={reduce || lowEnd ? undefined : 'show'}
+              exit={reduce || lowEnd ? undefined : 'exit'}
+              style={menuStyle}
+              className="onyx-sidebar menu-surface z-[60] overflow-hidden rounded-xl border border-[var(--sb-border)] bg-[var(--sb-raised)] p-1.5 shadow-popover"
+            >
+              <ScrollArea axis="y" className="max-h-[inherit]">
+                <div className="px-2.5 py-1.5">
+                  <p className="truncate text-sm font-semibold text-[var(--sb-text)]">{user.name}</p>
+                  <p className="truncate text-xs text-[var(--sb-text-muted)]">{user.activeProfile.nombre}</p>
+                </div>
+              <div className="my-1 h-px bg-[var(--sb-border)]" />
               {canSwitch && (
                 <>
-                  <p className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                  <p className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--sb-text-muted)]">
                     Cambiar de perfil
                   </p>
                   <ul className="space-y-0.5">
@@ -157,18 +161,20 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
                             aria-checked={active}
                             onClick={() => handleSwitchProfile(profile)}
                             className={cn(
-                              'flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors duration-150 hover:bg-surface-soft',
-                              active ? 'font-medium text-text' : 'text-text-secondary hover:text-text',
+                              'flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors duration-150 hover:bg-[var(--sb-hover)]',
+                              active
+                                ? 'font-medium text-[var(--sb-text)]'
+                                : 'text-[var(--sb-text-secondary)] hover:text-[var(--sb-text)]',
                             )}
                           >
                             <span className="truncate">{profile.nombre}</span>
-                            {active && <Check className="h-4 w-4 shrink-0 text-accent" aria-hidden />}
+                            {active && <Check className="h-4 w-4 shrink-0 text-[var(--sb-brand)]" aria-hidden />}
                           </button>
                         </li>
                       );
                     })}
                   </ul>
-                  <div className="my-1.5 h-px bg-border" />
+                  <div className="my-1.5 h-px bg-[var(--sb-border)]" />
                 </>
               )}
 
@@ -179,7 +185,7 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
                   setOpen(false);
                   navigate(getRoleHomePath(user.role));
                 }}
-                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-text-secondary transition-colors duration-150 hover:bg-surface-soft hover:text-text"
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-[var(--sb-text-secondary)] transition-colors duration-150 hover:bg-[var(--sb-hover)] hover:text-[var(--sb-text)]"
               >
                 <Settings className="h-4 w-4" aria-hidden />
                 Mi espacio
@@ -191,7 +197,7 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
                   setOpen(false);
                   navigate(ROUTES.settings);
                 }}
-                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-text-secondary transition-colors duration-150 hover:bg-surface-soft hover:text-text"
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-[var(--sb-text-secondary)] transition-colors duration-150 hover:bg-[var(--sb-hover)] hover:text-[var(--sb-text)]"
               >
                 <Settings className="h-4 w-4" aria-hidden />
                 Configuración
@@ -200,12 +206,12 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
                 type="button"
                 role="menuitem"
                 onClick={handleSignOut}
-                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-error transition-colors duration-150 hover:bg-error-soft"
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-[var(--sb-error)] transition-colors duration-150 hover:bg-[var(--sb-error-soft)]"
               >
                 <LogOut className="h-4 w-4" aria-hidden />
                 Cerrar sesión
               </button>
-            </ScrollArea>
+              </ScrollArea>
             </motion.div>
           )}
         </AnimatePresence>,

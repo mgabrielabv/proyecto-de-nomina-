@@ -35,13 +35,12 @@ export function SidebarItem({ item, rowIndex = 0, onNavigate }: SidebarItemProps
         aria-current={active ? 'page' : undefined}
         className={cn(
           'group relative flex h-9 w-full items-center rounded-lg px-3 text-[13.5px] font-medium transition-colors duration-150',
-          'hover:bg-[var(--color-hover)] hover:text-text',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
-          active ? 'bg-surface-soft text-text' : 'text-text-secondary',
+          'hover:bg-[var(--sb-hover)] hover:text-[var(--sb-text)]',
+          active ? 'bg-[var(--sb-active)] text-[var(--sb-text)]' : 'text-[var(--sb-text-secondary)]',
         )}
       >
         {active && (
-          <span className="absolute bottom-2 left-0 top-2 w-0.5 rounded-full bg-accent" aria-hidden />
+          <span className="absolute bottom-2 left-0 top-2 w-0.5 rounded-full bg-[var(--sb-brand)]" aria-hidden />
         )}
         <Icon className="mr-2.5 h-4 w-4 shrink-0" aria-hidden />
         <span className="truncate">{item.label}</span>

@@ -25,6 +25,33 @@
   --color-focus: #D6D3D1;
   --color-focus-ring: #D6D3D1;
   --color-spot: #EFEDEA;
+  /* Sidebar: identidad propia, oscura también con el tema claro. */
+  --sb-rail: #121214;
+  --sb-panel: #19191C;
+  --sb-raised: #24242A;
+  --sb-hover: #2A2A31;
+  --sb-active: #303038;
+  --sb-border: #303036;
+  --sb-border-strong: #41414A;
+  --sb-text: #F5F5F4;
+  --sb-text-secondary: #B9B9C1;
+  --sb-text-muted: #92929C;
+  --sb-brand: #D8C6A4;
+  --sb-brand-hover: #E7D8BC;
+  --sb-brand-text: #16161A;
+  --sb-error: #E08A85;
+  --sb-error-soft: #332325;
+  --sb-scroll-thumb: #3C3C44;
+  --sb-scroll-thumb-hover: #55555F;
+  /* Topbar: superficie clara y sólida en ambos temas. */
+  --tb-bg: #FFFFFF;
+  --tb-soft: #F5F4F2;
+  --tb-border: #E7E5E4;
+  --tb-border-strong: #D6D3D1;
+  --tb-text: #1C1917;
+  --tb-text-secondary: #78716C;
+  --tb-text-muted: #716B66;
+  --tb-accent: #1C1917;
   /* Scrollbar: pastilla fina sobre pista transparente. */
   --scroll-thumb: #C9C5C0;
   --scroll-thumb-hover: #A8A29E;
@@ -90,6 +117,32 @@ html.dark {
   --color-focus: #3F3F46;
   --color-focus-ring: #3A3A3F;
   --color-spot: #232326;
+  /* Sidebar y topbar conservan los mismos colores en ambos temas. */
+  --sb-rail: #121214;
+  --sb-panel: #19191C;
+  --sb-raised: #24242A;
+  --sb-hover: #2A2A31;
+  --sb-active: #303038;
+  --sb-border: #303036;
+  --sb-border-strong: #41414A;
+  --sb-text: #F5F5F4;
+  --sb-text-secondary: #B9B9C1;
+  --sb-text-muted: #92929C;
+  --sb-brand: #D8C6A4;
+  --sb-brand-hover: #E7D8BC;
+  --sb-brand-text: #16161A;
+  --sb-error: #E08A85;
+  --sb-error-soft: #332325;
+  --sb-scroll-thumb: #3C3C44;
+  --sb-scroll-thumb-hover: #55555F;
+  --tb-bg: #FFFFFF;
+  --tb-soft: #F5F4F2;
+  --tb-border: #E7E5E4;
+  --tb-border-strong: #D6D3D1;
+  --tb-text: #1C1917;
+  --tb-text-secondary: #78716C;
+  --tb-text-muted: #716B66;
+  --tb-accent: #1C1917;
   /* Mismo grosor, contraste adaptado al fondo oscuro. */
   --scroll-thumb: #3F3F46;
   --scroll-thumb-hover: #5A5A63;
