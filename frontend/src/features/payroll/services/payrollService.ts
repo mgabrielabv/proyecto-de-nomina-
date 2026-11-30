@@ -721,12 +721,13 @@ export const PeriodService = {
     metodoPago: 'TRANSFERENCIA' | 'PAGO_MOVIL' | 'EFECTIVO' | 'CHEQUE',
     referenciaPago: string | null = null,
     cuentaBancariaId: string | null = null,
+    opciones: { enviarCorreos?: boolean; enviarAvisoColectivo?: boolean } = {},
   ) =>
     execute<{ periodo: PeriodoNomina; recibosPagados: number; encolados?: number; omitidos?: number }>(
       'Payroll',
       'Period',
       'pagar',
-      [periodoId, fechaPago, metodoPago, referenciaPago, cuentaBancariaId],
+      [periodoId, fechaPago, metodoPago, referenciaPago, cuentaBancariaId, opciones],
     ),
 
   anular: (periodoId: string) =>
@@ -851,7 +852,11 @@ export const EmployeeService = {
     motivo: MotivoDespido,
     fecha: string,
     descripcion: string | null = null,
-    opciones: { enviarCorreo?: boolean; emailDestino?: string | null } = {},
+    opciones: {
+      enviarCorreo?: boolean;
+      emailDestino?: string | null;
+      enviarAvisoColectivo?: boolean;
+    } = {},
   ) =>
     execute<ResultadoDespido>('Payroll', 'Employee', 'despedir', [
       personaId,

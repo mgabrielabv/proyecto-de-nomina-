@@ -8,6 +8,11 @@ import { DATE_FORMAT_LONG, DATE_FORMAT_MONTH, DATE_FORMAT_SHORT } from '../const
  */
 export function fechaLocal(iso: string | null | undefined): string {
   if (!iso) return '';
+  // Una DATE del API llega como "YYYY-MM-DD". new Date() la toma como
+  // medianoche UTC y en zonas al oeste (UTC-4) la baja un día: 30/11 se
+  // mostraba como 29/11. La fecha calendario no se convierte, se conserva.
+  const soloFecha = /^(\d{4}-\d{2}-\d{2})$/.exec(iso);
+  if (soloFecha) return soloFecha[1];
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   return [

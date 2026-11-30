@@ -137,6 +137,11 @@ export function ProfileMenu({ user, variant, compact }: ProfileMenuProps) {
             <motion.div
               role="menu"
               aria-label="Perfil y sesión"
+              // El menú vive en un portal, fuera del ref que vigila
+              // useClickOutside. Sin esto, un mousedown sobre una opción cierra
+              // el menú antes del click y el botón parece no responder.
+              onMouseDown={(event) => event.stopPropagation()}
+              onTouchStart={(event) => event.stopPropagation()}
               variants={menuVariants}
               initial={reduce || lowEnd ? false : 'hidden'}
               animate={reduce || lowEnd ? undefined : 'show'}

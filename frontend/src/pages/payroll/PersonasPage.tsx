@@ -26,7 +26,7 @@ import {
   type CorreoVistaPrevia,
 } from '../../features/correos';
 import { isValidEmail } from '../../features/auth/validators';
-import { formatFechaLocal, hasAnyProfile, toISODate } from '../../utils';
+import { fechaLocal, formatFechaLocal, hasAnyProfile, toISODate } from '../../utils';
 import { FRECUENCIA_LABEL, LIMITS } from '../../constants';
 
 // Registro de personas: pantalla de RRHH y Superusuario. Administrador
@@ -213,6 +213,20 @@ export function PersonasPage() {
       setDespidoError('Indica la fecha del despido');
       return;
     }
+    if (contratoFuturo) {
+      setDespidoError(
+        `El contrato comienza el ${formatFechaLocal(fechaInicioContrato)}, una fecha futura. Corrige la fecha de inicio del contrato antes de registrar el despido.`,
+      );
+      return;
+    }
+    if (fechaMin && fecha < fechaMin) {
+      setDespidoError(`La fecha del despido no puede ser anterior al inicio del contrato (${formatFechaLocal(fechaInicioContrato)}).`);
+      return;
+    }
+    if (fecha > fechaMax) {
+      setDespidoError('La fecha del despido no puede ser futura.');
+      return;
+    }
     setDespidoError(null);
     setPaso(2);
   };
@@ -235,7 +249,9 @@ export function PersonasPage() {
         motivo as MotivoDespido,
         fecha,
         descripcion.trim() || null,
-        { enviarCorreo: true, emailDestino: correo || null },
+        // Solo se notifica a la persona despedida; el resto del personal no
+        // debe enterarse por correo de una baja laboral.
+        { enviarCorreo: true, emailDestino: correo || null, enviarAvisoColectivo: false },
       );
       setResultado(res);
       pushToast('Despido registrado. El contrato quedó cerrado.', 'success');
@@ -395,6 +411,14 @@ export function PersonasPage() {
 
   const motivoOptions = motivos.map((m) => ({ value: m, label: motivoLabel(m) }));
   const fechaMax = toISODate(new Date());
+  // Un contrato que empieza en el futuro deja un rango min > max: el input de
+  // fecha se vuelve inválido con cualquier valor y el navegador muestra un
+  // mensaje incomprensible. Se recorta el min y se explica el problema.
+  const fechaInicioContrato = despidoTarget?.fecha_inicio
+    ? fechaLocal(despidoTarget.fecha_inicio)
+    : '';
+  const contratoFuturo = Boolean(fechaInicioContrato && fechaInicioContrato > fechaMax);
+  const fechaMin = contratoFuturo || !fechaInicioContrato ? undefined : fechaInicioContrato;
 
   return (
     <div className="space-y-6">
@@ -714,13 +738,19 @@ export function PersonasPage() {
               placeholder="Selecciona el motivo"
             />
 
+            {contratoFuturo && (
+              <div className="rounded-lg border border-error bg-error-soft p-3 text-sm text-error">
+                El contrato de esta persona comienza el {formatFechaLocal(fechaInicioContrato)}, que es futuro. No se puede registrar un despido hasta que se corrija esa fecha de inicio.
+              </div>
+            )}
+
             <Input
               type="date"
               name="fechaDespido"
               label="Fecha del despido"
               value={fecha}
               onChange={setFecha}
-              min={despidoTarget?.fecha_inicio ?? undefined}
+              min={fechaMin}
               max={fechaMax}
               required
             />
