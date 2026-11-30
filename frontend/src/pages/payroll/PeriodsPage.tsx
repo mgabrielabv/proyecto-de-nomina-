@@ -353,6 +353,8 @@ export function PeriodsPage() {
         // Sin catálogo de cuentas bancarias todavía: null hace que el backend
         // use la cuenta principal activa. Ver Anexo D del prompt.
         null,
+        // Cada persona recibe solo su recibo; no se publica el pago a todos.
+        { enviarCorreos: true, enviarAvisoColectivo: false },
       );
       pushToast(`Período pagado con éxito (${res.recibosPagados} recibos actualizados)`, 'success');
       const cola = mensajeCorreosEnCola(res.encolados, res.omitidos);
