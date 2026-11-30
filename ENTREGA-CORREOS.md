@@ -108,6 +108,35 @@ parámetro del enum `estado_notificacion` y PostgreSQL respondía `42P08`, por l
 que ningún correo podía pasar a `ENVIADO` aunque el proveedor lo entregara.
 Corregido en el commit `26a8c80` del repo anidado.
 
+## Migración 023 (esquema base)
+
+`backend/Payroll-Backend/db/migrations/023_correos_pagos_despidos.sql` es la
+migración usada para el lote. Es idempotente (`ADD COLUMN IF NOT EXISTS`,
+`CREATE … IF NOT EXISTS`, `ON CONFLICT DO NOTHING`) y se aplicó al branch de
+desarrollo de Neon junto con la 022. Aporta:
+
+- en `notificacion_correo`: `referencia_tipo`, `referencia_id`, `periodo_id`,
+  `persona_id`, `proximo_intento`, `creado_por`, `adjunto_nombre` y `adjunto`,
+  más los índices por período/estado, por persona y el único por referencia;
+- la clase `Payroll/Correo` con nueve métodos (`listar`, `estado`, `resumen`,
+  `procesar`, `reenviar`, `plantillas`, `vistaPrevia`, `actualizarEmail`,
+  `enviarCorreoDespido`), todos con el mismo nombre que el método JS del BO —
+  la reflexión usa `hasOwnProperty` sobre el prototipo—;
+- `Security/User.verificarDisponibilidad`;
+- la opción de menú `Correos` y permisos de método y opción para los tres
+  perfiles reales: `Superusuario`, `Administrador` y `RRHH`;
+- el espejo correspondiente en `backend/Payroll-Backend/db/schema.dbml`.
+
+**Desviación**: el enunciado hablaba de la migración `022`, pero ese nombre ya
+estaba ocupado por `022_correos_recibo_despido.sql` (que añadió `referencia_id`
+y los adjuntos). El cambio nuevo se numeró `023`. La 024 es posterior y solo
+completó los nombres de método que el front ya invocaba.
+
+No había `neonctl` ni `NEON_API_KEY`, así que no se pudo crear un branch de
+respaldo: se hizo un volcado lógico previo en
+`/tmp/opencode/backup-notificacion-correo-1795981566748.json` (0 filas en la
+tabla) y se verificaron a posteriori las columnas y los diez métodos sembrados.
+
 ## Migración 024
 
 `backend/Payroll-Backend/db/migrations/024_metodos_correo_empleado.sql` siembra
@@ -151,11 +180,33 @@ tomarlas con el worker activo y el proveedor configurado.
 - Los commits son locales; no se hizo push. En el repo anidado del backend
   `AGENTS.md` sigue modificado y no incluido en el commit propio.
 
+## Desviaciones y trabajo pendiente
+
+- El enunciado pedía no tocar `frontend/scripts/e2e-nav.mjs`. El commit
+  `ac0ca9d fix:cambios` (sesión concurrente) lo modificó con 118 altas y 73
+  bajas; no se revirtió para no sobrescribir trabajo ajeno. Ningún commit de
+  este lote lo tocó.
+- Los diagramas `archify` y `graphify` no se refrescaron tras A1–A7/B1–B8.
+- El frontend no tiene `lint`/ESLint instalado: la comprobación estática se
+  limitó a `npx tsc --noEmit`.
+- No se generaron capturas nuevas de los paneles de correos: solo existen las
+  de la auditoría UI en `frontend/docs/captures/{before,after}`. Se pueden
+  reproducir con `scripts/ui-audit.mjs` (`UI_SHOTS`) y
+  `scripts/ui-verify.mjs --out …`. El checklist manual
+  `frontend/docs/CHECKLIST-MANUAL-CORREOS.md` es el paso previo para tomarlas
+  con el worker activo.
+- La entrega real a Gmail sigue pendiente de credenciales SMTP válidas: no
+  había cuenta Ethereal ni Mailpit. El proveedor local `consola` queda
+  documentado y configurado solo en el `.env` no versionado.
+- Nada se ha pusheado: todos los commits son locales (`origin/main` existe).
+
 ## Verificación final
 
 | Comando | Resultado |
 | --- | --- |
-| `cd backend/Payroll-Backend && pnpm test` | 341/341 en verde |
-| `cd frontend && ./node_modules/.bin/tsc --noEmit` | `EXIT:0` |
-| `cd frontend && pnpm test -- --run` | 90/90 en verde (20 archivos) |
+| `cd backend/Payroll-Backend && pnpm test` | 344/344 en verde (reinicio del 29/11 sobre `ac0ca9d`) |
+| `cd frontend && npx tsc --noEmit` | sin salida, `EXIT:0` |
+| `cd frontend && npm test` | 90/90 en verde (20 archivos) |
 | `cd frontend && pnpm e2e:correos` | 15/15 comprobaciones OK |
+| `cd backend/Payroll-Backend && pnpm correos -- --simular` | `Pendientes: 0. Ninguno fue marcado como enviado.` |
+| `cd backend/Payroll-Backend && pnpm correos:e2e` / `pnpm registro:e2e` | 25/25 y 7/7 |
