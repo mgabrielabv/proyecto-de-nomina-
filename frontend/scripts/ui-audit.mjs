@@ -27,10 +27,10 @@ const ROUTES = (process.env.UI_ROUTES?.split(',').filter(Boolean) ?? [
   '/admin/usuarios',
   '/admin/perfiles',
   '/payroll/periodos',
-  '/payroll/pre-nomina',
+  '/payroll/pre-payroll',
   '/payroll/horas',
-  '/payroll/novedades',
-  '/payroll/personas',
+  '/payroll/novelties',
+  '/payroll/people',
   '/payroll/prestamos',
   '/payroll/conceptos',
   '/payroll/reportes',
@@ -47,7 +47,7 @@ const ROUTES_CON_ITEM = new Set([
   '/admin/usuarios',
   '/payroll/periodos',
   '/payroll/horas',
-  '/payroll/novedades',
+  '/payroll/novelties',
   '/payroll/prestamos',
   '/payroll/conceptos',
   '/payroll/reportes',
@@ -913,11 +913,11 @@ const run = async () => {
             if (botones.sinFondo.length) problemas.push(`botones sin fondo=${JSON.stringify(botones.sinFondo.slice(0, 4))}`);
             if (botones.cardsAnidadas) problemas.push(`tarjetas anidadas=${botones.cardsAnidadas}`);
             const alturasRaras = botones.alturas.filter((h) => ![32, 36, 44, 48].includes(h));
-            if (alturasRaras.length && route === '/payroll/pre-nomina') {
+            if (alturasRaras.length && route === '/payroll/pre-payroll') {
               problemas.push(`alturas de botón=${alturasRaras.join('/')}`);
             }
           }
-          if (route === '/payroll/pre-nomina' && width >= 1280 && botones?.tablaColumnas !== null && botones?.tablaColumnas !== 4) {
+          if (route === '/payroll/pre-payroll' && width >= 1280 && botones?.tablaColumnas !== null && botones?.tablaColumnas !== 4) {
             problemas.push(`columnas pre-nómina=${botones?.tablaColumnas}`);
           }
 

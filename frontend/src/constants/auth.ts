@@ -5,9 +5,9 @@ export const MIN_PASSWORD_LENGTH = LIMITS.password.min;
 export const MAX_PASSWORD_BYTES = LIMITS.password.maxBytes;
 
 export const AUTH_ERROR_MESSAGES = {
-  requiredEmail: 'Introduce tu correo electrónico.',
-  invalidEmail: 'El formato del correo no es válido.',
-  emailTooLong: `El correo no puede superar los ${LIMITS.email.max} caracteres.`,
+  requiredEmail: 'Introduce tu email electrónico.',
+  invalidEmail: 'El formato del email no es válido.',
+  emailTooLong: `El email no puede superar los ${LIMITS.email.max} caracteres.`,
   requiredUsername: 'Introduce tu nombre de usuario.',
   usernameNoSpaces: 'El usuario no puede contener espacios.',
   requiredPassword: 'Introduce tu contraseña.',

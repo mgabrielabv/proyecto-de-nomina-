@@ -48,7 +48,7 @@ export function RecoveryRequestModal({ open, onClose }: RecoveryRequestModalProp
       setConfirmation(mensaje);
       setState('sent');
     } catch {
-      setError('No se pudo enviar el correo. Inténtalo de nuevo.');
+      setError('No se pudo enviar el email. Inténtalo de nuevo.');
       setState('idle');
     }
   };
@@ -96,7 +96,7 @@ export function RecoveryRequestModal({ open, onClose }: RecoveryRequestModalProp
           >
             <Input
               name="recovery-email"
-              label="Correo electrónico"
+              label="Email electrónico"
               type="email"
               inputMode="email"
               autoComplete="email"

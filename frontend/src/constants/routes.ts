@@ -24,17 +24,17 @@ export const ROUTES = {
   payrollPeriodos: '/payroll/periodos',
   payrollHoras: '/payroll/horas',
   payrollHorasExtras: '/payroll/horas-extras',
-  payrollNovedades: '/payroll/novedades',
+  payrollNoveltyes: '/payroll/novelties',
   payrollPrestamos: '/payroll/prestamos',
   payrollConceptos: '/payroll/conceptos',
-  payrollCargos: '/payroll/cargos',
+  payrollCargos: '/payroll/positions',
   payrollAfiliaciones: '/payroll/afiliaciones',
   payrollMisRecibos: '/payroll/mis-recibos',
-  payrollPreNomina: '/payroll/pre-nomina',
-  payrollPersonas: '/payroll/personas',
-  payrollDespidos: '/payroll/despidos',
+  payrollPrePayroll: '/payroll/pre-payroll',
+  payrollPersonas: '/payroll/people',
+  payrollDespidos: '/payroll/terminations',
   payrollReportes: '/payroll/reportes',
-  payrollCorreos: '/payroll/correos',
+  payrollEmails: '/payroll/emails',
 } as const;
 
 export const PROTECTED_BASE = ROUTES.dashboard;
@@ -64,16 +64,16 @@ export const PAGE_TITLES: Record<string, string> = {
 
   [ROUTES.payrollHoras]: 'Horas trabajadas',
   [ROUTES.payrollHorasExtras]: 'Horas extras',
-  [ROUTES.payrollNovedades]: 'Novedades de nómina',
+  [ROUTES.payrollNoveltyes]: 'Noveltyes de nómina',
   [ROUTES.payrollPrestamos]: 'Préstamos al personal',
   [ROUTES.payrollConceptos]: 'Conceptos salariales',
   [ROUTES.payrollCargos]: 'Tarifas por cargo',
   [ROUTES.payrollAfiliaciones]: 'Afiliaciones a aportes de ley',
   [ROUTES.payrollMisRecibos]: 'Mis recibos de nómina',
-  [ROUTES.payrollPreNomina]: 'Pre-nómina',
+  [ROUTES.payrollPrePayroll]: 'Pre-nómina',
   [ROUTES.payrollPersonas]: 'Registro de personas',
   [ROUTES.payrollDespidos]: 'Despidos',
   [ROUTES.payrollReportes]: 'Reportes',
-  [ROUTES.payrollCorreos]: 'Centro de correos',
+  [ROUTES.payrollEmails]: 'Centro de emails',
 };
 

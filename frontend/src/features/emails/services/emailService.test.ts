@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { CorreoResumen } from '../types/correo';
-import { normalizarFiltros, progresoCorreos } from './correoService';
+import type { EmailResumen } from '../types/email';
+import { normalizarFiltros, progresoEmails } from './emailService';
 
 describe('normalizarFiltros', () => {
   it('rellena los valores que el BO espera', () => {
@@ -23,21 +23,21 @@ describe('normalizarFiltros', () => {
   });
 });
 
-describe('progresoCorreos', () => {
+describe('progresoEmails', () => {
   const resumen = (
-    totales: CorreoResumen['totales'],
-  ): CorreoResumen => ({ totales, porPeriodo: [] });
+    totales: EmailResumen['totales'],
+  ): EmailResumen => ({ totales, porPeriodo: [] });
 
-  it('devuelve 1 cuando no hay correos pendientes', () => {
-    expect(progresoCorreos(null)).toBe(0);
+  it('devuelve 1 cuando no hay emails pendientes', () => {
+    expect(progresoEmails(null)).toBe(0);
     expect(
-      progresoCorreos(resumen({ PENDIENTE: 0, ENVIANDO: 0, ENVIADO: 0, FALLIDO: 0 })),
+      progresoEmails(resumen({ PENDIENTE: 0, ENVIANDO: 0, ENVIADO: 0, FALLIDO: 0 })),
     ).toBe(1);
   });
 
   it('cuenta fallidos como trabajo terminado', () => {
     expect(
-      progresoCorreos(resumen({ PENDIENTE: 1, ENVIANDO: 1, ENVIADO: 1, FALLIDO: 1 })),
+      progresoEmails(resumen({ PENDIENTE: 1, ENVIANDO: 1, ENVIADO: 1, FALLIDO: 1 })),
     ).toBe(0.5);
   });
 });

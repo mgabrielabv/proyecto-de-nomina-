@@ -4,7 +4,7 @@
  * menú de usuario abierto. Solo lectura: no modifica la aplicación.
  *
  * Uso (NODE_PATH debe resolver playwright-core si no está en node_modules):
- *   NODE_PATH=/ruta/node_modules UI_THEME=dark UI_ROUTE=/payroll/novedades \
+ *   NODE_PATH=/ruta/node_modules UI_THEME=dark UI_ROUTE=/payroll/novelties \
  *     UI_SHOT_DIR=/tmp/opencode/translucency/antes node scripts/find-translucent.mjs
  */
 import { createRequire } from 'node:module';
@@ -23,7 +23,7 @@ try {
 const BASE = process.env.UI_BASE ?? 'http://localhost:5173';
 const API = process.env.UI_API ?? 'http://localhost:3002';
 const CHROME = process.env.CHROME_BIN ?? '/usr/bin/google-chrome';
-const ROUTE = process.env.UI_ROUTE ?? '/payroll/novedades';
+const ROUTE = process.env.UI_ROUTE ?? '/payroll/novelties';
 const THEME = process.env.UI_THEME ?? 'dark';
 const SHOT_DIR = process.env.UI_SHOT_DIR ?? '/tmp/opencode/translucency/antes';
 

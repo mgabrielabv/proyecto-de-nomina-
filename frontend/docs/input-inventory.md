@@ -24,7 +24,7 @@
 - [pendiente] src/pages/admin/Registration.tsx:377:                      <Input name="segundo-apellido" label="Segundo apellido" value={values.segundo_apellido} onChange={(value) => set({ segundo_apellido: value })} />
 - [parcial/no-aplica (sin límite de texto; validar rango/obligatoriedad en submit)] src/pages/admin/Registration.tsx:378:                      <Input name="birth-date" label="Fecha de nacimiento" type="date" value={values.fecha_nacimiento} onChange={(value) => set({ fecha_nacimiento: value })} />
 - [pendiente] src/pages/admin/Registration.tsx:399:                      <Input name="phone" label="Teléfono" value={values.nro_tlf} onChange={(value) => set({ nro_tlf: value })} />
-- [pendiente] src/pages/admin/Registration.tsx:400:                      <Input name="email" label="Correo electrónico" type="email" value={values.email} error={errors.email} onChange={(value) => set({ email: value })} />
+- [pendiente] src/pages/admin/Registration.tsx:400:                      <Input name="email" label="Email electrónico" type="email" value={values.email} error={errors.email} onChange={(value) => set({ email: value })} />
 - [pendiente] src/pages/admin/Registration.tsx:402:                    <Input name="address" label="Dirección" value={values.direccion} onChange={(value) => set({ direccion: value })} />
 - [pendiente] src/pages/admin/Registration.tsx:415:                      <Input name="username" label="Nombre de usuario" value={values.username} error={errors.username} onChange={(value) => set({ username: value })} />
 - [pendiente] src/pages/admin/Registration.tsx:416:                      <Input name="password" label="Contraseña" type="password" value={values.password} error={errors.password} onChange={(value) => set({ password: value })} />
@@ -49,7 +49,7 @@
 - [pendiente] src/pages/payroll/AffiliationsPage.tsx:328:          <Input
 - [pendiente] src/pages/payroll/AffiliationsPage.tsx:337:          <Input
 - [pendiente] src/pages/payroll/AffiliationsPage.tsx:372:          <Input
-- [pendiente] src/pages/payroll/CargosPage.tsx:180:          <Input
+- [pendiente] src/pages/payroll/PositionsPage.tsx:180:          <Input
 - [pendiente] src/pages/payroll/OvertimePage.tsx:362:          <Input
 - [pendiente] src/pages/payroll/OvertimePage.tsx:371:          <Input
 - [pendiente] src/pages/payroll/OvertimePage.tsx:382:          <Input
@@ -57,16 +57,16 @@
 - [pendiente] src/pages/payroll/HoursPage.tsx:353:            <Input
 - [pendiente] src/pages/payroll/HoursPage.tsx:363:            <Input
 - [pendiente] src/pages/payroll/HoursPage.tsx:374:          <Input
-- [pendiente] src/pages/payroll/NovedadesPage.tsx:426:          <Input
-- [pendiente] src/pages/payroll/NovedadesPage.tsx:441:                <input
-- [pendiente] src/pages/payroll/NovedadesPage.tsx:451:                <input
-- [pendiente] src/pages/payroll/NovedadesPage.tsx:464:            <Input
-- [pendiente] src/pages/payroll/NovedadesPage.tsx:476:            <Input
-- [pendiente] src/pages/payroll/NovedadesPage.tsx:489:          <Input
-- [pendiente] src/pages/payroll/PreNominaPage.tsx:528:          <Input
-- [pendiente] src/pages/payroll/PreNominaPage.tsx:536:          <Input
-- [pendiente] src/pages/payroll/PreNominaPage.tsx:600:            <Input
-- [pendiente] src/pages/payroll/PreNominaPage.tsx:606:            <Input
+- [pendiente] src/pages/payroll/NoveltiesPage.tsx:426:          <Input
+- [pendiente] src/pages/payroll/NoveltiesPage.tsx:441:                <input
+- [pendiente] src/pages/payroll/NoveltiesPage.tsx:451:                <input
+- [pendiente] src/pages/payroll/NoveltiesPage.tsx:464:            <Input
+- [pendiente] src/pages/payroll/NoveltiesPage.tsx:476:            <Input
+- [pendiente] src/pages/payroll/NoveltiesPage.tsx:489:          <Input
+- [pendiente] src/pages/payroll/PrePayrollPage.tsx:528:          <Input
+- [pendiente] src/pages/payroll/PrePayrollPage.tsx:536:          <Input
+- [pendiente] src/pages/payroll/PrePayrollPage.tsx:600:            <Input
+- [pendiente] src/pages/payroll/PrePayrollPage.tsx:606:            <Input
 - [pendiente] src/pages/payroll/LoansPage.tsx:420:          <Input
 - [pendiente] src/pages/payroll/LoansPage.tsx:429:          <Input
 - [pendiente] src/pages/payroll/LoansPage.tsx:442:            <Input

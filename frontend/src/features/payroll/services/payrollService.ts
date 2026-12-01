@@ -188,8 +188,8 @@ export interface ResultadoDespido {
   usuarioDesactivado: boolean;
   sesionesCerradas: number;
   tokensRevocados: number;
-  correoEncolado?: boolean;
-  correo?: {
+  emailEncolado?: boolean;
+  email?: {
     estado: 'NO_SOLICITADO' | 'ENCOLADO' | 'OMITIDO_SIN_CORREO';
     destinatario: string | null;
     notificacionId: string | null;
@@ -281,8 +281,8 @@ export interface ConceptoRecurrenteDetalle extends ConceptoRecurrente {
   afecta_base_ley: boolean;
 }
 
-// 5. Novedad
-export interface Novedad {
+// 5. Novelty
+export interface Novelty {
   id: string; // UUID
   persona_id: string;
   concepto_id: number;
@@ -295,7 +295,7 @@ export interface Novedad {
   created_at: string;
 }
 
-export interface NovedadDetalle extends Novedad {
+export interface NoveltyDetalle extends Novelty {
   cedula: string;
   primer_nombre: string;
   primer_apellido: string;
@@ -454,7 +454,7 @@ export interface ReciboPdf {
 }
 
 /* ==============================================================================
- * TIPOS DE PRE-NÓMINA (Payroll/PreNomina)
+ * TIPOS DE PRE-NÓMINA (Payroll/PrePayroll)
  * Los montos viajan y se pintan como string: nunca number de coma flotante.
  * ============================================================================== */
 
@@ -462,7 +462,7 @@ export type TipoConcepto = 'ASIGNACION' | 'DEDUCCION' | 'APORTE_PATRONAL';
 export type OrigenLinea =
   | 'CALCULADA' | 'RECURRENTE' | 'NOVEDAD' | 'PRESTAMO' | 'LEY' | 'MANUAL';
 
-export interface PreNominaLinea {
+export interface PrePayrollLinea {
   id: string;
   conceptoId: number;
   codigo: string;
@@ -483,7 +483,7 @@ export interface PreNominaLinea {
   monto: string;
 }
 
-export interface PreNominaRecibo {
+export interface PrePayrollRecibo {
   id: string;
   personaId: string;
   cedula: string;
@@ -492,10 +492,10 @@ export interface PreNominaRecibo {
   totalAsignaciones: string;
   totalDeducciones: string;
   montoTotal: string;
-  lineas: PreNominaLinea[];
+  lineas: PrePayrollLinea[];
 }
 
-export interface PreNominaDetalle {
+export interface PrePayrollDetalle {
   preNomina: {
     id: string;
     periodoId: string;
@@ -516,7 +516,7 @@ export interface PreNominaDetalle {
     totalAportePatronal: string;
     montoTotal: string;
   };
-  recibos: PreNominaRecibo[];
+  recibos: PrePayrollRecibo[];
 }
 
 /* ==============================================================================
@@ -665,7 +665,7 @@ export const ConceptService = {
     execute<ConceptoRecurrenteDetalle[]>('Payroll', 'Concept', 'listarRecurrentes', [personaId]),
 };
 
-export const NovedadService = {
+export const NoveltyService = {
   registrar: (
     personaId: string,
     conceptoId: number,
@@ -675,7 +675,7 @@ export const NovedadService = {
     monto: number | string | null = null,
     observacion: string | null = null,
   ) =>
-    execute<Novedad>('Payroll', 'Novedad', 'registrar', [
+    execute<Novelty>('Payroll', 'Novelty', 'registrar', [
       personaId,
       conceptoId,
       periodoId,
@@ -686,13 +686,13 @@ export const NovedadService = {
     ]),
 
   aprobar: (id: string) =>
-    execute<{ id: string; estado: 'APROBADA' }>('Payroll', 'Novedad', 'aprobar', [id]),
+    execute<{ id: string; estado: 'APROBADA' }>('Payroll', 'Novelty', 'aprobar', [id]),
 
   rechazar: (id: string) =>
-    execute<{ id: string; estado: 'RECHAZADA' }>('Payroll', 'Novedad', 'rechazar', [id]),
+    execute<{ id: string; estado: 'RECHAZADA' }>('Payroll', 'Novelty', 'rechazar', [id]),
 
   listarPorPeriodo: (periodoId: string) =>
-    execute<NovedadDetalle[]>('Payroll', 'Novedad', 'listarPorPeriodo', [periodoId]),
+    execute<NoveltyDetalle[]>('Payroll', 'Novelty', 'listarPorPeriodo', [periodoId]),
 };
 
 export const LoanService = {
@@ -758,7 +758,7 @@ export const PeriodService = {
     metodoPago: 'TRANSFERENCIA' | 'PAGO_MOVIL' | 'EFECTIVO' | 'CHEQUE',
     referenciaPago: string | null = null,
     cuentaBancariaId: string | null = null,
-    opciones: { enviarCorreos?: boolean; enviarAvisoColectivo?: boolean } = {},
+    opciones: { enviarEmails?: boolean; enviarAvisoColectivo?: boolean } = {},
   ) =>
     execute<{ periodo: PeriodoNomina; recibosPagados: number; encolados?: number; omitidos?: number }>(
       'Payroll',
@@ -799,12 +799,12 @@ export const PeriodService = {
     execute<PeriodoConTotales[]>('Payroll', 'Period', 'listarConTotales', []),
 };
 
-export const PreNominaService = {
+export const PrePayrollService = {
   generar: (periodoId: string) =>
-    execute<PreNominaDetalle>('Payroll', 'PreNomina', 'generar', [periodoId]),
+    execute<PrePayrollDetalle>('Payroll', 'PrePayroll', 'generar', [periodoId]),
 
   ver: (preNominaId: string) =>
-    execute<PreNominaDetalle>('Payroll', 'PreNomina', 'ver', [preNominaId]),
+    execute<PrePayrollDetalle>('Payroll', 'PrePayroll', 'ver', [preNominaId]),
 
   guardar: (
     preNominaId: string,
@@ -821,7 +821,7 @@ export const PreNominaService = {
       }[];
     },
   ) =>
-    execute<PreNominaDetalle>('Payroll', 'PreNomina', 'guardar', [
+    execute<PrePayrollDetalle>('Payroll', 'PrePayroll', 'guardar', [
       preNominaId,
       version,
       body,
@@ -830,7 +830,7 @@ export const PreNominaService = {
   eliminar: (preNominaId: string) =>
     execute<{ eliminada: true; preNominaId: string; periodoId: string }>(
       'Payroll',
-      'PreNomina',
+      'PrePayroll',
       'eliminar',
       [preNominaId],
     ),
@@ -843,7 +843,7 @@ export const PreNominaService = {
       cuotasDescontadas: number;
       prestamosPagados: number;
       preNominaEliminada: true;
-    }>('Payroll', 'PreNomina', 'confirmar', [preNominaId, version]),
+    }>('Payroll', 'PrePayroll', 'confirmar', [preNominaId, version]),
 };
 
 export const ReceiptService = {
@@ -890,7 +890,7 @@ export const EmployeeService = {
     fecha: string,
     descripcion: string | null = null,
     opciones: {
-      enviarCorreo?: boolean;
+      enviarEmail?: boolean;
       emailDestino?: string | null;
       enviarAvisoColectivo?: boolean;
     } = {},

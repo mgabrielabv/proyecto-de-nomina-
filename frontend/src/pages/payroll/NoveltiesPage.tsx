@@ -11,11 +11,11 @@ import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { useToastStore } from '../../store';
 import {
-  NovedadService,
+  NoveltyService,
   PeriodService,
   ConceptService,
   SecurityService,
-  type NovedadDetalle,
+  type NoveltyDetalle,
   type PeriodoNomina,
   type PersonaItem,
   type ConceptoCatalogo,
@@ -31,17 +31,17 @@ import {
 } from '../../constants';
 
 
-export function NovedadesPage() {
+export function NoveltiesPage() {
   const [periods, setPeriods] = useState<PeriodoNomina[]>([]);
   const [personas, setPersonas] = useState<PersonaItem[]>([]);
   const [concepts, setConcepts] = useState<ConceptoCatalogo[]>([]);
   const [selectedPeriodId, setSelectedPeriodId] = useState<string>('');
-  const [novedades, setNovedades] = useState<NovedadDetalle[]>([]);
+  const [novedades, setNoveltyes] = useState<NoveltyDetalle[]>([]);
   const [loading, setLoading] = useState(true);
-  const [novedadesLoading, setNovedadesLoading] = useState(false);
+  const [novedadesLoading, setNoveltyesLoading] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
 
-  // Modal Registrar Novedad
+  // Modal Registrar Novelty
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedPersonaId, setSelectedPersonaId] = useState('');
   const [selectedConceptoId, setSelectedConceptoId] = useState<string>('');
@@ -88,25 +88,25 @@ export function NovedadesPage() {
     };
   }, [pushToast]);
 
-  const loadNovedades = async (periodoId: string) => {
+  const loadNoveltyes = async (periodoId: string) => {
     if (!periodoId) {
-      setNovedades([]);
+      setNoveltyes([]);
       return;
     }
-    setNovedadesLoading(true);
+    setNoveltyesLoading(true);
     try {
-      const data = await NovedadService.listarPorPeriodo(periodoId);
-      setNovedades(Array.isArray(data) ? data : []);
+      const data = await NoveltyService.listarPorPeriodo(periodoId);
+      setNoveltyes(Array.isArray(data) ? data : []);
     } catch (err: any) {
       pushToast(err?.message ?? 'Error al cargar novedades', 'error');
     } finally {
-      setNovedadesLoading(false);
+      setNoveltyesLoading(false);
     }
   };
 
   useEffect(() => {
     if (selectedPeriodId) {
-      void loadNovedades(selectedPeriodId);
+      void loadNoveltyes(selectedPeriodId);
     }
   }, [selectedPeriodId]);
 
@@ -129,7 +129,7 @@ export function NovedadesPage() {
 
     setActionBusy(true);
     try {
-      await NovedadService.registrar(
+      await NoveltyService.registrar(
         selectedPersonaId,
         Number(selectedConceptoId),
         selectedPeriodId,
@@ -138,13 +138,13 @@ export function NovedadesPage() {
         valMonto,
         observacion || null,
       );
-      pushToast('Novedad registrada exitosamente', 'success');
+      pushToast('Novelty registrada exitosamente', 'success');
       setCreateOpen(false);
       setMonto('');
       setCantidad('');
       setObservacion('');
       if (selectedPeriodId) {
-        await loadNovedades(selectedPeriodId);
+        await loadNoveltyes(selectedPeriodId);
       }
     } catch (err: any) {
       setCreateError(err?.message ?? 'Error al registrar novedad');
@@ -156,10 +156,10 @@ export function NovedadesPage() {
   const handleAprobar = async (id: string) => {
     setActionBusy(true);
     try {
-      await NovedadService.aprobar(id);
-      pushToast('Novedad aprobada', 'success');
+      await NoveltyService.aprobar(id);
+      pushToast('Novelty aprobada', 'success');
       if (selectedPeriodId) {
-        await loadNovedades(selectedPeriodId);
+        await loadNoveltyes(selectedPeriodId);
       }
     } catch (err: any) {
       pushToast(err?.message ?? 'No se pudo aprobar la novedad', 'error');
@@ -171,11 +171,11 @@ export function NovedadesPage() {
   const handleRechazar = async (id: string) => {
     setActionBusy(true);
     try {
-      await NovedadService.rechazar(id);
-      pushToast('Novedad rechazada', 'info');
+      await NoveltyService.rechazar(id);
+      pushToast('Novelty rechazada', 'info');
       if (selectedPeriodId) {
 
-        await loadNovedades(selectedPeriodId);
+        await loadNoveltyes(selectedPeriodId);
       }
     } catch (err: any) {
       pushToast(err?.message ?? 'No se pudo rechazar la novedad', 'error');
@@ -184,7 +184,7 @@ export function NovedadesPage() {
     }
   };
 
-  const columns: TableColumn<NovedadDetalle>[] = [
+  const columns: TableColumn<NoveltyDetalle>[] = [
     {
       key: 'empleado',
       priority: 1,
@@ -325,7 +325,7 @@ export function NovedadesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Novedades de nómina"
+        title="Noveltyes de nómina"
         description="Gestión de bonos, deducciones y novedades puntuales del período."
         actions={
           <Button onClick={() => setCreateOpen(true)}>
@@ -360,7 +360,7 @@ export function NovedadesPage() {
             columns={columns}
             rows={novedades}
             rowKey={(r) => r.id}
-            caption="Novedades registradas en el período"
+            caption="Noveltyes registradas en el período"
             loading={loading || novedadesLoading}
             emptyMessage={
               periods.length === 0
@@ -371,7 +371,7 @@ export function NovedadesPage() {
         </motion.div>
       </motion.div>
 
-      {/* Modal Registrar Novedad */}
+      {/* Modal Registrar Novelty */}
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}

@@ -43,11 +43,11 @@ export const NAV_GROUP_META: NavGroupMeta[] = [
 export const MENU_GROUP_MAP: Record<string, { group: NavGroupId; order: number }> = {
   Periodos: { group: 'operacion', order: 1 },
   Horas: { group: 'operacion', order: 2 },
-  Novedades: { group: 'operacion', order: 3 },
+  Noveltyes: { group: 'operacion', order: 3 },
   HorasExtras: { group: 'operacion', order: 4 },
-  Correos: { group: 'operacion', order: 5 },
+  Emails: { group: 'operacion', order: 5 },
 
-  PreNomina: { group: 'finanzas', order: 1 },
+  PrePayroll: { group: 'finanzas', order: 1 },
   Prestamos: { group: 'finanzas', order: 2 },
   Conceptos: { group: 'finanzas', order: 3 },
   Afiliaciones: { group: 'finanzas', order: 4 },

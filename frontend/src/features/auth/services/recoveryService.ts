@@ -14,9 +14,9 @@ interface RestablecerResponse {
   ok?: boolean;
 }
 
-export async function solicitarRecuperacion(correo: string): Promise<string> {
+export async function solicitarRecuperacion(email: string): Promise<string> {
   try {
-    const respuesta = await execute<SolicitarResponse>('Session', 'Recovery', 'solicitar', [correo.trim()], {
+    const respuesta = await execute<SolicitarResponse>('Session', 'Recovery', 'solicitar', [email.trim()], {
       authRetry: false,
       report401: false,
     });

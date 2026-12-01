@@ -1,26 +1,26 @@
 import { useEffect, useState } from 'react';
 import { RefreshCw, Send } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
-import { CorreoEstadoBadge } from '../../../components/ui/CorreoEstadoBadge';
+import { EmailStatusBadge } from '../../../components/ui/EmailStatusBadge';
 import { Progress } from '../../../components/ui/Progress';
 import { CORREO_ESTADO_LABEL, CORREO_TIPO_LABEL } from '../../../constants';
 import { usePolling } from '../../../hooks';
 import { useToastStore } from '../../../store';
 import { formatPeriodDate } from '../../../utils';
-import { CorreoService, progresoCorreos } from '../services/correoService';
+import { EmailService, progresoEmails } from '../services/emailService';
 import type {
-  CorreoEstadoServicio,
-  CorreoItem,
-  CorreoResumen,
-  CorreoTipo,
-} from '../types/correo';
+  EmailEstadoServicio,
+  EmailItem,
+  EmailResumen,
+  EmailTipo,
+} from '../types/email';
 
-export interface SeguimientoCorreosProps {
+export interface EmailTrackingProps {
   periodoId?: string | null;
   personaId?: string | null;
-  tipo?: CorreoTipo | null;
+  tipo?: EmailTipo | null;
   /** Para reenviar solo algunos mensajes (por ejemplo, los de un despido). */
-  correoIds?: string[];
+  emailIds?: string[];
   titulo?: string;
   intervaloMs?: number;
 }
@@ -32,17 +32,17 @@ const fechaCorta = (valor: string | null) =>
 
 // Panel reutilizable: el worker avanza solo, pero el usuario necesita ver el
 // estado sin recargar. Se monta solo cuando la pantalla quiere sondear.
-export function SeguimientoCorreos({
+export function EmailTracking({
   periodoId = null,
   personaId = null,
   tipo = null,
-  correoIds,
-  titulo = 'Seguimiento de correos',
+  emailIds,
+  titulo = 'Seguimiento de emails',
   intervaloMs = 8000,
-}: SeguimientoCorreosProps) {
-  const [resumen, setResumen] = useState<CorreoResumen | null>(null);
-  const [correos, setCorreos] = useState<CorreoItem[]>([]);
-  const [servicio, setServicio] = useState<CorreoEstadoServicio | null>(null);
+}: EmailTrackingProps) {
+  const [resumen, setResumen] = useState<EmailResumen | null>(null);
+  const [emails, setEmails] = useState<EmailItem[]>([]);
+  const [servicio, setServicio] = useState<EmailEstadoServicio | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const pushToast = useToastStore((s) => s.push);
@@ -50,14 +50,14 @@ export function SeguimientoCorreos({
   const cargar = async () => {
     try {
       const [datos, listado] = await Promise.all([
-        CorreoService.resumen(periodoId),
-        CorreoService.listar({ periodoId, personaId, tipo, limite: 12 }),
+        EmailService.resumen(periodoId),
+        EmailService.listar({ periodoId, personaId, tipo, limite: 12 }),
       ]);
       setResumen(datos);
-      setCorreos(listado.correos);
+      setEmails(listado.emails);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo consultar la cola de correos.');
+      setError(err instanceof Error ? err.message : 'No se pudo consultar la cola de emails.');
     }
   };
 
@@ -65,7 +65,7 @@ export function SeguimientoCorreos({
 
   useEffect(() => {
     let vivo = true;
-    CorreoService.estado()
+    EmailService.estado()
       .then((datos) => {
         if (vivo) setServicio(datos);
       })
@@ -81,12 +81,12 @@ export function SeguimientoCorreos({
   const procesar = async () => {
     setBusy(true);
     try {
-      const resultado = await CorreoService.procesar({
+      const resultado = await EmailService.procesar({
         periodoId,
-        ids: correoIds?.length ? correoIds : null,
+        ids: emailIds?.length ? emailIds : null,
       });
       pushToast(
-        `Correos: ${resultado.enviados} enviados, ${resultado.fallidos} fallidos, ${resultado.pendientes} pendientes.`,
+        `Emails: ${resultado.enviados} enviados, ${resultado.fallidos} fallidos, ${resultado.pendientes} pendientes.`,
         resultado.fallidos > 0 ? 'warning' : 'success',
       );
       await refresh();
@@ -101,8 +101,8 @@ export function SeguimientoCorreos({
   const total = totales
     ? ESTADOS.reduce((suma, estado) => suma + totales[estado], 0)
     : 0;
-  const hayPendientes = correos.some(
-    (correo) => correo.estado === 'PENDIENTE' || correo.estado === 'FALLIDO',
+  const hayPendientes = emails.some(
+    (email) => email.estado === 'PENDIENTE' || email.estado === 'FALLIDO',
   );
 
   return (
@@ -133,7 +133,7 @@ export function SeguimientoCorreos({
         </p>
       )}
 
-      <Progress value={progresoCorreos(resumen) * 100} label="Correos procesados" />
+      <Progress value={progresoEmails(resumen) * 100} label="Emails procesados" />
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {ESTADOS.map((estado) => (
@@ -149,26 +149,26 @@ export function SeguimientoCorreos({
         ))}
       </div>
 
-      {correos.length > 0 ? (
+      {emails.length > 0 ? (
         <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border">
-          {correos.map((correo) => (
-            <li key={correo.id} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
+          {emails.map((email) => (
+            <li key={email.id} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm text-text">
-                  {correo.persona_nombre || CORREO_TIPO_LABEL[correo.tipo] || correo.tipo}
+                  {email.persona_nombre || CORREO_TIPO_LABEL[email.tipo] || email.tipo}
                 </p>
                 <p className="truncate text-xs text-text-muted">
-                  {correo.destinatario} · {fechaCorta(correo.enviado_en ?? correo.creado_en)}
-                  {correo.ultimo_error ? ` · ${correo.ultimo_error}` : ''}
+                  {email.destinatario} · {fechaCorta(email.enviado_en ?? email.creado_en)}
+                  {email.ultimo_error ? ` · ${email.ultimo_error}` : ''}
                 </p>
               </div>
-              <CorreoEstadoBadge estado={correo.estado} />
+              <EmailStatusBadge estado={email.estado} />
             </li>
           ))}
         </ul>
       ) : (
         <p className="rounded-xl border border-border bg-surface-soft px-3 py-4 text-center text-sm text-text-muted">
-          Todavía no hay correos en cola para esta selección.
+          Todavía no hay emails en cola para esta selección.
         </p>
       )}
 

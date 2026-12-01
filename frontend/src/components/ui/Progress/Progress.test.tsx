@@ -4,11 +4,11 @@ import { Progress } from './Progress';
 
 describe('Progress', () => {
   it('expone el valor accesible y limita el rango', () => {
-    const html = renderToStaticMarkup(<Progress value={140} label="Correos" />);
+    const html = renderToStaticMarkup(<Progress value={140} label="Emails" />);
     expect(html).toContain('role="progressbar"');
     expect(html).toContain('aria-valuenow="100"');
     expect(html).toContain('aria-valuemax="100"');
-    expect(html).toContain('Correos: 100%');
+    expect(html).toContain('Emails: 100%');
   });
 
   it('anima con transformación, sin cambiar width', () => {

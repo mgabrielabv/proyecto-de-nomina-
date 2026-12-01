@@ -1,6 +1,6 @@
 export const FORM_MESSAGES = {
   required: 'Este campo es obligatorio.',
-  invalidEmail: 'El formato del correo no es válido.',
+  invalidEmail: 'El formato del email no es válido.',
   shortPassword: 'La contraseña debe tener al menos 8 caracteres.',
   passwordMismatch: 'Las contraseñas no coinciden.',
   endBeforeStart: 'La fecha final debe ser posterior a la inicial.',
@@ -36,7 +36,7 @@ export const TOAST_MESSAGES = {
 export const RECOVERY_MESSAGES = {
   requestTitle: 'Restablece tu contraseña',
   requestDescription: 'Te enviaremos un enlace de un solo uso para crear una contraseña nueva.',
-  sent: 'Si la cuenta existe, enviamos un correo con las instrucciones.',
+  sent: 'Si la cuenta existe, enviamos un email con las instrucciones.',
   invalidLink: 'El enlace no es válido o ya venció.',
   invalidHint: 'Puedes pedir uno nuevo desde la pantalla de inicio de sesión.',
   resetTitle: 'Elige una contraseña nueva',
@@ -47,7 +47,7 @@ export const RECOVERY_MESSAGES = {
 export const CONFIRM_MESSAGES = {
   deleteEmployee: 'Esta acción elimina de forma permanente al empleado y sus datos.',
   rejectRequest: 'La solicitud quedará marcada como rechazada.',
-  confirmPreNomina:
+  confirmPrePayroll:
     'Se escribirán los recibos de pago definitivos, se aplicarán las novedades y cuotas del borrador y el período pasará a PROCESADO.',
 } as const;
 

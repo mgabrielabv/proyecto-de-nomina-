@@ -2,18 +2,18 @@ import { Badge } from '../Badge';
 import {
   CORREO_ESTADO_LABEL,
   CORREO_ESTADO_TONE,
-  type CorreoEstadoFront,
+  type EmailEstadoFront,
 } from '../../../constants';
 import { cn } from '../../../utils';
 
-export interface CorreoEstadoBadgeProps {
+export interface EmailStatusBadgeProps {
   estado: string;
   className?: string;
 }
 
 // El backend puede agregar estados nuevos; no se inventa una etiqueta: se
 // muestra el valor crudo con tono neutro y se avisa al lector de pantalla.
-const normalizar = (estado: string): CorreoEstadoFront | null =>
+const normalizar = (estado: string): EmailEstadoFront | null =>
   estado === 'PENDIENTE' ||
   estado === 'ENVIANDO' ||
   estado === 'ENVIADO' ||
@@ -21,7 +21,7 @@ const normalizar = (estado: string): CorreoEstadoFront | null =>
     ? estado
     : null;
 
-export function CorreoEstadoBadge({ estado, className }: CorreoEstadoBadgeProps) {
+export function EmailStatusBadge({ estado, className }: EmailStatusBadgeProps) {
   const conocido = normalizar(estado);
   return (
     <Badge

@@ -28,7 +28,7 @@ Cierre de los seis bloques (A–F) del rediseño front-end. Los cambios de aplic
 - `npm run build` ✅ — con el aviso preexistente de chunk mayor a 500 kB.
 - `node scripts/ui-verify.mjs --out /tmp/opencode/onyx-ui/final` ✅ — 39 capturas en claro y oscuro a 1920×1080, 1440×900, 1280×720, 1024×768 y 390×844.
 - `UI_BASE=http://localhost:5173 UI_REPORT=/tmp/opencode/onyx-ui/final-audit.json UI_SHOTS=/tmp/opencode/onyx-ui/final-shots node scripts/ui-audit.mjs` ✅ — 201 combinaciones, 0 fallos. Incluye `rejilla: true` y `transicionTema: true`.
-- `scripts/find-translucent.mjs` sobre `/payroll/novedades` con el menú de perfil abierto ✅ — 0 coincidencias en claro y en oscuro.
+- `scripts/find-translucent.mjs` sobre `/payroll/novelties` con el menú de perfil abierto ✅ — 0 coincidencias en claro y en oscuro.
 
 Las capturas de auditoría quedaron en `/tmp/opencode/onyx-ui/final-shots` (201 imágenes) y el informe CDP en `/tmp/opencode/onyx-ui/final-audit.json`.
 

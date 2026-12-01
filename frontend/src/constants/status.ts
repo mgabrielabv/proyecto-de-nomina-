@@ -64,16 +64,16 @@ export const PERIODO_ESTADO_TONE: Record<PeriodoEstado, BadgeTone> = {
   PAGADO: 'success',
 };
 
-export type NovedadEstado = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA' | 'APLICADA';
+export type NoveltyEstado = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA' | 'APLICADA';
 
-export const NOVEDAD_ESTADO_LABEL: Record<NovedadEstado, string> = {
+export const NOVEDAD_ESTADO_LABEL: Record<NoveltyEstado, string> = {
   PENDIENTE: 'Pendiente',
   APROBADA: 'Aprobada',
   RECHAZADA: 'Rechazada',
   APLICADA: 'Aplicada',
 };
 
-export const NOVEDAD_ESTADO_TONE: Record<NovedadEstado, BadgeTone> = {
+export const NOVEDAD_ESTADO_TONE: Record<NoveltyEstado, BadgeTone> = {
   PENDIENTE: 'warning',
   APROBADA: 'success',
   RECHAZADA: 'error',
@@ -130,16 +130,16 @@ export const RECIBO_ESTADO_TONE: Record<ReciboEstado, BadgeTone> = {
  * envío confirmado. El estado del servidor se muestra aparte del de la cola.
  * ============================================================================== */
 
-export type CorreoEstadoFront = 'PENDIENTE' | 'ENVIANDO' | 'ENVIADO' | 'FALLIDO';
+export type EmailEstadoFront = 'PENDIENTE' | 'ENVIANDO' | 'ENVIADO' | 'FALLIDO';
 
-export const CORREO_ESTADO_LABEL: Record<CorreoEstadoFront, string> = {
+export const CORREO_ESTADO_LABEL: Record<EmailEstadoFront, string> = {
   PENDIENTE: 'Pendiente',
   ENVIANDO: 'Enviando',
   ENVIADO: 'Enviado',
   FALLIDO: 'Fallido',
 };
 
-export const CORREO_ESTADO_TONE: Record<CorreoEstadoFront, BadgeTone> = {
+export const CORREO_ESTADO_TONE: Record<EmailEstadoFront, BadgeTone> = {
   PENDIENTE: 'warning',
   ENVIANDO: 'warning',
   ENVIADO: 'success',

@@ -46,7 +46,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
         <Input
           ref={registerFieldRef('email')}
           name="email"
-          label="Correo electrónico"
+          label="Email electrónico"
           type="email"
           inputMode="email"
           autoComplete="email"

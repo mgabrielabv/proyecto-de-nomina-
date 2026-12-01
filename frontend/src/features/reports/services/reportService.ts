@@ -38,7 +38,7 @@ export async function buildEmployeesCsv(): Promise<string> {
   const employees = await fetchEmployees();
   const rows: CsvRow[] = employees.map((employee: Employee) => ({
     nombre: employee.name,
-    correo: employee.email,
+    email: employee.email,
     cargo: employee.jobTitle,
     departamento: employee.departmentId,
     rol: employee.role,

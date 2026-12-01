@@ -25,7 +25,7 @@ const TIPO_CONCEPTO_LABEL: Record<string, string> = {
   APORTE_PATRONAL: 'Aporte patronal',
 };
 
-export interface ReporteFinalPeriodoProps {
+export interface PeriodFinalReportProps {
   periodo: PeriodoNomina | null;
   resumen: ResumenNomina | null;
   recibos: ReciboItem[];
@@ -36,7 +36,7 @@ export interface ReporteFinalPeriodoProps {
   imprimible?: boolean;
 }
 
-export function ReporteFinalPeriodo({
+export function PeriodFinalReport({
   periodo,
   resumen,
   recibos,
@@ -44,7 +44,7 @@ export function ReporteFinalPeriodo({
   pdfBusyId = null,
   onDescargarPdf,
   imprimible = false,
-}: ReporteFinalPeriodoProps) {
+}: PeriodFinalReportProps) {
   const receiptColumns: TableColumn<ReciboItem>[] = [
     {
       key: 'persona',

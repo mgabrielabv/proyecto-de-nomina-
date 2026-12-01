@@ -1,22 +1,22 @@
 import { execute } from '../../auth/services/apiClient';
 import type {
-  CorreoEncolado,
-  CorreoEstadoServicio,
-  CorreoFiltros,
-  CorreoListado,
-  CorreoProcesamiento,
-  CorreoReenviado,
-  CorreoResumen,
-  CorreoVistaPrevia,
-  PlantillaCorreo,
-} from '../types/correo';
+  EmailEncolado,
+  EmailEstadoServicio,
+  EmailFiltros,
+  EmailListado,
+  EmailProcesamiento,
+  EmailReenviado,
+  EmailResumen,
+  EmailVistaPrevia,
+  PlantillaEmail,
+} from '../types/email';
 
 const SUBSISTEMA = 'Payroll';
-const CLASE = 'Correo';
+const CLASE = 'Email';
 
 // El backend rechaza límites fuera de 1..100 y offsets negativos. Recortar
 // aquí evita que un valor de la UI se convierta en un 400 del servidor.
-export const normalizarFiltros = (filtros: CorreoFiltros = {}) => {
+export const normalizarFiltros = (filtros: EmailFiltros = {}) => {
   const limite = Number(filtros.limite ?? 20);
   const offset = Number(filtros.offset ?? 0);
   return {
@@ -33,8 +33,8 @@ export const normalizarFiltros = (filtros: CorreoFiltros = {}) => {
 };
 
 // Proporción 0..1 para la barra de progreso; el worker no informa avance por
-// correo, así que el total de la cola es la única medida honesta.
-export const progresoCorreos = (resumen: CorreoResumen | null): number => {
+// email, así que el total de la cola es la única medida honesta.
+export const progresoEmails = (resumen: EmailResumen | null): number => {
   if (!resumen) return 0;
   const { PENDIENTE, ENVIANDO, ENVIADO, FALLIDO } = resumen.totales;
   const total = PENDIENTE + ENVIANDO + ENVIADO + FALLIDO;
@@ -42,27 +42,27 @@ export const progresoCorreos = (resumen: CorreoResumen | null): number => {
   return Math.min(1, Math.max(0, (ENVIADO + FALLIDO) / total));
 };
 
-export const CorreoService = {
-  listar: (filtros: CorreoFiltros = {}) =>
-    execute<CorreoListado>(SUBSISTEMA, CLASE, 'listar', [normalizarFiltros(filtros)]),
+export const EmailService = {
+  listar: (filtros: EmailFiltros = {}) =>
+    execute<EmailListado>(SUBSISTEMA, CLASE, 'listar', [normalizarFiltros(filtros)]),
 
-  estado: () => execute<CorreoEstadoServicio>(SUBSISTEMA, CLASE, 'estado'),
+  estado: () => execute<EmailEstadoServicio>(SUBSISTEMA, CLASE, 'estado'),
 
   resumen: (periodoId: string | null = null) =>
-    execute<CorreoResumen>(SUBSISTEMA, CLASE, 'resumen', [{ periodoId }]),
+    execute<EmailResumen>(SUBSISTEMA, CLASE, 'resumen', [{ periodoId }]),
 
   procesar: (params: { periodoId?: string | null; ids?: string[] | null } = {}) =>
-    execute<CorreoProcesamiento>(SUBSISTEMA, CLASE, 'procesar', [
+    execute<EmailProcesamiento>(SUBSISTEMA, CLASE, 'procesar', [
       { periodoId: params.periodoId ?? null, ids: params.ids ?? null },
     ]),
 
-  reenviar: (correoId: string) =>
-    execute<CorreoReenviado>(SUBSISTEMA, CLASE, 'reenviar', [correoId]),
+  reenviar: (emailId: string) =>
+    execute<EmailReenviado>(SUBSISTEMA, CLASE, 'reenviar', [emailId]),
 
-  plantillas: () => execute<PlantillaCorreo[]>(SUBSISTEMA, CLASE, 'plantillas'),
+  plantillas: () => execute<PlantillaEmail[]>(SUBSISTEMA, CLASE, 'plantillas'),
 
   vistaPrevia: (clave: string, datos: Record<string, string> = {}) =>
-    execute<CorreoVistaPrevia>(SUBSISTEMA, CLASE, 'vistaPrevia', [clave, datos]),
+    execute<EmailVistaPrevia>(SUBSISTEMA, CLASE, 'vistaPrevia', [clave, datos]),
 
   actualizarEmail: (personaId: string, email: string) =>
     execute<{ persona: { id: string; email: string } }>(
@@ -72,8 +72,8 @@ export const CorreoService = {
       [personaId, email],
     ),
 
-  enviarCorreoDespido: (despidoId: string, nota: string | null = null) =>
-    execute<CorreoEncolado>(SUBSISTEMA, CLASE, 'enviarCorreoDespido', [
+  enviarEmailDespido: (despidoId: string, nota: string | null = null) =>
+    execute<EmailEncolado>(SUBSISTEMA, CLASE, 'enviarEmailDespido', [
       despidoId,
       nota,
     ]),

@@ -23,10 +23,10 @@ import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useToastStore } from '../../store';
-import { ReporteFinalPeriodo } from '../../features/payroll/components/ReporteFinalPeriodo';
+import { PeriodFinalReport } from '../../features/payroll/components/PeriodFinalReport';
 import { PeriodTimeline } from '../../features/payroll/components/PeriodTimeline';
-import { SeguimientoCorreos } from '../../features/correos';
-import { CorreoService, type CorreoVistaPrevia } from '../../features/correos';
+import { EmailTracking } from '../../features/emails';
+import { EmailService, type EmailVistaPrevia } from '../../features/emails';
 import { isValidEmail } from '../../features/auth/validators';
 import {
   PeriodService,
@@ -43,7 +43,7 @@ import {
   formatMoney,
   toISODate,
   descargarPdfBase64,
-  mensajeCorreosEnCola,
+  mensajeEmailsEnCola,
   formatPeriodRange,
   formatPeriodDate,
   formatPeriodTime,
@@ -97,16 +97,16 @@ export function PeriodsPage() {
   const [referenciaPago, setReferenciaPago] = useState('');
   const [payError, setPayError] = useState<string | null>(null);
 
-  // Vista previa y edición de destinatarios antes de pagar. Los correos se
+  // Vista previa y edición de destinatarios antes de pagar. Los emails se
   // escriben en la BD en este momento: `Period.pagar` toma `persona.email`.
-  const [correoPreview, setCorreoPreview] = useState<CorreoVistaPrevia | null>(null);
+  const [emailPreview, setEmailPreview] = useState<EmailVistaPrevia | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
-  const [edicionesCorreo, setEdicionesCorreo] = useState<Record<string, string>>({});
+  const [edicionesEmail, setEdicionesEmail] = useState<Record<string, string>>({});
 
   // Seguimiento de la outbox después del pago. El componente sondea mientras
   // esté montado; aquí solo se monta dentro de este modal.
-  const [correoOpen, setCorreoOpen] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
 
   // Modal Anular Período
   const [anularOpen, setAnularOpen] = useState(false);
@@ -139,7 +139,7 @@ export function PeriodsPage() {
 
   // La vista previa se pide al backend: es la misma plantilla que usará el
   // worker, con los datos reales del período. Así no hay dos textos que
-  // puedan divergir entre el modal y el correo entregado.
+  // puedan divergir entre el modal y el email entregado.
   useEffect(() => {
     if (!payOpen || !selectedPeriod) return;
     let vivo = true;
@@ -149,7 +149,7 @@ export function PeriodsPage() {
     const nombre = primera
       ? [primera.primer_nombre, primera.primer_apellido].filter(Boolean).join(' ')
       : 'empleado/a';
-    CorreoService.vistaPrevia('RECIBO_PAGO', {
+    EmailService.vistaPrevia('RECIBO_PAGO', {
       nombre,
       periodo: formatPeriodDescription(
         selectedPeriod.descripcion,
@@ -161,11 +161,11 @@ export function PeriodsPage() {
       metodoPago: METODO_PAGO_LABEL[metodoPago],
     })
       .then((vista) => {
-        if (vivo) setCorreoPreview(vista);
+        if (vivo) setEmailPreview(vista);
       })
       .catch((err: unknown) => {
         if (vivo) {
-          setCorreoPreview(null);
+          setEmailPreview(null);
           setPreviewError(err instanceof Error ? err.message : 'No se pudo generar la vista previa.');
         }
       })
@@ -241,7 +241,7 @@ export function PeriodsPage() {
     setSelectedPeriod(periodo);
     setPayError(null);
     setPreviewError(null);
-    setEdicionesCorreo({});
+    setEdicionesEmail({});
     setPeriodReceipts([]);
     setResumen(null);
     setResumenLoading(true);
@@ -335,20 +335,20 @@ export function PeriodsPage() {
   };
 
   // Los cambios de destinatario se escriben antes de pagar: `Period.pagar`
-  // lee `persona.email` al encolar. Un campo vacío conserva el correo actual.
-  const guardarEdicionesCorreo = async () => {
-    const cambios = Object.entries(edicionesCorreo)
-      .map(([personaId, correo]) => [personaId, correo.trim()] as const)
-      .filter(([, correo]) => correo.length > 0);
-    if (cambios.some(([, correo]) => !isValidEmail(correo))) {
-      setPayError('Revisa los correos: alguno no tiene un formato válido.');
+  // lee `persona.email` al encolar. Un campo vacío conserva el email actual.
+  const guardarEdicionesEmail = async () => {
+    const cambios = Object.entries(edicionesEmail)
+      .map(([personaId, email]) => [personaId, email.trim()] as const)
+      .filter(([, email]) => email.length > 0);
+    if (cambios.some(([, email]) => !isValidEmail(email))) {
+      setPayError('Revisa los emails: alguno no tiene un formato válido.');
       return false;
     }
-    for (const [personaId, correo] of cambios) {
-      await CorreoService.actualizarEmail(personaId, correo);
+    for (const [personaId, email] of cambios) {
+      await EmailService.actualizarEmail(personaId, email);
     }
     if (cambios.length > 0) {
-      setEdicionesCorreo({});
+      setEdicionesEmail({});
     }
     return true;
   };
@@ -359,7 +359,7 @@ export function PeriodsPage() {
     setPayError(null);
     setActionBusy(true);
     try {
-      if (!(await guardarEdicionesCorreo())) return;
+      if (!(await guardarEdicionesEmail())) return;
       const res = await PeriodService.pagar(
         selectedPeriod.id,
         fechaPago,
@@ -369,15 +369,15 @@ export function PeriodsPage() {
         // use la cuenta principal activa. Ver Anexo D del prompt.
         null,
         // Cada persona recibe solo su recibo; no se publica el pago a todos.
-        { enviarCorreos: true, enviarAvisoColectivo: false },
+        { enviarEmails: true, enviarAvisoColectivo: false },
       );
       pushToast(`Período pagado con éxito (${res.recibosPagados} recibos actualizados)`, 'success');
-      const cola = mensajeCorreosEnCola(res.encolados, res.omitidos);
+      const cola = mensajeEmailsEnCola(res.encolados, res.omitidos);
       if (cola) pushToast(cola, 'info');
       setPayOpen(false);
       await loadPeriods();
       await handleVerDetalle({ ...selectedPeriod, estado: 'PAGADO' });
-      setCorreoOpen(true);
+      setEmailOpen(true);
     } catch (err: any) {
       setPayError(err?.message ?? 'Error al registrar pago');
     } finally {
@@ -573,11 +573,11 @@ export function PeriodsPage() {
         // abrir antes el detalle completo del período.
         if (estado === 'PAGADO') {
           items.push({
-            label: 'Ver correos',
+            label: 'Ver emails',
             icon: Mail,
             onSelect: () => {
               setSelectedPeriod(row);
-              setCorreoOpen(true);
+              setEmailOpen(true);
             },
           });
         }
@@ -621,7 +621,7 @@ export function PeriodsPage() {
               type="button"
               onClick={() => {
                 setProcesar409(null);
-                void navigate(ROUTES.payrollPreNomina);
+                void navigate(ROUTES.payrollPrePayroll);
               }}
               variant="secondary"
               size="sm"
@@ -809,10 +809,10 @@ export function PeriodsPage() {
                   type="button"
                   variant="secondary"
                   size="md"
-                  onClick={() => setCorreoOpen(true)}
+                  onClick={() => setEmailOpen(true)}
                 >
                   <Mail className="mr-1.5 h-4 w-4" />
-                  Ver correos
+                  Ver emails
                 </Button>
               )}
 
@@ -847,7 +847,7 @@ export function PeriodsPage() {
             />
           </div>
         )}
-        <ReporteFinalPeriodo
+        <PeriodFinalReport
           periodo={selectedPeriod}
           resumen={resumen}
           recibos={periodReceipts}
@@ -881,7 +881,7 @@ export function PeriodsPage() {
           </>
         }
       >
-        <ReporteFinalPeriodo
+        <PeriodFinalReport
           periodo={selectedPeriod}
           resumen={resumen}
           recibos={periodReceipts}
@@ -897,7 +897,7 @@ export function PeriodsPage() {
         open={payOpen}
         onClose={() => setPayOpen(false)}
         title="Registrar pago del período"
-        description="Marca los recibos como pagados, revisa el correo que se enviará y corrige destinatarios antes de confirmar."
+        description="Marca los recibos como pagados, revisa el email que se enviará y corrige destinatarios antes de confirmar."
         size="lg"
         footer={
           <>
@@ -915,7 +915,7 @@ export function PeriodsPage() {
               form="pago-periodo-form"
               state={actionBusy ? 'loading' : 'idle'}
             >
-              Guardar correos y pagar
+              Guardar emails y pagar
             </Button>
           </>
         }
@@ -961,7 +961,7 @@ export function PeriodsPage() {
 
           <section className="rounded-xl border border-border bg-surface-soft p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-text">Vista previa del correo</h3>
+              <h3 className="text-sm font-semibold text-text">Vista previa del email</h3>
               {previewLoading && (
                 <span className="text-xs text-text-muted">Actualizando…</span>
               )}
@@ -970,15 +970,15 @@ export function PeriodsPage() {
               <p className="mt-3 rounded-lg border border-error bg-error-soft px-3 py-2 text-xs text-error">
                 {previewError}
               </p>
-            ) : correoPreview ? (
+            ) : emailPreview ? (
               <div className="mt-3 space-y-2">
                 <span className="block text-xs text-text-muted">Asunto</span>
                 <p className="break-words text-sm font-medium text-text">
-                  {correoPreview.asunto}
+                  {emailPreview.asunto}
                 </p>
                 <span className="block text-xs text-text-muted">Mensaje</span>
                 <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-lg border border-border bg-surface p-3 font-sans text-sm leading-relaxed text-text-secondary">
-                  {correoPreview.texto}
+                  {emailPreview.texto}
                 </pre>
               </div>
             ) : (
@@ -991,7 +991,7 @@ export function PeriodsPage() {
               <div>
                 <h3 className="text-sm font-semibold text-text">Destinatarios</h3>
                 <p className="text-xs leading-relaxed text-text-muted">
-                  Deja el campo vacío para conservar el correo registrado. Los cambios se guardan
+                  Deja el campo vacío para conservar el email registrado. Los cambios se guardan
                   al confirmar el pago.
                 </p>
               </div>
@@ -1007,22 +1007,22 @@ export function PeriodsPage() {
                   const nombre = [recibo.primer_nombre, recibo.primer_apellido]
                     .filter(Boolean)
                     .join(' ');
-                  const valor = edicionesCorreo[recibo.persona_id] ?? '';
+                  const valor = edicionesEmail[recibo.persona_id] ?? '';
                   const invalido = valor.length > 0 && !isValidEmail(valor);
                   return (
                     <Input
                       key={recibo.id}
-                      name={`correo-${recibo.id}`}
-                      label={`Correo de ${nombre || 'empleado/a'}`}
+                      name={`email-${recibo.id}`}
+                      label={`Email de ${nombre || 'empleado/a'}`}
                       type="email"
                       value={valor}
                       onChange={(texto) =>
-                        setEdicionesCorreo((actuales) => ({
+                        setEdicionesEmail((actuales) => ({
                           ...actuales,
                           [recibo.persona_id]: texto,
                         }))
                       }
-                      error={invalido ? 'Correo no válido' : null}
+                      error={invalido ? 'Email no válido' : null}
                       maxLength={120}
                     />
                   );
@@ -1035,16 +1035,16 @@ export function PeriodsPage() {
 
       {/* Seguimiento de la cola después del pago */}
       <Modal
-        open={correoOpen}
-        onClose={() => setCorreoOpen(false)}
-        title="Correos del período"
+        open={emailOpen}
+        onClose={() => setEmailOpen(false)}
+        title="Emails del período"
         description="Estado real de la cola de envío. El proveedor configurado y el worker determinan cuándo se entregan."
         size="lg"
         footer={
-          <Button onClick={() => setCorreoOpen(false)}>Cerrar</Button>
+          <Button onClick={() => setEmailOpen(false)}>Cerrar</Button>
         }
       >
-        {selectedPeriod && <SeguimientoCorreos periodoId={selectedPeriod.id} />}
+        {selectedPeriod && <EmailTracking periodoId={selectedPeriod.id} />}
       </Modal>
 
       {/* Modal Confirmar Anular Periodo */}

@@ -20,7 +20,7 @@ const motivoLabel = (motivo: string) =>
     .toLowerCase()
     .replace(/^./, (c) => c.toUpperCase());
 
-export function DespidosPage() {
+export function TerminationsPage() {
   const user = useSessionStore((state) => state.user);
   const pushToast = useToastStore((s) => s.push);
   const puedeGestionar = hasAnyProfile(user, [...PERFILES_REGISTRO]);

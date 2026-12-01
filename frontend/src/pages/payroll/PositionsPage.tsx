@@ -18,7 +18,7 @@ import { cn } from '../../utils/cn';
 
 const NOMBRE_CARGO_REGEX = /^[\p{L}][\p{L}\p{N}\s.,()&\/-]{1,99}$/u;
 
-export function CargosPage() {
+export function PositionsPage() {
   const user = useSessionStore((state) => state.user);
   const pushToast = useToastStore((s) => s.push);
 

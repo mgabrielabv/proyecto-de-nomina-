@@ -32,17 +32,17 @@ import {
   PeriodsPage,
   HoursPage,
   OvertimePage,
-  PreNominaPage,
-  NovedadesPage,
+  PrePayrollPage,
+  NoveltiesPage,
   LoansPage,
   ConceptsPage,
-  CargosPage,
+  PositionsPage,
   AffiliationsPage,
   MyReceiptsPage,
-  PersonasPage,
-  DespidosPage,
+  PeoplePage,
+  TerminationsPage,
   ReportsPage,
-  CorreosPage,
+  EmailsPage,
 } from '../pages/payroll';
 
 function AppRoutes() {
@@ -68,16 +68,16 @@ function AppRoutes() {
           <Route element={<DashboardLayout title="Nómina" />}>
             <Route path={ROUTES.payrollPeriodos} element={<PeriodsPage />} />
             <Route path={ROUTES.payrollHoras} element={<HoursPage />} />
-            <Route path={ROUTES.payrollPreNomina} element={<PreNominaPage />} />
-            <Route path={ROUTES.payrollNovedades} element={<NovedadesPage />} />
+            <Route path={ROUTES.payrollPrePayroll} element={<PrePayrollPage />} />
+            <Route path={ROUTES.payrollNoveltyes} element={<NoveltiesPage />} />
             <Route path={ROUTES.payrollPrestamos} element={<LoansPage />} />
             <Route path={ROUTES.payrollConceptos} element={<ConceptsPage />} />
-            <Route path={ROUTES.payrollCargos} element={<CargosPage />} />
+            <Route path={ROUTES.payrollCargos} element={<PositionsPage />} />
             <Route path={ROUTES.payrollAfiliaciones} element={<AffiliationsPage />} />
-            <Route path={ROUTES.payrollPersonas} element={<PersonasPage />} />
-            <Route path={ROUTES.payrollDespidos} element={<DespidosPage />} />
+            <Route path={ROUTES.payrollPersonas} element={<PeoplePage />} />
+            <Route path={ROUTES.payrollDespidos} element={<TerminationsPage />} />
             <Route path={ROUTES.payrollReportes} element={<ReportsPage />} />
-            <Route path={ROUTES.payrollCorreos} element={<CorreosPage />} />
+            <Route path={ROUTES.payrollEmails} element={<EmailsPage />} />
           </Route>
         </Route>
 

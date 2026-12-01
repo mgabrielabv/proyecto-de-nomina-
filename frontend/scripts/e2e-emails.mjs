@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Comprobación de extremo a extremo ligera del lote de correos.
+ * Comprobación de extremo a extremo ligera del lote de emails.
  *
  * Complementa `e2e:nav` (que recorre el sidebar en un Chrome real) con
  * aserciones sobre los contratos que se pueden romper silenciosamente:
@@ -8,8 +8,8 @@
  * nombres de método sembrados en la migración del backend.
  *
  * Uso:
- *   node scripts/e2e-correos.mjs
- *   E2E_BASE=http://localhost:5173 node scripts/e2e-correos.mjs
+ *   node scripts/e2e-emails.mjs
+ *   E2E_BASE=http://localhost:5173 node scripts/e2e-emails.mjs
  *
  * Sin E2E_BASE solo corre el audit estático; con él, además comprueba que
  * Vite sirve las rutas del lote (SPA fallback).
@@ -22,7 +22,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const FRONT = resolve(HERE, '..');
 const ROOT = resolve(FRONT, '..');
 const BASE = process.env.E2E_BASE ?? null;
-const REPORT = process.env.E2E_REPORT_CORREOS ?? '/tmp/opencode/onyx-e2e-correos-report.json';
+const REPORT = process.env.E2E_REPORT_CORREOS ?? '/tmp/opencode/onyx-e2e-emails-report.json';
 
 const chequeos = [];
 const fallos = [];
@@ -46,24 +46,24 @@ const leer = async (ruta) => {
 const rutas = await leer('frontend/src/constants/routes.ts');
 const navegacion = await leer('frontend/src/constants/navGroups.ts');
 const periodos = await leer('frontend/src/pages/payroll/PeriodsPage.tsx');
-const servicios = await leer('frontend/src/features/correos/services/correoService.ts');
-const tipos = await leer('frontend/src/features/correos/types/correo.ts');
+const servicios = await leer('frontend/src/features/emails/services/emailService.ts');
+const tipos = await leer('frontend/src/features/emails/types/email.ts');
 const migracion = await leer(
-  'backend/Payroll-Backend/db/migrations/024_metodos_correo_empleado.sql',
+  'backend/Payroll-Backend/db/migrations/024_metodos_email_empleado.sql',
 );
 
-check('ruta /payroll/correos declarada', rutas.includes("payrollCorreos: '/payroll/correos'"));
-check('opción Correos en el menú', navegacion.includes('Correos:'));
+check('ruta /payroll/emails declarada', rutas.includes("payrollEmails: '/payroll/emails'"));
+check('opción Emails en el menú', navegacion.includes('Emails:'));
 check(
-  'título de la página Correos',
-  rutas.includes('[ROUTES.payrollCorreos]') && rutas.includes('Centro de correos'),
+  'título de la página Emails',
+  rutas.includes('[ROUTES.payrollEmails]') && rutas.includes('Centro de emails'),
 );
 check(
   'Períodos muestra la línea de tiempo y la acción contextual',
-  periodos.includes('PeriodTimeline') && periodos.includes("label: 'Ver correos'"),
+  periodos.includes('PeriodTimeline') && periodos.includes("label: 'Ver emails'"),
 );
-check('servicio de correos con vista previa y reintentos', /vistaPrevia|reintentar/.test(servicios));
-check('tipos de correos publicados', tipos.includes('CorreoVistaPrevia'));
+check('servicio de emails con vista previa y reintentos', /vistaPrevia|reintentar/.test(servicios));
+check('tipos de emails publicados', tipos.includes('EmailVistaPrevia'));
 
 const metodos = [
   'resumenPeriodo',
@@ -81,7 +81,7 @@ for (const metodo of metodos) {
 }
 
 if (BASE) {
-  for (const ruta of ['/payroll/periodos', '/payroll/pre-nomina', '/payroll/despidos', '/payroll/correos']) {
+  for (const ruta of ['/payroll/periodos', '/payroll/pre-payroll', '/payroll/terminations', '/payroll/emails']) {
     try {
       const respuesta = await fetch(new URL(ruta, BASE));
       const cuerpo = await respuesta.text();
@@ -94,6 +94,6 @@ if (BASE) {
 
 await mkdir(dirname(REPORT), { recursive: true });
 await writeFile(REPORT, JSON.stringify({ chequeos, fallos }, null, 2));
-console.log(`[e2e-correos] ${chequeos.length - fallos.length}/${chequeos.length} comprobaciones OK`);
-console.log(`[e2e-correos] reporte: ${REPORT}`);
+console.log(`[e2e-emails] ${chequeos.length - fallos.length}/${chequeos.length} comprobaciones OK`);
+console.log(`[e2e-emails] reporte: ${REPORT}`);
 if (fallos.length > 0) process.exitCode = 1;

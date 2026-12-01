@@ -159,7 +159,7 @@ export function AdminEmployees() {
             <SearchInput
               name="employee-search"
               ariaLabel="Buscar empleados"
-              placeholder="Buscar por nombre, correo o cargo"
+              placeholder="Buscar por nombre, email o cargo"
               value={search}
               onChange={setSearch}
             />
@@ -202,7 +202,7 @@ export function AdminEmployees() {
 
             <dl className="space-y-3 text-sm">
               {[
-                ['Correo', selected.email],
+                ['Email', selected.email],
                 ['Teléfono', selected.phone],
                 ['Departamento', departmentName(selected.departmentId)],
                 ['Contrato', CONTRACT_TYPE_LABEL[selected.contractType]],

@@ -117,7 +117,7 @@ export function UserProfile() {
               />
               <Input
                 name="profile-email"
-                label="Correo electrónico"
+                label="Email electrónico"
                 type="email"
                 inputMode="email"
                 autoComplete="email"

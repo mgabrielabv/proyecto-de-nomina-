@@ -26,11 +26,11 @@ import { useSessionStore, useToastStore } from '../../store';
 import {
   ConceptService,
   PeriodService,
-  PreNominaService,
+  PrePayrollService,
   type ConceptoCatalogo,
-  type PreNominaDetalle,
-  type PreNominaLinea,
-  type PreNominaRecibo,
+  type PrePayrollDetalle,
+  type PrePayrollLinea,
+  type PrePayrollRecibo,
   type PeriodoNomina,
 } from '../../features/payroll/services';
 import {
@@ -54,7 +54,7 @@ const EDITABLE_CATEGORIES = new Set(['OPCIONAL', 'BONO', 'AJUSTE']);
 
 const ORIGEN_AYUDA: Record<string, string> = {
   RECURRENTE: 'Se corrige en Conceptos por persona y se regenera.',
-  NOVEDAD: 'Se corrige en Novedades y se regenera.',
+  NOVEDAD: 'Se corrige en Noveltyes y se regenera.',
   PRESTAMO: 'Se corrige en Préstamos y se regenera.',
   LEY: 'Lo calcula el sistema con la tasa vigente; no se edita.',
 };
@@ -73,24 +73,24 @@ const esCantidadValida = (valor: string | null | undefined): boolean => {
 // Agrupa las líneas por tipo de concepto para pintar cada bloque. Vive fuera
 // del componente porque no necesita estado ni hooks (llamarla dentro del
 // render violaría las reglas de hooks).
-const agruparPorTipo = (lineas: PreNominaLinea[]): Record<string, PreNominaLinea[]> =>
-  lineas.reduce<Record<string, PreNominaLinea[]>>((acc, linea) => {
+const agruparPorTipo = (lineas: PrePayrollLinea[]): Record<string, PrePayrollLinea[]> =>
+  lineas.reduce<Record<string, PrePayrollLinea[]>>((acc, linea) => {
     (acc[linea.tipoConcepto] ??= []).push(linea);
     return acc;
   }, {});
 
-export function PreNominaPage() {
+export function PrePayrollPage() {
   const user = useSessionStore((state) => state.user);
   const pushToast = useToastStore((s) => s.push);
   const navigate = useNavigate();
-  const puedePreNomina = hasAnyProfile(user, ['RRHH', 'Superusuario']);
+  const puedePrePayroll = hasAnyProfile(user, ['RRHH', 'Superusuario']);
 
   const [periods, setPeriods] = useState<PeriodoNomina[]>([]);
   const [periodsLoading, setPeriodsLoading] = useState(true);
   const [periodsError, setPeriodsError] = useState<string | null>(null);
 
   const [mode, setMode] = useState<PageMode>('periodos');
-  const [detail, setDetail] = useState<PreNominaDetalle | null>(null);
+  const [detail, setDetail] = useState<PrePayrollDetalle | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -140,7 +140,7 @@ export function PreNominaPage() {
   }, [loadPeriods]);
 
   useEffect(() => {
-    if (!puedePreNomina) return;
+    if (!puedePrePayroll) return;
     let active = true;
     void (async () => {
       try {
@@ -154,9 +154,9 @@ export function PreNominaPage() {
     return () => {
       active = false;
     };
-  }, [puedePreNomina]);
+  }, [puedePrePayroll]);
 
-  const openEditor = useCallback((detalle: PreNominaDetalle) => {
+  const openEditor = useCallback((detalle: PrePayrollDetalle) => {
     setDetail(detalle);
     setError(null);
     setRegenOffer(null);
@@ -167,7 +167,7 @@ export function PreNominaPage() {
     setDetailLoading(true);
     setError(null);
     try {
-      const detalle = await PreNominaService.ver(preNominaId);
+      const detalle = await PrePayrollService.ver(preNominaId);
       openEditor(detalle);
     } catch (err: any) {
       // 404: el borrador ya no existe (lo eliminó o confirmó otra pestaña).
@@ -187,7 +187,7 @@ export function PreNominaPage() {
     setActionBusy(true);
     setError(null);
     try {
-      const detalle = await PreNominaService.generar(periodoId);
+      const detalle = await PrePayrollService.generar(periodoId);
       pushToast('Pre-nómina generada', 'success');
       openEditor(detalle);
     } catch (err: any) {
@@ -227,13 +227,13 @@ export function PreNominaPage() {
   );
 
   const editableLineasDe = useCallback(
-    (reciboId: string): PreNominaLinea[] =>
+    (reciboId: string): PrePayrollLinea[] =>
       detail?.recibos.find((r) => r.id === reciboId)?.lineas.filter((l) => l.editable) ?? [],
     [detail],
   );
 
   const updateLinea = useCallback(
-    (reciboId: string, lineaId: string, changes: Partial<Pick<PreNominaLinea, 'monto' | 'cantidadUnidades'>>) => {
+    (reciboId: string, lineaId: string, changes: Partial<Pick<PrePayrollLinea, 'monto' | 'cantidadUnidades'>>) => {
       setDetail((prev) => {
         if (!prev) return prev;
         return {
@@ -335,7 +335,7 @@ export function PreNominaPage() {
                       tasaAplicada: null,
                       cantidadUnidades: cantidadUnidades || null,
                       monto,
-                    } as unknown as PreNominaLinea,
+                    } as unknown as PrePayrollLinea,
                   ],
                 }
               : r,
@@ -390,7 +390,7 @@ export function PreNominaPage() {
 
     setActionBusy(true);
     try {
-      const res = await PreNominaService.guardar(detail.preNomina.id, detail.preNomina.version, body);
+      const res = await PrePayrollService.guardar(detail.preNomina.id, detail.preNomina.version, body);
       pushToast('Borrador guardado', 'success');
       setDetail(res);
       setTouchedRecibos(new Set());
@@ -400,7 +400,7 @@ export function PreNominaPage() {
         if (msg.includes('cambió desde que la abriste')) {
           setError('La pre-nómina cambió desde que la abriste. Se recargará y se perderá la edición local.');
           try {
-            const recargada = await PreNominaService.ver(detail.preNomina.id);
+            const recargada = await PrePayrollService.ver(detail.preNomina.id);
             setDetail(recargada);
             setTouchedRecibos(new Set());
           } catch {
@@ -423,7 +423,7 @@ export function PreNominaPage() {
     if (!deleteTarget) return;
     setActionBusy(true);
     try {
-      await PreNominaService.eliminar(deleteTarget.id);
+      await PrePayrollService.eliminar(deleteTarget.id);
       pushToast('Borrador eliminado', 'success');
       setDeleteTarget(null);
       setMode('periodos');
@@ -439,8 +439,8 @@ export function PreNominaPage() {
     if (!regenOffer) return;
     setActionBusy(true);
     try {
-      await PreNominaService.eliminar(regenOffer.id);
-      const detalle = await PreNominaService.generar(regenOffer.periodoId);
+      await PrePayrollService.eliminar(regenOffer.id);
+      const detalle = await PrePayrollService.generar(regenOffer.periodoId);
       pushToast('Pre-nómina regenerada', 'success');
       setRegenOffer(null);
       openEditor(detalle);
@@ -455,9 +455,9 @@ export function PreNominaPage() {
     if (!confirmTarget) return;
     setActionBusy(true);
     try {
-      const res = await PreNominaService.confirmar(confirmTarget.id, confirmTarget.version);
+      const res = await PrePayrollService.confirmar(confirmTarget.id, confirmTarget.version);
       pushToast(
-        `Nómina confirmada. Novedades aplicadas: ${res.novedadesAplicadas}, cuotas descontadas: ${res.cuotasDescontadas}, préstamos pagados: ${res.prestamosPagados}`,
+        `Nómina confirmada. Noveltyes aplicadas: ${res.novedadesAplicadas}, cuotas descontadas: ${res.cuotasDescontadas}, préstamos pagados: ${res.prestamosPagados}`,
         'success',
       );
       setConfirmTarget(null);
@@ -477,7 +477,7 @@ export function PreNominaPage() {
     }
   };
 
-  if (!puedePreNomina) {
+  if (!puedePrePayroll) {
     return (
       <div className="space-y-6">
         <PageHeader title="Pre-nómina" description="Acceso restringido." />
@@ -496,7 +496,7 @@ export function PreNominaPage() {
   const detalle = detail;
   const periodo = detalle?.preNomina.periodo;
 
-  const renderLinea = (linea: PreNominaLinea, reciboId: string) => {
+  const renderLinea = (linea: PrePayrollLinea, reciboId: string) => {
     const editable = linea.editable;
     const montoId = `monto-${linea.id}`;
     const cantidadId = `cantidad-${linea.id}`;
@@ -634,7 +634,7 @@ export function PreNominaPage() {
     );
   };
 
-  const renderRecibo = (recibo: PreNominaRecibo) => {
+  const renderRecibo = (recibo: PrePayrollRecibo) => {
     const grupos = agruparPorTipo(recibo.lineas);
 
     return (
@@ -1000,7 +1000,7 @@ export function PreNominaPage() {
         onClose={() => setConfirmTarget(null)}
         title="¿Generar nómina final?"
         description={
-          CONFIRM_MESSAGES.confirmPreNomina +
+          CONFIRM_MESSAGES.confirmPrePayroll +
           ' El borrador desaparece y la nómina no se puede reabrir desde esta pantalla.'
         }
         size="sm"

@@ -10,7 +10,7 @@ import { Progress } from '../../components/ui/Progress';
 import { Switch } from '../../components/ui/Switch';
 import { SearchInput } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
-import { CorreoEstadoBadge } from '../../components/ui/CorreoEstadoBadge';
+import { EmailStatusBadge } from '../../components/ui/EmailStatusBadge';
 import { ResponsiveTable, type TableColumn } from '../../components/ui/Table';
 import {
   CORREO_ESTADO_LABEL,
@@ -21,16 +21,16 @@ import { usePolling } from '../../hooks';
 import { useToastStore } from '../../store';
 import { formatDateTime } from '../../utils';
 import {
-  CorreoService,
+  EmailService,
   CORREO_ESTADOS,
   CORREO_TIPOS,
-  progresoCorreos,
-  type CorreoEstado,
-  type CorreoEstadoServicio,
-  type CorreoItem,
-  type CorreoResumen,
-  type CorreoTipo,
-} from '../../features/correos';
+  progresoEmails,
+  type EmailEstado,
+  type EmailEstadoServicio,
+  type EmailItem,
+  type EmailResumen,
+  type EmailTipo,
+} from '../../features/emails';
 
 const LIMITE = 20;
 
@@ -50,54 +50,54 @@ const tipoOptions = [
   })),
 ];
 
-// Centro de correos de la outbox. El worker del backend avanza solo; esta
+// Centro de emails de la outbox. El worker del backend avanza solo; esta
 // pantalla solo consulta, reintenta y muestra el estado real, sin marcar nada
 // como enviado desde el navegador.
-export function CorreosPage() {
+export function EmailsPage() {
   const pushToast = useToastStore((s) => s.push);
   const reduce = useReducedMotion();
 
-  const [estado, setEstado] = useState<'' | CorreoEstado>('');
-  const [tipo, setTipo] = useState<'' | CorreoTipo>('');
+  const [estado, setEstado] = useState<'' | EmailEstado>('');
+  const [tipo, setTipo] = useState<'' | EmailTipo>('');
   const [busqueda, setBusqueda] = useState('');
   const [soloFallidos, setSoloFallidos] = useState(false);
 
-  const [correos, setCorreos] = useState<CorreoItem[]>([]);
+  const [emails, setEmails] = useState<EmailItem[]>([]);
   const [total, setTotal] = useState(0);
-  const [resumen, setResumen] = useState<CorreoResumen | null>(null);
-  const [servicio, setServicio] = useState<CorreoEstadoServicio | null>(null);
+  const [resumen, setResumen] = useState<EmailResumen | null>(null);
+  const [servicio, setServicio] = useState<EmailEstadoServicio | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [detalle, setDetalle] = useState<CorreoItem | null>(null);
+  const [detalle, setDetalle] = useState<EmailItem | null>(null);
 
   const cargar = useCallback(
     async (offset = 0, anexar = false) => {
       setLoading(true);
       try {
         const [listado, datos, estadoServicio] = await Promise.all([
-          CorreoService.listar({
+          EmailService.listar({
             tipo: tipo || null,
             estado: soloFallidos ? 'FALLIDO' : estado || null,
             busqueda: busqueda.trim(),
             limite: LIMITE,
             offset,
           }),
-          CorreoService.resumen(),
-          CorreoService.estado(),
+          EmailService.resumen(),
+          EmailService.estado(),
         ]);
-        setCorreos((actuales) =>
+        setEmails((actuales) =>
           anexar
-            ? [...actuales, ...listado.correos.filter(
-                (correo) => !actuales.some((existente) => existente.id === correo.id),
+            ? [...actuales, ...listado.emails.filter(
+                (email) => !actuales.some((existente) => existente.id === email.id),
               )]
-            : listado.correos,
+            : listado.emails,
         );
         setTotal(listado.total);
         setResumen(datos);
         setServicio(estadoServicio);
       } catch (err) {
         pushToast(
-          err instanceof Error ? err.message : 'No se pudo cargar la cola de correos.',
+          err instanceof Error ? err.message : 'No se pudo cargar la cola de emails.',
           'error',
         );
       } finally {
@@ -121,9 +121,9 @@ export function CorreosPage() {
   const procesarPendientes = async () => {
     setBusy(true);
     try {
-      const resultado = await CorreoService.procesar({});
+      const resultado = await EmailService.procesar({});
       pushToast(
-        `Correos: ${resultado.enviados} enviados, ${resultado.fallidos} fallidos, ${resultado.pendientes} pendientes.`,
+        `Emails: ${resultado.enviados} enviados, ${resultado.fallidos} fallidos, ${resultado.pendientes} pendientes.`,
         resultado.fallidos > 0 ? 'warning' : 'success',
       );
       await refresh();
@@ -137,15 +137,15 @@ export function CorreosPage() {
     }
   };
 
-  const reenviar = async (correo: CorreoItem) => {
+  const reenviar = async (email: EmailItem) => {
     setBusy(true);
     try {
-      await CorreoService.reenviar(correo.id);
-      pushToast('El correo volvió a la cola de envío.', 'success');
+      await EmailService.reenviar(email.id);
+      pushToast('El email volvió a la cola de envío.', 'success');
       await refresh();
     } catch (err) {
       pushToast(
-        err instanceof Error ? err.message : 'No se pudo reenviar el correo.',
+        err instanceof Error ? err.message : 'No se pudo reenviar el email.',
         'error',
       );
     } finally {
@@ -153,7 +153,7 @@ export function CorreosPage() {
     }
   };
 
-  const columns = useMemo<TableColumn<CorreoItem>[]>(
+  const columns = useMemo<TableColumn<EmailItem>[]>(
     () => [
       {
         key: 'destinatario',
@@ -182,7 +182,7 @@ export function CorreosPage() {
         key: 'estado',
         priority: 1,
         header: 'Estado',
-        render: (row) => <CorreoEstadoBadge estado={row.estado} />,
+        render: (row) => <EmailStatusBadge estado={row.estado} />,
         sortValue: (row) => row.estado,
       },
       {
@@ -236,7 +236,7 @@ export function CorreosPage() {
               size="sm"
               variant="secondary"
               onClick={() => setDetalle(row)}
-              aria-label={`Ver detalle del correo a ${row.destinatario}`}
+              aria-label={`Ver detalle del email a ${row.destinatario}`}
             >
               <Eye className="h-4 w-4" />
             </Button>
@@ -247,7 +247,7 @@ export function CorreosPage() {
                 variant="secondary"
                 disabled={busy}
                 onClick={() => void reenviar(row)}
-                aria-label={`Reenviar correo a ${row.destinatario}`}
+                aria-label={`Reenviar email a ${row.destinatario}`}
               >
                 <RotateCcw className="h-4 w-4" />
               </Button>
@@ -260,7 +260,7 @@ export function CorreosPage() {
   );
 
   const totales = resumen?.totales;
-  const hayMas = correos.length < total;
+  const hayMas = emails.length < total;
 
   return (
     <motion.div
@@ -271,7 +271,7 @@ export function CorreosPage() {
     >
       <motion.div variants={fadeUpItem}>
         <PageHeader
-          title="Centro de correos"
+          title="Centro de emails"
           description="Cola de recibos y notificaciones. El estado se consulta al servidor; el envío lo ejecuta el worker con el proveedor configurado."
         />
       </motion.div>
@@ -305,7 +305,7 @@ export function CorreosPage() {
           Remitente: <span className="text-text-secondary">{servicio?.remitente || '—'}</span>
         </p>
         <div className="mt-4 max-w-xl">
-          <Progress value={progresoCorreos(resumen) * 100} label="Correos procesados" />
+          <Progress value={progresoEmails(resumen) * 100} label="Emails procesados" />
         </div>
       </motion.section>
 
@@ -336,31 +336,31 @@ export function CorreosPage() {
         <div className="flex flex-wrap items-end gap-3">
           <div className="w-full sm:w-44">
             <Select
-              name="correo estado"
+              name="email estado"
               label="Estado"
               value={estado}
-              onChange={(valor) => setEstado(valor as '' | CorreoEstado)}
+              onChange={(valor) => setEstado(valor as '' | EmailEstado)}
               options={estadoOptions}
               compact
             />
           </div>
           <div className="w-full sm:w-48">
             <Select
-              name="correo tipo"
+              name="email tipo"
               label="Tipo"
               value={tipo}
-              onChange={(valor) => setTipo(valor as '' | CorreoTipo)}
+              onChange={(valor) => setTipo(valor as '' | EmailTipo)}
               options={tipoOptions}
               compact
             />
           </div>
           <div className="min-w-[220px] flex-1">
             <SearchInput
-              name="busqueda correos"
+              name="busqueda emails"
               value={busqueda}
               onChange={setBusqueda}
               placeholder="Buscar por destinatario o asunto"
-              ariaLabel="Buscar correos"
+              ariaLabel="Buscar emails"
               maxLength={LIMITS.searchQuery.max}
             />
           </div>
@@ -405,23 +405,23 @@ export function CorreosPage() {
       >
         <ResponsiveTable
           columns={columns}
-          rows={correos}
+          rows={emails}
           rowKey={(row) => row.id}
-          caption="Cola de correos de nómina"
+          caption="Cola de emails de nómina"
           loading={loading}
-          emptyTitle="Sin correos"
+          emptyTitle="Sin emails"
           emptyMessage="No hay mensajes que coincidan con los filtros seleccionados."
           footer={
             <div className="flex w-full items-center justify-between gap-2 px-3 text-xs text-text-muted">
               <span>
-                {correos.length} de {total} mensajes
+                {emails.length} de {total} mensajes
               </span>
               {hayMas && (
                 <Button
                   type="button"
                   size="sm"
                   variant="secondary"
-                  onClick={() => void cargar(correos.length, true)}
+                  onClick={() => void cargar(emails.length, true)}
                 >
                   Cargar más
                 </Button>
@@ -434,7 +434,7 @@ export function CorreosPage() {
       <Modal
         open={Boolean(detalle)}
         onClose={() => setDetalle(null)}
-        title="Detalle del correo"
+        title="Detalle del email"
         description="Texto que se entregó o está pendiente de entrega."
         size="lg"
         footer={<Button onClick={() => setDetalle(null)}>Cerrar</Button>}
@@ -442,7 +442,7 @@ export function CorreosPage() {
         {detalle && (
           <div className="space-y-3 text-sm text-text-secondary">
             <div className="flex flex-wrap items-center gap-2">
-              <CorreoEstadoBadge estado={detalle.estado} />
+              <EmailStatusBadge estado={detalle.estado} />
               <span className="text-xs text-text-muted">
                 {CORREO_TIPO_LABEL[detalle.tipo] ?? detalle.tipo} · intentos: {detalle.intentos}
               </span>

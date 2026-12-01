@@ -134,7 +134,7 @@ export function UserSettings() {
             <div className="space-y-4">
               <Checkbox
                 name="pref-email"
-                label="Notificaciones por correo"
+                label="Notificaciones por email"
                 checked={preferences.emailNotifications}
                 onChange={(checked) => update({ emailNotifications: checked })}
               />

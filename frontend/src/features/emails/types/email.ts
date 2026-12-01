@@ -1,8 +1,8 @@
-// DTOs del BO Payroll/Correo. Se conserva snake_case porque es lo que llega
+// DTOs del BO Payroll/Email. Se conserva snake_case porque es lo que llega
 // del endpoint único; la traducción a etiquetas vive en constants/status.
 
 export const CORREO_ESTADOS = ['PENDIENTE', 'ENVIANDO', 'ENVIADO', 'FALLIDO'] as const;
-export type CorreoEstado = (typeof CORREO_ESTADOS)[number];
+export type EmailEstado = (typeof CORREO_ESTADOS)[number];
 
 export const CORREO_TIPOS = [
   'RECIBO_PAGO',
@@ -10,11 +10,11 @@ export const CORREO_TIPOS = [
   'RECUPERACION',
   'AVISO',
 ] as const;
-export type CorreoTipo = (typeof CORREO_TIPOS)[number];
+export type EmailTipo = (typeof CORREO_TIPOS)[number];
 
-export interface CorreoItem {
+export interface EmailItem {
   id: string;
-  tipo: CorreoTipo;
+  tipo: EmailTipo;
   referencia_tipo: string | null;
   referencia_id: string | null;
   periodo_id: string | null;
@@ -22,7 +22,7 @@ export interface CorreoItem {
   destinatario: string;
   asunto: string;
   cuerpo: string;
-  estado: CorreoEstado;
+  estado: EmailEstado;
   proveedor: string | null;
   intentos: number;
   ultimo_error: string | null;
@@ -34,9 +34,9 @@ export interface CorreoItem {
   persona_nombre: string | null;
 }
 
-export interface CorreoFiltros {
-  tipo?: CorreoTipo | null;
-  estado?: CorreoEstado | null;
+export interface EmailFiltros {
+  tipo?: EmailTipo | null;
+  estado?: EmailEstado | null;
   periodoId?: string | null;
   personaId?: string | null;
   busqueda?: string;
@@ -44,14 +44,14 @@ export interface CorreoFiltros {
   offset?: number;
 }
 
-export interface CorreoListado {
-  correos: CorreoItem[];
+export interface EmailListado {
+  emails: EmailItem[];
   total: number;
   limite: number;
   offset: number;
 }
 
-export interface CorreoEstadoServicio {
+export interface EmailEstadoServicio {
   proveedor: string;
   configurado: boolean;
   motivo?: string;
@@ -59,7 +59,7 @@ export interface CorreoEstadoServicio {
   workerActivo: boolean;
 }
 
-export interface CorreoConteo {
+export interface EmailConteo {
   periodoId: string | null;
   PENDIENTE: number;
   ENVIANDO: number;
@@ -67,40 +67,40 @@ export interface CorreoConteo {
   FALLIDO: number;
 }
 
-export interface CorreoResumen {
-  totales: Omit<CorreoConteo, 'periodoId'>;
-  porPeriodo: CorreoConteo[];
-  periodo?: CorreoConteo;
+export interface EmailResumen {
+  totales: Omit<EmailConteo, 'periodoId'>;
+  porPeriodo: EmailConteo[];
+  periodo?: EmailConteo;
 }
 
-export interface CorreoProcesamiento {
+export interface EmailProcesamiento {
   enviados: number;
   fallidos: number;
   pendientes: number;
 }
 
-export interface PlantillaCorreo {
-  clave: CorreoTipo;
+export interface PlantillaEmail {
+  clave: EmailTipo;
   nombre: string;
   descripcion: string;
   campos: string[];
 }
 
-export interface CorreoVistaPrevia {
+export interface EmailVistaPrevia {
   clave: string;
   asunto: string;
   texto: string;
   html: string;
 }
 
-export interface CorreoReenviado {
+export interface EmailReenviado {
   id: string;
   estado: 'PENDIENTE';
   destinatario: string;
   asunto: string;
 }
 
-export interface CorreoEncolado {
+export interface EmailEncolado {
   id: string;
   destinatario: string;
   asunto: string;

@@ -392,7 +392,7 @@ export function AdminRegistration() {
     ['Sexo', values.sexo ? SEX_LABEL[values.sexo] : ''],
     ['Estado civil', values.estado_civil ? MARITAL_STATUS_LABEL[values.estado_civil] : ''],
     ['Teléfono', values.nro_tlf],
-    ['Correo', values.email],
+    ['Email', values.email],
     ['Dirección', values.direccion],
     ['Usuario', values.username],
     ['Perfiles', profileNames],
@@ -434,7 +434,7 @@ export function AdminRegistration() {
               {(verificando || disponibilidadError) && (
                 <p className="text-xs text-text-muted" aria-live="polite">
                   {verificando
-                    ? 'Verificando disponibilidad de cédula, correo y usuario…'
+                    ? 'Verificando disponibilidad de cédula, email y usuario…'
                     : disponibilidadError}
                 </p>
               )}
@@ -493,7 +493,7 @@ export function AdminRegistration() {
                       <Input name="phone" label="Teléfono" value={values.nro_tlf} onChange={(value) => set({ nro_tlf: value })} />
                       <Input
                         name="email"
-                        label="Correo electrónico"
+                        label="Email electrónico"
                         type="email"
                         inputMode="email"
                         autoComplete="email"

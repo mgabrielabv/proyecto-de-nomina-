@@ -1,4 +1,4 @@
-export { listCargos, type Cargo } from './cargoService';
+export { listCargos, type Cargo } from './positionService';
 export {
   registerPerson,
   verificarDisponibilidad,
