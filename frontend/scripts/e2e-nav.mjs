@@ -110,6 +110,28 @@ class Cdp {
     this.handlers.set(method, list);
   }
 
+  off(method, handler) {
+    const list = this.handlers.get(method) ?? [];
+    const remaining = list.filter((item) => item !== handler);
+    if (remaining.length) this.handlers.set(method, remaining);
+    else this.handlers.delete(method);
+  }
+
+  waitFor(method, timeout = 15000) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.off(method, handler);
+        reject(new Error(`Tiempo de espera agotado para ${method}`));
+      }, timeout);
+      const handler = (params) => {
+        clearTimeout(timer);
+        this.off(method, handler);
+        resolve(params);
+      };
+      this.on(method, handler);
+    });
+  }
+
   close() {
     try {
       this.ws?.close();
@@ -254,7 +276,12 @@ const waitUntil = async (fn, { timeout = 10000, interval = 80, args = [] } = {})
 };
 
 const navigate = async (url) => {
-  await cdp.send('Page.navigate', { url });
+  // readyState puede seguir en "complete" de la página anterior. Esperar al
+  // evento de carga de CDP evita que la siguiente acción opere sobre el DOM viejo.
+  const loaded = cdp.waitFor('Page.loadEventFired');
+  const result = await cdp.send('Page.navigate', { url });
+  if (result.errorText) throw new Error(`No se pudo navegar a ${url}: ${result.errorText}`);
+  await loaded;
   await waitUntil(() => document.readyState === 'complete', { timeout: 15000 });
 };
 
@@ -265,7 +292,9 @@ const pageState = () => ({
   main: (() => {
     const main = document.querySelector('main');
     if (!main) return null;
-    const inner = main.firstElementChild;
+    // El contenedor con data-route es el motion.div del Outlet; el primer
+    // hijo de <main> es sólo el wrapper de ancho y siempre tiene opacity 1.
+    const inner = main.querySelector('[data-route]') ?? main.firstElementChild;
     const rect = main.getBoundingClientRect();
     return {
       height: Math.round(rect.height),
@@ -789,22 +818,22 @@ const auditProfile = async (nombre) => {
   assertPage(afterRapid);
   assertHandled(currentStep);
 
-  // Recarga completa. Se vuelve a una ruta estable compartida antes de
-  // recargar: los clics rápidos pueden dejar una ruta administrativa que, al
-  // reiniciarse la sesión en el servidor, ya no corresponde al perfil activo.
+  // Recarga completa sobre la ruta que dejaron los clics rápidos. El perfil
+  // activo puede volver al predeterminado al reconstruir la sesión; por eso
+  // verificamos que la pantalla restaurada sea válida, no que conserve la URL.
   beginStep(`recarga:${nombre}`);
-  await pushRoute('/dashboard');
-  const stateBeforeReload = await waitForPage('/dashboard');
-  assertPage(stateBeforeReload, { expectedPath: '/dashboard' });
-  const pathBeforeReload = '/dashboard';
+  await sleep(300);
+  await waitForPage(null);
+  const reloaded = cdp.waitFor('Page.loadEventFired');
   await cdp.send('Page.reload', { ignoreCache: false });
+  await reloaded;
   await waitUntil(() => document.readyState === 'complete', { timeout: 15000 });
   await waitUntil(() => Boolean(document.querySelector('nav[aria-label="Áreas"]')), {
     timeout: 20000,
   });
   const sidebarAfterReload = await waitForSidebar();
-  const afterReload = await waitForPage(pathBeforeReload);
-  assertPage(afterReload, { expectedPath: pathBeforeReload });
+  const afterReload = await waitForPage(null);
+  assertPage(afterReload);
   check(
     Boolean(sidebarAfterReload && sidebarAfterReload.panels.some((panel) => panel.items.length > 0)),
     `El sidebar no volvió a cargar tras la recarga de ${nombre}`,

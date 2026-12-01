@@ -202,8 +202,20 @@ export interface CargoTarifa {
   id: number;
   nombre: string;
   descripcion?: string | null;
-  valor_hora_base: string; // Decimal string
+  valor_hora_base: string | null; // Decimal string (null si no tiene tarifa)
   activo: boolean;
+}
+
+/** Catálogo completo (activos e inactivos) para administración de cargos. */
+export interface CargoAdmin extends CargoTarifa {
+  contratos: number;
+  contratosActivos: number;
+}
+
+export interface DatosCargo {
+  nombre: string;
+  descripcion?: string | null;
+  valorHoraBase?: string | number | null;
 }
 
 // 2. Hours
@@ -514,6 +526,31 @@ export interface PreNominaDetalle {
 export const CargoService = {
   listarCargosTarifa: () =>
     execute<CargoTarifa[]>('Payroll', 'Cargo', 'listarCargosTarifa', []),
+
+  // Administración (solo Superusuario muta; Administrador también lista).
+  listarParaAdmin: () =>
+    execute<CargoAdmin[]>('Payroll', 'Cargo', 'listarCargosAdmin', []),
+
+  crear: (datos: DatosCargo) =>
+    execute<CargoAdmin>('Payroll', 'Cargo', 'crearCargo', [
+      datos.nombre,
+      datos.descripcion ?? null,
+      datos.valorHoraBase ?? null,
+    ]),
+
+  editar: (cargoId: number, datos: DatosCargo) =>
+    execute<CargoAdmin>('Payroll', 'Cargo', 'editarCargo', [
+      cargoId,
+      datos.nombre,
+      datos.descripcion ?? null,
+      datos.valorHoraBase ?? null,
+    ]),
+
+  cambiarEstado: (cargoId: number, activo: boolean) =>
+    execute<CargoAdmin & { cambio: boolean }>('Payroll', 'Cargo', 'cambiarEstadoCargo', [
+      cargoId,
+      activo,
+    ]),
 
   actualizarValorHora: (cargoId: number, valorHora: number | string) =>
     execute<CargoTarifa>('Payroll', 'Cargo', 'actualizarValorHora', [cargoId, valorHora]),

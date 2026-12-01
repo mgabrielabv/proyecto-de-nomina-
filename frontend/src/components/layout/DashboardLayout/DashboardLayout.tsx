@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useLocation, useNavigationType, useOutlet } from 'react-router-dom';
 import { layoutVariants, pageVariants } from '../../../animations/variants';
 import {
@@ -86,19 +86,21 @@ export function DashboardLayout({ title }: DashboardLayoutProps) {
             <div className="mx-auto w-full max-w-[1680px]">
               <ErrorBoundary resetKey={location.pathname}>
                 <Suspense fallback={<RouteFallback />}>
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
-                      key={location.pathname}
-                      data-route={location.pathname}
-                      variants={pageVariant}
-                      initial={reduce ? false : 'hidden'}
-                      animate="show"
-                      exit={reduce ? undefined : 'exit'}
-                      className="min-h-[50vh] min-w-0 space-y-6"
-                    >
-                      {outlet}
-                    </motion.div>
-                  </AnimatePresence>
+                  {/* La vista se monta de inmediato. Con AnimatePresence
+                      mode="wait" el contenido nuevo esperaba a que terminara
+                      el exit del anterior; si esa animación se interrumpía
+                      (navegación rápida o StrictMode) el área quedaba en
+                      opacity 0 con el sidebar ya resaltado. */}
+                  <motion.div
+                    key={location.pathname}
+                    data-route={location.pathname}
+                    variants={pageVariant}
+                    initial={reduce ? false : 'hidden'}
+                    animate="show"
+                    className="min-h-[50vh] min-w-0 space-y-6"
+                  >
+                    {outlet}
+                  </motion.div>
                 </Suspense>
               </ErrorBoundary>
             </div>
