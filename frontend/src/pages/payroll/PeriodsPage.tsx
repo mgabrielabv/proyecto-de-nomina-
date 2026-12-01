@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Plus,
@@ -21,7 +21,7 @@ import { Modal } from '../../components/ui/Modal';
 import { AnimatedNumber } from '../../components/ui/AnimatedNumber/AnimatedNumber';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useToastStore } from '../../store';
 import { ReporteFinalPeriodo } from '../../features/payroll/components/ReporteFinalPeriodo';
 import { PeriodTimeline } from '../../features/payroll/components/PeriodTimeline';
@@ -65,6 +65,8 @@ export function PeriodsPage() {
   const [loading, setLoading] = useState(true);
   const [actionBusy, setActionBusy] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const periodoFinalId = (location.state as { periodoFinalId?: string } | null)?.periodoFinalId;
   const [procesar409, setProcesar409] = useState<{
     preNominaId: string;
     periodoId: string;
@@ -198,7 +200,7 @@ export function PeriodsPage() {
     }
   };
 
-  const handleVerDetalle = async (periodo: PeriodoNomina) => {
+  const handleVerDetalle = useCallback(async (periodo: PeriodoNomina) => {
     setSelectedPeriod(periodo);
     setDetailOpen(true);
     setDetailLoading(true);
@@ -218,7 +220,20 @@ export function PeriodsPage() {
       setDetailLoading(false);
       setResumenLoading(false);
     }
-  };
+  }, [pushToast]);
+
+  useEffect(() => {
+    if (!periodoFinalId || loading) return;
+
+    const periodo = periods.find((item) => item.id === periodoFinalId);
+    navigate(location.pathname, { replace: true, state: null });
+    if (!periodo) {
+      pushToast('La nómina se confirmó, pero no se encontró el período para mostrar el detalle.', 'error');
+      return;
+    }
+
+    void handleVerDetalle(periodo);
+  }, [handleVerDetalle, loading, location.pathname, navigate, periodoFinalId, periods, pushToast]);
 
   // La acción del menú de filas abre el pago sin abrir el detalle: carga los
   // recibos y el resumen para que la vista previa use datos reales.
