@@ -309,7 +309,7 @@ export function PersonasPage() {
     },
     {
       key: 'usuario',
-      priority: 2,
+      priority: 3,
       header: 'Usuario',
       hideOnMobile: true,
       render: (row) => (
@@ -351,7 +351,7 @@ export function PersonasPage() {
     },
     {
       key: 'acciones',
-      priority: 3,
+      priority: 1,
       header: 'Acciones',
       align: 'right',
       render: (row) => {
