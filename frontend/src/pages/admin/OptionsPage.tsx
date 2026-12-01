@@ -606,6 +606,7 @@ export function OptionsPage() {
                   name="perfilOpciones"
                   label="Perfil a configurar"
                   value={perfilIdSeleccionado}
+                  showTooltips
                   onChange={(val) => setPerfilIdSeleccionado(val)}
                   options={perfiles.map((p) => ({
                     value: String(p.id),

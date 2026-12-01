@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { dropdownVariants, errorMessageVariants } from '../../../animations/variants';
 import { cn } from '../../../utils';
 import { ScrollArea } from '../ScrollArea';
+import { Tooltip } from '../Tooltip';
 
 export interface SelectOption {
   value: string;
@@ -22,12 +23,14 @@ export interface SelectProps {
   className?: string;
   /** Control de una sola línea para barras de filtro (sin etiqueta flotante interna). */
   compact?: boolean;
+  /** Muestra el texto completo al pasar sobre etiquetas truncadas. */
+  showTooltips?: boolean;
 }
 
 const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export function Select(props: SelectProps) {
-  const { name, label, value, options, onChange, error, placeholder = 'Selecciona una opción', disabled, className, compact = false } = props;
+  const { name, label, value, options, onChange, error, placeholder = 'Selecciona una opción', disabled, className, compact = false, showTooltips = false } = props;
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -154,12 +157,18 @@ export function Select(props: SelectProps) {
         {compact ? (
           <>
             <span id={labelId} className="sr-only">{label}</span>
-            <span className={cn('truncate text-sm', selected ? 'text-text' : 'text-text-muted')}>
-              {selected?.label ?? placeholder}
-            </span>
+            {showTooltips && selected ? (
+              <Tooltip content={selected.label}>
+                <span className="min-w-0 flex-1 truncate text-sm text-text">{selected.label}</span>
+              </Tooltip>
+            ) : (
+              <span className={cn('min-w-0 flex-1 truncate text-sm', selected ? 'text-text' : 'text-text-muted')}>
+                {selected?.label ?? placeholder}
+              </span>
+            )}
           </>
         ) : (
-          <span className="flex min-w-0 flex-col items-start gap-0.5">
+          <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
             <span
               id={labelId}
               className={cn(
@@ -169,9 +178,15 @@ export function Select(props: SelectProps) {
             >
               {label}
             </span>
-            <span className={cn('truncate text-[15px]', selected ? 'text-text' : 'text-text-muted')}>
-              {selected?.label ?? placeholder}
-            </span>
+            {showTooltips && selected ? (
+              <Tooltip content={selected.label}>
+                <span className="w-full min-w-0 truncate text-[15px] text-text">{selected.label}</span>
+              </Tooltip>
+            ) : (
+              <span className={cn('w-full min-w-0 truncate text-[15px]', selected ? 'text-text' : 'text-text-muted')}>
+                {selected?.label ?? placeholder}
+              </span>
+            )}
           </span>
         )}
         <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.15 }} className="text-text-muted">
@@ -210,7 +225,13 @@ export function Select(props: SelectProps) {
                             : 'text-text-secondary hover:bg-[var(--color-hover)] hover:text-text',
                         )}
                       >
-                        <span className="truncate">{option.label}</span>
+                        {showTooltips ? (
+                          <Tooltip content={option.label}>
+                            <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                          </Tooltip>
+                        ) : (
+                          <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                        )}
                         {isSelected && <Check className="h-4 w-4 shrink-0 text-text" aria-hidden />}
                       </button>
                     </li>
