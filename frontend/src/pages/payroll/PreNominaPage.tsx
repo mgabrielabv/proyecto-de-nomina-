@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Copy,
@@ -44,6 +45,7 @@ import {
   TIPO_CONCEPTO_LABEL,
   TIPO_CONCEPTO_TONE,
   CONFIRM_MESSAGES,
+  ROUTES,
 } from '../../constants';
 
 type PageMode = 'periodos' | 'editor';
@@ -80,6 +82,7 @@ const agruparPorTipo = (lineas: PreNominaLinea[]): Record<string, PreNominaLinea
 export function PreNominaPage() {
   const user = useSessionStore((state) => state.user);
   const pushToast = useToastStore((s) => s.push);
+  const navigate = useNavigate();
   const puedePreNomina = hasAnyProfile(user, ['RRHH', 'Superusuario']);
 
   const [periods, setPeriods] = useState<PeriodoNomina[]>([]);
@@ -458,8 +461,7 @@ export function PreNominaPage() {
         'success',
       );
       setConfirmTarget(null);
-      setMode('periodos');
-      await loadPeriods();
+      navigate(ROUTES.payrollPeriodos, { state: { periodoFinalId: res.periodo.id } });
     } catch (err: any) {
       if (err.status === 409) {
         const msg = err?.message ?? '';
